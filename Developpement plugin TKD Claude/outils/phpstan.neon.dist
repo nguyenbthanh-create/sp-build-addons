@@ -1,9 +1,10 @@
 # Analyse PHPStan des plugins TKD Claira (06/10/2026).
-# Niveau 1 pour commencer : erreurs franches (fonction / méthode / classe inexistante,
-# variable non définie…). À relever progressivement, module par module.
+# Réglages communs dans phpstan-base.neon. verifier.ps1 n'utilise pas ce fichier : il génère sa
+# propre configuration avec les vrais chemins (sp_build peut être le dépôt RefontePlugin\sp-build).
 # Lancer depuis ce dossier :  vendor\bin\phpstan analyse   (ou  verifier.ps1)
+includes:
+    - phpstan-base.neon
 parameters:
-    level: 1
     paths:
         - ../sp_build
         - ../sp-compta
@@ -11,11 +12,4 @@ parameters:
         - ../claira-tkd-parcours
         - ../tkd-gala
         - ../tkd-projets
-    excludePaths:
-        analyse:
-            - ../*/vendor/*
-            - ../*/tests/*
-    bootstrapFiles:
-        - phpstan-constantes.php
-    tmpDir: .cache/phpstan
-    reportUnmatchedIgnoredErrors: false
+        - ../mu-plugins

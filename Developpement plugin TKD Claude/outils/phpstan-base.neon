@@ -1,0 +1,14 @@
+# Réglages PHPStan communs (27/11/2026) : utilisés par phpstan.neon.dist (lancement à la main)
+# et par la configuration que verifier.ps1 génère avec les vrais chemins des plugins.
+# Niveau 1 pour commencer : erreurs franches (fonction / méthode / classe inexistante,
+# variable non définie…). À relever progressivement, module par module.
+parameters:
+    level: 1
+    excludePaths:
+        analyse:
+            - ../*/vendor/*
+            - ../*/tests/*
+    bootstrapFiles:
+        - phpstan-constantes.php
+    tmpDir: .cache/phpstan
+    reportUnmatchedIgnoredErrors: false
