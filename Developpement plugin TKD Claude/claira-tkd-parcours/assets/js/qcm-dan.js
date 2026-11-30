@@ -276,10 +276,11 @@
 			[ 'Le bureau directeur, seul', 'L\'assemblée générale des membres',
 				'Le président, qui décide seul', 'La Ligue régionale de rattachement' ], 1,
 			'Loi du 1er juillet 1901 ; statuts types FFTDA (fftda.fr/fr/51 – Créer un club)' ],
-		[ 18, 'Quel est le premier diplôme fédéral permettant d\'enseigner bénévolement le Taekwondo au sein d\'une association affiliée ?',
-			[ 'Le Diplôme d\'Assistant Club (D.A.C.)', 'Le Certificat de Qualification Professionnelle (C.Q.P. M.A.M.)',
-				'Le D.E.J.E.P.S.', 'La ceinture noire 1er Dan' ], 0,
-			'formations.fftda.fr/fr/16 – Diplôme d\'Assistant Club (D.A.C.)' ]
+		// N° 18 reformulée le 30/11/2026 (remarque de l'utilisateur) : « enseigner » prêtait à confusion, le D.A.C. sert à assister.
+		[ 18, 'Quel est le premier diplôme fédéral permettant d\'être l\'enseignant principal (bénévole) d\'un club de Taekwondo ?',
+			[ 'Le Diplôme d\'Assistant Club (D.A.C.)', 'Le Diplôme d\'Instructeur Fédéral (D.I.F.)',
+				'Le Certificat de Qualification Professionnelle (C.Q.P. M.A.M.)', 'Le D.E.J.E.P.S.' ], 1,
+			'formations.fftda.fr/fr/17 – D.I.F. (prérogatives) et /fr/16 – D.A.C.' ]
 	];
 	var NOTES_CLUB = {
 		'club_annales#1': NOTE_FFTDA,
@@ -291,14 +292,14 @@
 		'club_annales#5': 'Ne pas confondre : 1968, démonstration de l\'équipe coréenne à Fontainebleau ; 1969, le Taekwondo est introduit en France par Maître Lee Kwan Young.',
 		'club_annales#16': 'La licence est individuelle et annuelle. Elle vaut assurance Responsabilité Civile ; les garanties individuelles complémentaires (SMACL) restent optionnelles et proposées par le club. À ne pas confondre avec le passeport sportif, qui suit le parcours sportif du licencié.',
 		'club_annales#17': 'Vrai pour toute association loi 1901 : l\'assemblée générale est l\'organe souverain. Le comité directeur (ou bureau) administre entre deux AG, mais ne remplace pas l\'AG pour approuver les comptes ou élire les dirigeants.',
-		'club_annales#18': 'Filière FFTDA : D.A.C. (assistant, dès 16 ans, ceinture rouge 3e keup, enseignement bénévole) → D.I.F. (enseignement bénévole en autonomie, délivre les keups) → C.Q.P. M.A.M. (enseignement rémunéré) → D.E.J.E.P.S. Seul le C.Q.P. et au-delà autorisent l\'enseignement contre rémunération.'
+		'club_annales#18': 'Ne pas confondre. D.A.C. (dès 16 ans, ceinture rouge 3e keup, valable 2 saisons) : assister le professeur principal, le remplacer ponctuellement si majeur. D.I.F. (dès 18 ans, 1er Dan, diplôme permanent) : enseigner bénévolement comme enseignant principal, créer un club, délivrer les keups. C.Q.P. M.A.M. puis D.E.J.E.P.S. : enseigner contre rémunération. Si l\'énoncé parle d\'assister, c\'est le D.A.C. ; s\'il parle d\'enseigner ou d\'être responsable des cours, c\'est le D.I.F.'
 	};
 	Object.keys( NOTES_CLUB ).forEach( function ( id ) { COMPLEMENTS[ id ] = { note: NOTES_CLUB[ id ] }; } );
 	COMPLEMENTS[ 'club_annales#6' ].mots = 'quota quotas qualification'; // l'énoncé des annales parle de « quotas »
 	// Mots-clés cachés (vie associative, 30/11/2026) : ce que les candidats ont tapé sans trouver.
 	COMPLEMENTS[ 'club_annales#16' ].mots = 'caractériser caractéristiques rôle définition à quoi sert titre licence';
 	COMPLEMENTS[ 'club_annales#17' ].mots = 'organe délibératif délibérant délibération décisionnaire décisionnel souverain pouvoir décision assemblée générale club association';
-	COMPLEMENTS[ 'club_annales#18' ].mots = 'premier degré premier niveau enseigner enseignement animateur assistant bénévole diplôme';
+	COMPLEMENTS[ 'club_annales#18' ].mots = 'premier degré premier niveau enseigner enseignement enseignant association responsable cours bénévole diplôme instructeur';
 
 	// Ajoute le thème et les questions du club aux données FFTDA (une seule fois).
 	function ajouterClub( donnees ) {

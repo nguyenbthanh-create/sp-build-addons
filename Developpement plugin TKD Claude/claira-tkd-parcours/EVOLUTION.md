@@ -1,5 +1,15 @@
 # Evolution log
 
+## 2026-11-30 — QCM Dan : question n° 18 corrigée, D.A.C. et D.I.F. (v1.14.11, test puis prod le 30/11/2026)
+
+Remarque de l'utilisateur : le D.A.C. est un diplôme d'assistant, « enseigner » prêtait à confusion. Les pages
+officielles (formations.fftda.fr/fr/16 et /fr/17) le confirment : le D.A.C. sert à assister le professeur principal
+et à le remplacer ponctuellement (titulaire majeur) ; le D.I.F. permet d'être l'enseignant principal d'un club,
+de participer à sa création et de délivrer les keups.
+Dans `assets/js/qcm-dan.js`, question du club n° 18 : énoncé « premier diplôme fédéral permettant d'être
+l'enseignant principal (bénévole) d'un club », bonne réponse le D.I.F., le D.A.C. en distracteur ; note « À retenir »
+qui distingue les deux (assister → D.A.C., enseigner → D.I.F.) ; mots-clés cachés complétés.
+
 ## 2026-11-30 — QCM Dan : vie associative et recherches sans résultat (v1.14.10, test puis prod le 30/11/2026)
 
 Contexte : l'épreuve Module B est devenue un QCU passé sur l'application mobile IzziDan ; sa banque de questions
