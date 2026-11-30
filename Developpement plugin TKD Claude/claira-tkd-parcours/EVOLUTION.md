@@ -1,5 +1,14 @@
 # Evolution log
 
+## 2026-11-30 — QCM Dan : durée de validité du passeport sportif (v1.14.12, test puis prod le 30/11/2026)
+
+Question vue par l'utilisateur sur l'examen blanc IzziDan, absente de l'outil. Les textes publics de la FFTDA
+(fftda.fr/fr/104, /fr/425, articles 8 et 9 du règlement intérieur) ne donnent pas de durée ; des clubs FFTDA
+annoncent « passeport valable pendant 8 ans » (p. ex. Kang Ho Taekwondo Ingré, obligations fédérales 2026/2027).
+Dans `assets/js/qcm-dan.js`, question du club n° 19 (non officielle, hors examen blanc), réponse 8 ans, note qui
+distingue licence (une saison) et passeport (8 ans, validé chaque saison par la licence) et signale que la source
+est celle des clubs, à confirmer auprès de la Ligue ; mots-clés cachés (durée, validité, valable…).
+
 ## 2026-11-30 — QCM Dan : question n° 18 corrigée, D.A.C. et D.I.F. (v1.14.11, test puis prod le 30/11/2026)
 
 Remarque de l'utilisateur : le D.A.C. est un diplôme d'assistant, « enseigner » prêtait à confusion. Les pages

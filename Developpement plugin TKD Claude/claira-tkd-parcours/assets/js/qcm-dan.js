@@ -280,7 +280,12 @@
 		[ 18, 'Quel est le premier diplôme fédéral permettant d\'être l\'enseignant principal (bénévole) d\'un club de Taekwondo ?',
 			[ 'Le Diplôme d\'Assistant Club (D.A.C.)', 'Le Diplôme d\'Instructeur Fédéral (D.I.F.)',
 				'Le Certificat de Qualification Professionnelle (C.Q.P. M.A.M.)', 'Le D.E.J.E.P.S.' ], 1,
-			'formations.fftda.fr/fr/17 – D.I.F. (prérogatives) et /fr/16 – D.A.C.' ]
+			'formations.fftda.fr/fr/17 – D.I.F. (prérogatives) et /fr/16 – D.A.C.' ],
+		// N° 19 (30/11/2026) : question vue par l'utilisateur sur l'examen blanc IzziDan. Durée absente des textes publics
+		// de fftda.fr (pages /fr/104 et /fr/425, art. 8 et 9 du RI) ; « valable 8 ans » est annoncé par des clubs FFTDA.
+		[ 19, 'Quelle est la durée de validité du passeport sportif FFTDA ?',
+			[ 'Une saison sportive, du 1er septembre au 31 août', '4 ans', '8 ans', 'Toute la vie sportive du pratiquant, sans limite' ], 2,
+			'Clubs FFTDA (p. ex. Kang Ho Taekwondo Ingré, obligations fédérales 2026/2027) ; non écrit sur fftda.fr au 30/11/2026' ]
 	];
 	var NOTES_CLUB = {
 		'club_annales#1': NOTE_FFTDA,
@@ -292,7 +297,8 @@
 		'club_annales#5': 'Ne pas confondre : 1968, démonstration de l\'équipe coréenne à Fontainebleau ; 1969, le Taekwondo est introduit en France par Maître Lee Kwan Young.',
 		'club_annales#16': 'La licence est individuelle et annuelle. Elle vaut assurance Responsabilité Civile ; les garanties individuelles complémentaires (SMACL) restent optionnelles et proposées par le club. À ne pas confondre avec le passeport sportif, qui suit le parcours sportif du licencié.',
 		'club_annales#17': 'Vrai pour toute association loi 1901 : l\'assemblée générale est l\'organe souverain. Le comité directeur (ou bureau) administre entre deux AG, mais ne remplace pas l\'AG pour approuver les comptes ou élire les dirigeants.',
-		'club_annales#18': 'Ne pas confondre. D.A.C. (dès 16 ans, ceinture rouge 3e keup, valable 2 saisons) : assister le professeur principal, le remplacer ponctuellement si majeur. D.I.F. (dès 18 ans, 1er Dan, diplôme permanent) : enseigner bénévolement comme enseignant principal, créer un club, délivrer les keups. C.Q.P. M.A.M. puis D.E.J.E.P.S. : enseigner contre rémunération. Si l\'énoncé parle d\'assister, c\'est le D.A.C. ; s\'il parle d\'enseigner ou d\'être responsable des cours, c\'est le D.I.F.'
+		'club_annales#18': 'Ne pas confondre. D.A.C. (dès 16 ans, ceinture rouge 3e keup, valable 2 saisons) : assister le professeur principal, le remplacer ponctuellement si majeur. D.I.F. (dès 18 ans, 1er Dan, diplôme permanent) : enseigner bénévolement comme enseignant principal, créer un club, délivrer les keups. C.Q.P. M.A.M. puis D.E.J.E.P.S. : enseigner contre rémunération. Si l\'énoncé parle d\'assister, c\'est le D.A.C. ; s\'il parle d\'enseigner ou d\'être responsable des cours, c\'est le D.I.F.',
+		'club_annales#19': 'Ne pas confondre : la licence vaut une saison (1er septembre au 31 août) et se reprend chaque année ; le passeport (20 €, dès 6 ans) dure 8 ans et doit être validé chaque saison par la licence. Réponse donnée par les clubs : aucun texte public de la FFTDA ne l\'écrit à ce jour, à confirmer auprès de la Ligue.'
 	};
 	Object.keys( NOTES_CLUB ).forEach( function ( id ) { COMPLEMENTS[ id ] = { note: NOTES_CLUB[ id ] }; } );
 	COMPLEMENTS[ 'club_annales#6' ].mots = 'quota quotas qualification'; // l'énoncé des annales parle de « quotas »
@@ -300,6 +306,7 @@
 	COMPLEMENTS[ 'club_annales#16' ].mots = 'caractériser caractéristiques rôle définition à quoi sert titre licence';
 	COMPLEMENTS[ 'club_annales#17' ].mots = 'organe délibératif délibérant délibération décisionnaire décisionnel souverain pouvoir décision assemblée générale club association';
 	COMPLEMENTS[ 'club_annales#18' ].mots = 'premier degré premier niveau enseigner enseignement enseignant association responsable cours bénévole diplôme instructeur';
+	COMPLEMENTS[ 'club_annales#19' ].mots = 'durée validité valable combien de temps années expiration renouveler passeport sportif';
 
 	// Ajoute le thème et les questions du club aux données FFTDA (une seule fois).
 	function ajouterClub( donnees ) {
