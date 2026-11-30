@@ -1,5 +1,33 @@
 # Evolution log
 
+## 2026-11-30 — QCM Dan : vie associative et recherches sans résultat (v1.14.10, test puis prod le 30/11/2026)
+
+Contexte : l'épreuve Module B est devenue un QCU passé sur l'application mobile IzziDan ; sa banque de questions
+n'est pas publique (accès par identifiant personnel du candidat). Des candidats ont vu dans l'examen blanc des
+sujets de vie associative absents de notre outil, et le journal « recherches sans résultat » a confirmé six requêtes
+restées sans réponse franche le 30/11/2026. Correctifs dans `assets/js/qcm-dan.js` (seul fichier changé) :
+
+**Moteur de recherche** (`VOISINS_BRUTS`) :
+- `ceinture` → `dan` / `grade` / `keup` : « ceinture noire organisme » trouve la question CSDGE sur le seul
+  organisme habilité à délivrer un dan ;
+- `deliberatif` / `deliberant` / `souverain` / `decisionnaire` → `assemblee generale`.
+
+**Mots-clés cachés** (`COMPLEMENTS`) : sur la question du guide Laïcité (`quiz_laicite_2025_copie#7`),
+ajout de « valeurs républicaines / république / neutralité » — ces mots étaient répartis entre deux thèmes
+(guide Laïcité et Contrat d'engagement républicain) et aucune question ne les réunissait.
+
+**Trois questions du club** (thème « Connaissances complémentaires (non officiel) », hors examen blanc,
+`QUESTIONS_CLUB` n° 16 à 18), réponses vérifiées sur fftda.fr et formations.fftda.fr :
+- n° 16 : qu'est-ce que la licence FFTDA et que garantit-elle (titre annuel, assurance RC) ;
+- n° 17 : l'assemblée générale, organe souverain de l'association loi 1901 ;
+- n° 18 : le D.A.C., premier diplôme fédéral pour enseigner bénévolement.
+Chacune a une note « À retenir » qui lève le doute (p. ex. filière D.A.C. → D.I.F. → C.Q.P. → D.E.J.E.P.S.).
+
+Choix : ne pas récupérer la banque IzziDan (gated par identifiant personnel du candidat) ; compléter par les
+sources officielles publiques et par le signal du journal des recherches. Testé hors WordPress (banc Node/navigateur :
+742 questions, 724 officielles, les 6 recherches passent en résultat direct, 0 non-officielle dans les examens blancs).
+Vérifié en prod : asset servi en `?ver=1.14.10`, colonne « Aujourd'hui » du journal verte pour les 6 requêtes.
+
 ## 2026-11-18 — QCM Dan : questions non officielles hors des examens blancs (v1.14.9, test puis prod le 18/11/2026 à 14 h 38)
 
 Demande de l'utilisateur : retirer de l'examen blanc tout ce qui n'est pas officiel, et le garder à part comme « connaissances non officielles ».

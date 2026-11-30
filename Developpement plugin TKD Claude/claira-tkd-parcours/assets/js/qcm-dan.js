@@ -109,6 +109,11 @@
 		veteran: [ 'masters' ], veterans: [ 'masters' ],
 		athlete: [ 'sportif', 'competiteur' ], athletes: [ 'sportif', 'competiteur' ],
 		noire: [ 'dan' ], kup: [ 'keup' ], gup: [ 'keup' ],
+		// « ceinture noire » = dan, « ceinture » peut viser le grade (retour d'examen 30/11/2026 : « ceinture noire organisme »).
+		ceinture: [ 'dan', 'grade', 'keup' ],
+		// Vie associative : l'assemblée générale est l'organe délibérant/souverain (recherches sans résultat du 30/11/2026).
+		deliberatif: [ 'assemblee generale' ], deliberante: [ 'assemblee generale' ], deliberant: [ 'assemblee generale' ],
+		souverain: [ 'assemblee generale' ], souveraine: [ 'assemblee generale' ], decisionnaire: [ 'assemblee generale' ],
 		tournoi: [ 'competition', 'championnat', 'open', 'coupe' ], tournois: [ 'competition', 'championnat', 'open', 'coupe' ],
 		juge: [ 'arbitre' ], juges: [ 'arbitre' ], arbitre: [ 'juge' ],
 		punition: [ 'sanction', 'amende', 'suspension', 'radiation' ], exclusion: [ 'sanction', 'suspension', 'radiation' ],
@@ -181,7 +186,10 @@
 		'réponse attendue, le 1er septembre 1995. Seul un énoncé qui cite les statuts appelle le 14 octobre 1994.';
 	var COMPLEMENTS = {
 		'quiz_historique_federal_fftda#10': { mots: 'création fondation naissance date FFTDA fédération', note: NOTE_FFTDA },
-		'quiz_statuts_fftda#1': { mots: 'création naissance date', note: NOTE_FFTDA }
+		'quiz_statuts_fftda#1': { mots: 'création naissance date', note: NOTE_FFTDA },
+		// « laïcité et valeurs républicaines » (recherche sans résultat 30/11/2026) : ces mots étaient dans deux thèmes
+		// séparés (guide Laïcité d'un côté, Contrat d'engagement républicain de l'autre) ; aucune question ne les réunissait.
+		'quiz_laicite_2025_copie#7': { mots: 'valeurs républicaines république neutralité principes de la République' }
 	};
 
 	// Questions du club (18/11/2026) : posées aux annales FFTDA 2e Dan 2022/2023 (« QCM 2e Dan MAJ sept 2023 », énoncés sans réponses)
@@ -191,7 +199,7 @@
 		id: 'club_annales', nom: 'Connaissances complémentaires (non officiel)', titre: 'Questions des annales absentes des quiz officiels',
 		// Non officiel (choix de l'utilisateur, 18/11/2026) : jamais dans un examen blanc, ni tiré au sort, ni sélectionnable.
 		officiel: false,
-		source: 'Annales FFTDA 1er et 2e Dan 2022/2023 ; réponses : fftda.fr — Historique fédéral (https://www.fftda.fr/fr/99-historique-federal.html) et règlements de compétition (https://www.fftda.fr/fr/16-reglement-inscription-derogation.html)', pdf: ''
+		source: 'Annales FFTDA 1er et 2e Dan 2022/2023 et sujets de vie associative relevés via les recherches des candidats ; réponses : fftda.fr — Historique fédéral (https://www.fftda.fr/fr/99-historique-federal.html), règlements de compétition (https://www.fftda.fr/fr/16-reglement-inscription-derogation.html) et formations.fftda.fr', pdf: ''
 	};
 	var QUESTIONS_CLUB = [
 		[ 1, 'Quelle est la date de création de la FFTDA ?',
@@ -256,7 +264,22 @@
 			[ 'Un point est retiré à son propre score ; 3 Gam-jeom entraînent la disqualification',
 				'Un point est donné à l\'adversaire ; 5 Gam-jeom dans un round font perdre ce round (meilleur des 3 rounds), 10 Gam-jeom font perdre le match',
 				'Aucun point ; c\'est un simple rappel à l\'ordre', 'Deux points sont donnés à l\'adversaire ; 4 Gam-jeom font perdre le match' ], 1,
-			'Règles d\'arbitrage combats FFTDA 2022, art. 14.3, 14.7 et 14.7.1 (annales, arbitrage n° 15)' ]
+			'Règles d\'arbitrage combats FFTDA 2022, art. 14.3, 14.7 et 14.7.1 (annales, arbitrage n° 15)' ],
+		// Vie associative (ajout du 30/11/2026) : sujets vus par des candidats sur l'examen blanc IzziDan et cherchés sans succès
+		// dans l'outil (journal « recherches sans résultat »). Réponses vérifiées sur fftda.fr et formations.fftda.fr.
+		[ 16, 'Qu\'est-ce que la licence FFTDA et que garantit-elle au pratiquant ?',
+			[ 'Un simple reçu du paiement de la cotisation au club',
+				'Le titre fédéral, valable une saison sportive (1er septembre au 31 août), obligatoire pour pratiquer et incluant la garantie d\'assurance Responsabilité Civile',
+				'Un diplôme de grade délivré après un examen', 'Une adhésion facultative réservée aux compétiteurs' ], 1,
+			'fftda.fr — Pratiquer > Les indispensables pour pratiquer > La licence' ],
+		[ 17, 'Dans une association de club de Taekwondo (loi 1901), quel est l\'organe souverain qui délibère et vote les décisions importantes (comptes, budget, élection du comité directeur) ?',
+			[ 'Le bureau directeur, seul', 'L\'assemblée générale des membres',
+				'Le président, qui décide seul', 'La Ligue régionale de rattachement' ], 1,
+			'Loi du 1er juillet 1901 ; statuts types FFTDA (fftda.fr/fr/51 – Créer un club)' ],
+		[ 18, 'Quel est le premier diplôme fédéral permettant d\'enseigner bénévolement le Taekwondo au sein d\'une association affiliée ?',
+			[ 'Le Diplôme d\'Assistant Club (D.A.C.)', 'Le Certificat de Qualification Professionnelle (C.Q.P. M.A.M.)',
+				'Le D.E.J.E.P.S.', 'La ceinture noire 1er Dan' ], 0,
+			'formations.fftda.fr/fr/16 – Diplôme d\'Assistant Club (D.A.C.)' ]
 	];
 	var NOTES_CLUB = {
 		'club_annales#1': NOTE_FFTDA,
@@ -265,10 +288,17 @@
 		'club_annales#11': 'Juniors masculins : -45, -48, -51, -55, -59, -63, -68, -73, -78 et +78 kg. Il existe aussi 5 catégories « olympiques » juniors. Vérifiez la grille de la saison en cours.',
 		'club_annales#12': 'Seniors féminines : -46, -49, -53, -57, -62, -67, -73 et +73 kg. Il existe aussi 4 catégories olympiques (-49, -57, -67, +67). Vérifiez la grille de la saison en cours.',
 		'club_annales#14': 'Un recours par combat ; le coach le garde si sa demande est acceptée. Seule l\'action des 5 secondes avant la demande est revue.',
-		'club_annales#5': 'Ne pas confondre : 1968, démonstration de l\'équipe coréenne à Fontainebleau ; 1969, le Taekwondo est introduit en France par Maître Lee Kwan Young.'
+		'club_annales#5': 'Ne pas confondre : 1968, démonstration de l\'équipe coréenne à Fontainebleau ; 1969, le Taekwondo est introduit en France par Maître Lee Kwan Young.',
+		'club_annales#16': 'La licence est individuelle et annuelle. Elle vaut assurance Responsabilité Civile ; les garanties individuelles complémentaires (SMACL) restent optionnelles et proposées par le club. À ne pas confondre avec le passeport sportif, qui suit le parcours sportif du licencié.',
+		'club_annales#17': 'Vrai pour toute association loi 1901 : l\'assemblée générale est l\'organe souverain. Le comité directeur (ou bureau) administre entre deux AG, mais ne remplace pas l\'AG pour approuver les comptes ou élire les dirigeants.',
+		'club_annales#18': 'Filière FFTDA : D.A.C. (assistant, dès 16 ans, ceinture rouge 3e keup, enseignement bénévole) → D.I.F. (enseignement bénévole en autonomie, délivre les keups) → C.Q.P. M.A.M. (enseignement rémunéré) → D.E.J.E.P.S. Seul le C.Q.P. et au-delà autorisent l\'enseignement contre rémunération.'
 	};
 	Object.keys( NOTES_CLUB ).forEach( function ( id ) { COMPLEMENTS[ id ] = { note: NOTES_CLUB[ id ] }; } );
 	COMPLEMENTS[ 'club_annales#6' ].mots = 'quota quotas qualification'; // l'énoncé des annales parle de « quotas »
+	// Mots-clés cachés (vie associative, 30/11/2026) : ce que les candidats ont tapé sans trouver.
+	COMPLEMENTS[ 'club_annales#16' ].mots = 'caractériser caractéristiques rôle définition à quoi sert titre licence';
+	COMPLEMENTS[ 'club_annales#17' ].mots = 'organe délibératif délibérant délibération décisionnaire décisionnel souverain pouvoir décision assemblée générale club association';
+	COMPLEMENTS[ 'club_annales#18' ].mots = 'premier degré premier niveau enseigner enseignement animateur assistant bénévole diplôme';
 
 	// Ajoute le thème et les questions du club aux données FFTDA (une seule fois).
 	function ajouterClub( donnees ) {
