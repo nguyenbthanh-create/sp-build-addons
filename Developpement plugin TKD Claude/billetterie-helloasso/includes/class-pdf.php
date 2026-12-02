@@ -42,7 +42,7 @@ class BHA_PDF {
 	/* =========================================================== */
 
 	/** Toutes les pages (un billet par page) d'une commande. */
-	public static function render( $order, array $tickets = null ) {
+	public static function render( $order, ?array $tickets = null ) {
 		$event   = BHA_DB::get_event( $order->event_id );
 		$tickets = null === $tickets ? BHA_DB::order_tickets( $order->id ) : $tickets;
 		$tickets = array_values(

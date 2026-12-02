@@ -14,3 +14,5 @@ Extension écrite par le président, reprise le 02/12/2026 (2.7.0, copie du site
 8. **RGPD** : export / effacement par les outils WordPress (événements passés), anonymisation automatique réglable (`keep_months`, **0 = jamais** par défaut), numéros de téléphone non gardés sur les téléphones, listes purgées.
 
 Testé hors WordPress seulement (bancs d’essai avec fausse base et faux serveur). Déposé sur le site de test le 02/12/2026, essai avec le bac à sable HelloAsso à faire.
+
+Après dépôt : `BHA_PDF::render()` déclare `?array` (avertissement PHP 8.4, 02/12/2026).
