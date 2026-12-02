@@ -796,3 +796,4 @@ Détails :
 - **CGV billetterie (6181) choisies dans les réglages de la billetterie en prod** le 02/12/2026 ; autres réglages inchangés.
 
 - **02/12/2026 — Kibon dans TKD Parcours (Claira 1.15.0)** : onglet Kibon de la révision (120 cartes, tirage au sort animé, passage, impression, projection). Déposée sur le site de test le 02/12/2026 (6 fichiers relus, page et administration contrôlées), puis en prod le même jour (page et administration contrôlées). Détail : `claira-tkd-parcours/EVOLUTION.md`, `outils/kibon-dan/LISEZMOI.md`.
+- **Billetterie 2.10.0 sur le test le 02/12/2026** (retour du président) : remboursement total = commande et billets « Remboursé », places remises en vente même si scannées (commande 19 du test corrigée) ; nature du paiement obligatoire pour une vente hors ligne (essai : commande 22, remboursée). Prod encore en 2.9.1.

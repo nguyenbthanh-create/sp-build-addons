@@ -36,3 +36,5 @@ Retour du président après essais :
 
 1. **Remboursement total HelloAsso** : commande et billets passent en « Remboursé », **même scannés** (ils restaient « Scanné » et gardaient leur place) ; places remises en vente. « Annuler, remboursé » donne aussi « Remboursé » au billet, et à la commande quand tous ses billets le sont. Filtre « Remboursé » dans les commandes, recettes inchangées par ce statut, billet refusé au scan (en ligne et hors ligne). Une commande déjà remboursée en 2.9 se met à jour en recliquant « Vérifier les remboursements ».
 2. **Nature du paiement** d'une vente hors ligne, obligatoire : espèces, chèque, carte bancaire. Visible dans la commande, les listes et l'export CSV (dernière colonne). Ventes plus anciennes : « non renseignée ».
+
+Contrôlé sur le test le 02/12/2026 : commande 19 remboursée (places B-10 et B-11 libérées), vente hors ligne refusée sans nature de paiement ou avec une valeur inconnue, commande 22 en chèque remboursée billet par billet, colonne du CSV. Refus au scan d'un billet remboursé : relu dans le code, pas essayé.
