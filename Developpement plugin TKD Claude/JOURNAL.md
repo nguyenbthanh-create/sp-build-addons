@@ -770,3 +770,4 @@ Détails :
 - `billetterie-helloasso/` : import tel quel de la 2.7.0 du site de test (`8487608`), puis corrections 2.8.0 (8 points, voir `billetterie-helloasso/EVOLUTION.md`). Reste une extension séparée, pas de fusion avec sp_build.
 - Vérifié hors WordPress (syntaxe, PHPStan, bancs d'essai commandes et application de scan). **Ni sur le test ni en prod.**
 - Suite prévue : essai sur le test (bac à sable HelloAsso), puis liaisons Gala / Projets (totaux), Compta (recette à valider), bouton de scan pour les entraîneurs, Surveillance.
+- **2.8.0 déposée sur le test le 02/12/2026** (`e6d36da`, 14 fichiers relus à l'identique). Le dev était identique à `8487608` avant l'envoi. Sauvegarde : `DEPLOIEMENT_2026-12-02_billetterie-helloasso_e6d36da/sauvegarde-test` (147 fichiers). **Pas encore vu dans l'admin du test** (Chrome non connecté) : mise à jour de la base (version 6) à contrôler à la première visite.

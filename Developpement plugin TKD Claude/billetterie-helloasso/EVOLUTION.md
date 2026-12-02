@@ -13,4 +13,4 @@ Extension écrite par le président, reprise le 02/12/2026 (2.7.0, copie du site
 7. **Scan** : réponse illisible ou erreur 5xx = bascule hors ligne (application et ancien scanner).
 8. **RGPD** : export / effacement par les outils WordPress (événements passés), anonymisation automatique réglable (`keep_months`, **0 = jamais** par défaut), numéros de téléphone non gardés sur les téléphones, listes purgées.
 
-Testé hors WordPress seulement (bancs d'essai avec fausse base et faux serveur). À faire : essai complet sur le site de test avec le bac à sable HelloAsso.
+Testé hors WordPress seulement (bancs d’essai avec fausse base et faux serveur). Déposé sur le site de test le 02/12/2026, essai avec le bac à sable HelloAsso à faire.
