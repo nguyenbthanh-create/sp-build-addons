@@ -38,3 +38,7 @@ Retour du président après essais :
 2. **Nature du paiement** d'une vente hors ligne, obligatoire : espèces, chèque, carte bancaire. Visible dans la commande, les listes et l'export CSV (dernière colonne). Ventes plus anciennes : « non renseignée ».
 
 Contrôlé sur le test le 02/12/2026 : commande 19 remboursée (places B-10 et B-11 libérées), vente hors ligne refusée sans nature de paiement ou avec une valeur inconnue, commande 22 en chèque remboursée billet par billet, colonne du CSV. Refus au scan d'un billet remboursé : relu dans le code, pas essayé.
+
+## 2.11.0 – 02/12/2026
+
+Annulation par erreur (demande de l'utilisateur) : sur un billet annulé **sans remboursement** d'une commande payée (ou d'une invitation), bouton « Erreur : rétablir le billet ». La place est reprise seulement si elle est encore libre (index unique ; table entière vérifiée ; placement libre : une autre case du bloc). Même QR code, note ajoutée à la commande. Les billets « Remboursé » ne se rétablissent pas.

@@ -601,6 +601,9 @@ class BHA_Admin {
 							<?php if ( 'used' === $t->status ) : ?>
 								<?php echo $act( 'unscan', 'Annuler le scan', array( 'ticket' => $t->id ), 'Remettre ce billet en « valide » ?' ); // phpcs:ignore ?>
 							<?php endif; ?>
+							<?php if ( 'cancelled' === $t->status && 'paid' === $o->status ) : ?>
+								<?php echo $act( 'restore_ticket', 'Erreur : rétablir le billet', array( 'ticket' => $t->id ), 'Annuler cette annulation ? La place est reprise si elle est encore libre, et le billet déjà envoyé redevient valable.' ); // phpcs:ignore ?>
+							<?php endif; ?>
 							<?php if ( in_array( $t->status, array( 'valid', 'held', 'conflict' ), true ) ) : ?>
 								<?php echo $act( 'cancel_ticket', 'Annuler le billet', array( 'ticket' => $t->id ), 'Annuler ce billet et libérer la place, sans remboursement ? La recette reste comptée.' ); // phpcs:ignore ?>
 								<?php if ( 'paid' === $o->status && BHA_Orders::refund_amount( $o, $t ) > 0 ) : ?>
@@ -656,6 +659,10 @@ class BHA_Admin {
 					BHA_Orders::cancel_ticket( $tid, ! empty( $_GET['refund'] ) );
 				}
 				self::back( $url, empty( $_GET['refund'] ) ? 'Billet annulé, la place est de nouveau disponible. Pensez au remboursement dans HelloAsso si nécessaire.' : 'Billet remboursé, la place est de nouveau disponible. Si l\'argent n\'est pas encore rendu, pensez-y (HelloAsso ou à la main).' );
+				break;
+			case 'restore_ticket':
+				$r = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) ? BHA_Orders::restore_ticket( $tid ) : new WP_Error( 'bha_restore', 'Billet introuvable.' );
+				self::back( $url, is_wp_error( $r ) ? $r->get_error_message() : 'Billet rétabli : sa place est reprise et le billet déjà envoyé est de nouveau valable.', is_wp_error( $r ) ? 'error' : 'success' );
 				break;
 			case 'unscan':
 				$wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', scanned_at = NULL, scanned_by = NULL WHERE id = %d AND order_id = %d AND status = 'used'", $tid, $o->id ) );

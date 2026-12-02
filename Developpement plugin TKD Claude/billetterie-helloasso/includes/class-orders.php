@@ -777,6 +777,62 @@ class BHA_Orders {
 		return $ok;
 	}
 
+	/**
+	 * Annulation faite par erreur : rétablit un billet annulé sans remboursement, si sa place est encore libre.
+	 * Le billet déjà envoyé (même QR code) redevient valable.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function restore_ticket( $ticket_id ) {
+		global $wpdb;
+		$tt = BHA_DB::t( 'tickets' );
+		$t  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $tt WHERE id = %d", $ticket_id ) );
+		$o  = $t ? BHA_DB::get_order( $t->order_id ) : null;
+		if ( ! $o || 'cancelled' !== $t->status || 'paid' !== $o->status ) {
+			return new WP_Error( 'bha_restore', 'Ce billet ne peut pas être rétabli.' );
+		}
+		$taken = new WP_Error( 'bha_restore', 'Place déjà reprise par une autre commande : ' . BHA_DB::where( $t ) . '. Le billet reste annulé.' );
+
+		// Table : elle ne doit pas avoir été revendue, même avec moins de convives.
+		$table_sold = function () use ( $wpdb, $tt, $t ) {
+			return BHA_DB::is_table_ticket( $t ) && (int) $wpdb->get_var(
+				$wpdb->prepare( "SELECT COUNT(*) FROM $tt WHERE event_id = %d AND order_id <> %d AND seat_lock LIKE %s", $t->event_id, $t->order_id, $wpdb->esc_like( BHA_DB::table_key( $t ) . ':' ) . '%' )
+			) > 0;
+		};
+		if ( $table_sold() ) {
+			return $taken;
+		}
+
+		// L'index unique (événement, place) refuse si la place a été revendue.
+		$suppress = $wpdb->suppress_errors( true );
+		$ok       = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', seat_lock = seat_id, scanned_at = NULL, scanned_by = NULL WHERE id = %d AND status = 'cancelled'", $t->id ) );
+		if ( ! $ok && BHA_DB::is_free_ticket( $t ) ) {
+			// Placement libre : n'importe quelle autre case libre du bloc convient.
+			$p     = explode( ':', $t->seat_id );
+			$event = BHA_DB::get_event( $t->event_id );
+			$secs  = $event ? BHA_DB::free_sections( $event ) : array();
+			if ( isset( $secs[ $p[1] ] ) ) {
+				$used = self::used_slots( $t->event_id, $p[1] );
+				for ( $k = 1; $k <= (int) $secs[ $p[1] ]['capacity'] && ! $ok; $k++ ) {
+					if ( ! isset( $used[ $k ] ) ) {
+						$new = 'F:' . $p[1] . ':' . $k;
+						$ok  = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', seat_id = %s, seat_lock = %s WHERE id = %d AND status = 'cancelled'", $new, $new, $t->id ) );
+					}
+				}
+			}
+		}
+		$wpdb->suppress_errors( $suppress );
+		if ( $ok && $table_sold() ) { // table vendue pendant l'opération
+			$wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'cancelled', seat_lock = NULL WHERE id = %d AND status = 'valid'", $t->id ) );
+			$ok = false;
+		}
+		if ( ! $ok ) {
+			return $taken;
+		}
+		self::add_note( $o->id, 'Billet ' . str_pad( (string) $t->id, 6, '0', STR_PAD_LEFT ) . ' rétabli (annulé par erreur) par ' . wp_get_current_user()->display_name . '.' );
+		return true;
+	}
+
 	/** Part d'un billet dans le montant payé : son prix, moins sa part de la remise de la commande. */
 	public static function refund_amount( $order, $ticket ) {
 		if ( ! $order || (int) $order->subtotal_cents <= 0 ) {
