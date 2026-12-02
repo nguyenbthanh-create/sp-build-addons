@@ -829,7 +829,7 @@ class BHA_Orders {
 		if ( ! $ok ) {
 			return $taken;
 		}
-		self::add_note( $o->id, 'Billet ' . str_pad( (string) $t->id, 6, '0', STR_PAD_LEFT ) . ' rétabli (annulé par erreur) par ' . wp_get_current_user()->display_name . '.' );
+		self::add_note( $o->id, '– Billet ' . str_pad( (string) $t->id, 6, '0', STR_PAD_LEFT ) . ' rétabli (annulé par erreur) par ' . wp_get_current_user()->display_name . '.' );
 		return true;
 	}
 

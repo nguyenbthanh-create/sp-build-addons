@@ -42,3 +42,5 @@ Contrôlé sur le test le 02/12/2026 : commande 19 remboursée (places B-10 et B
 ## 2.11.0 – 02/12/2026
 
 Annulation par erreur (demande de l'utilisateur) : sur un billet annulé **sans remboursement** d'une commande payée (ou d'une invitation), bouton « Erreur : rétablir le billet ». La place est reprise seulement si elle est encore libre (index unique ; table entière vérifiée ; placement libre : une autre case du bloc). Même QR code, note ajoutée à la commande. Les billets « Remboursé » ne se rétablissent pas.
+
+Contrôlé sur le test le 02/12/2026 (commandes 24 et 25, annulées ensuite) : billet rétabli avec sa place, refus quand la place est reprise, rien sur un billet remboursé.
