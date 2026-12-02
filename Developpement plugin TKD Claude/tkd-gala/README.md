@@ -53,6 +53,10 @@ L'extension TKD Projets (Gestion de projets) affiche les **totaux** d'une éditi
 
 **Ne pas renommer ces méthodes ni changer leur retour sans adapter `tkd-projets/src/Gala.php`.** Sinon, l'onglet Gala de TKD Projets disparaît, sans erreur.
 
+## Lien avec la billetterie (1.7.0, 02/12/2026)
+
+Réglages → « Billetterie » relie l'édition à un événement de l'extension Billetterie HelloAsso (2.9.0 au moins). L'onglet Inscriptions affiche alors billets vendus, invitations, places restantes, entrées et recettes. Lecture seule par `BHA_Api` (`includes/class-gala-billetterie.php`) ; sans la billetterie, rien ne s'affiche. TKD Projets lit les mêmes totaux par `Tkd_Gala_Billetterie::totaux()`.
+
 ## Sécurité
 
 - Pas de nonce WordPress sur le formulaire public (page potentiellement en cache) : la modification exige le jeton secret de 64 caractères, envoyé dans le formulaire. Anti-robots : champ piège + 10 inscriptions / 5 demandes de lien par heure et par IP.
