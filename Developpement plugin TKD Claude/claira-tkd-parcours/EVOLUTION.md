@@ -1,5 +1,16 @@
 # Evolution log
 
+## 2026-12-02 — Kibon : cartes et tirage au sort (v1.15.0, essayée en local, pas encore déposée)
+
+Demande : intégrer les cartes de Kibon de la FFTDA (module A) à la révision, avec un tirage au hasard en ligne, dynamique et ludique.
+- Nouvel onglet **Kibon** de `[claira_qcm_dan]` (même accès réservé) et bloc **Kibon** dans TKD Parcours > QCM Dan.
+- « Je tire mes cartes » : 8 cartes mélangées face cachée par groupe, le candidat en retourne 2 par groupe (règle de l'examen : 6 cartes) ; « Tirage automatique » : roulette.
+- Passage : une carte à la fois, 4 allers-retours à cocher, « Je la sais » / « À revoir » ; bilan, cartes à revoir, progression (localStorage `claira-kibon`, rien sur le serveur).
+- Toutes les cartes, visibles ou à retourner ; lien d'un tirage automatique `#kibon=1-s3.7-i1.4-m2.8` (rien d'enregistré).
+- Tableau de bord : impression des 24 cartes d'un Dan (3 feuilles), projection plein écran.
+- Fichiers : `data/kibon-dan.js`, `assets/js/kibon-dan.js`, `assets/css/kibon-dan.css` ; contrôle des données : `outils/kibon-dan/`.
+- Le Kibon n'entre pas dans les examens blancs du module B. Cartes refaites, sans image de la FFTDA. Animations coupées si le téléphone le demande.
+
 ## 2026-11-30 — QCM Dan : durée de validité du passeport sportif (v1.14.12, test puis prod le 30/11/2026)
 
 Question vue par l'utilisateur sur l'examen blanc IzziDan, absente de l'outil. Les textes publics de la FFTDA

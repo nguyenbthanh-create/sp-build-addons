@@ -32,7 +32,11 @@ function claira_tkd_qcm_enqueue() {
 	$version = file_exists( $donnees ) ? (string) filemtime( $donnees ) : CLAIRA_TKD_PLUGIN_VERSION;
 	wp_enqueue_style( 'claira-tkd-qcm', CLAIRA_TKD_PLUGIN_URL . 'assets/css/qcm-dan.css', array(), CLAIRA_TKD_PLUGIN_VERSION );
 	wp_enqueue_script( 'claira-tkd-qcm-donnees', CLAIRA_TKD_PLUGIN_URL . 'data/qcm-dan.js', array(), $version, true );
-	wp_enqueue_script( 'claira-tkd-qcm', CLAIRA_TKD_PLUGIN_URL . 'assets/js/qcm-dan.js', array( 'claira-tkd-qcm-donnees' ), CLAIRA_TKD_PLUGIN_VERSION, true );
+	// Kibon (module A, 1.15.0) : onglet de la page du site et bloc du tableau de bord.
+	wp_enqueue_style( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/css/kibon-dan.css', array( 'claira-tkd-qcm' ), CLAIRA_TKD_PLUGIN_VERSION );
+	wp_enqueue_script( 'claira-tkd-kibon-donnees', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-dan.js', array(), CLAIRA_TKD_PLUGIN_VERSION, true );
+	wp_enqueue_script( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/js/kibon-dan.js', array( 'claira-tkd-kibon-donnees' ), CLAIRA_TKD_PLUGIN_VERSION, true );
+	wp_enqueue_script( 'claira-tkd-qcm', CLAIRA_TKD_PLUGIN_URL . 'assets/js/qcm-dan.js', array( 'claira-tkd-qcm-donnees', 'claira-tkd-kibon' ), CLAIRA_TKD_PLUGIN_VERSION, true );
 }
 
 /** Examens blancs enregistrés : code => array( titre, ids, duree, cree ). */
@@ -416,6 +420,10 @@ function claira_tkd_qcm_render_admin_page() {
 		<div class="claira-qcm" data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 			<div class="claira-qcm-app"><p class="claira-qcm-chargement"><?php esc_html_e( 'Chargement des questions…', 'claira-tkd-parcours' ); ?></p></div>
 		</div>
+
+		<h2 id="claira-kibon"><?php esc_html_e( 'Kibon (module A)', 'claira-tkd-parcours' ); ?></h2>
+		<p class="description"><?php esc_html_e( "Cartes de Kibon du 1er au 5e Dan : tirage au sort à projeter, à envoyer par lien ou à faire passer, et cartes à imprimer. Le lien ouvre l'onglet Kibon de la page du site.", 'claira-tkd-parcours' ); ?></p>
+		<div class="claira-kibon-admin claira-qcm" data-page="<?php echo esc_url( $page_url ); ?>"></div>
 
 		<form id="claira-qcm-form-enregistrer" method="post" action="<?php echo esc_url( claira_tkd_qcm_admin_url() ); ?>" hidden>
 			<?php wp_nonce_field( 'claira_tkd_qcm_action', 'claira_tkd_qcm_nonce' ); ?>

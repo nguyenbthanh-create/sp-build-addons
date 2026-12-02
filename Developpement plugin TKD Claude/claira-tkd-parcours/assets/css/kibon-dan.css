@@ -1,0 +1,130 @@
+/* Kibon (module A, examen Dan FFTDA) : cartes à tirer. Couleur fixe par groupe, quel que soit le Dan. */
+.claira-kibon { position: relative; }
+.g-s { --kb: #f2c230; --kb-encre: #222; }
+.g-i { --kb: #6cbf4b; --kb-encre: #16240f; }
+.g-m { --kb: #4f9fd6; --kb-encre: #0c1f2c; }
+
+.claira-kibon-dans { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.claira-kibon .claira-kibon-dans button {
+  padding: 8px 14px; border: 1px solid #d6d3d0; border-radius: 999px; background: #fff; color: #222; font: inherit; font-size: .9em;
+  line-height: 1.2; cursor: pointer; text-transform: none; letter-spacing: normal; box-shadow: none;
+}
+.claira-kibon .claira-kibon-dans button.is-actif { background: #222; border-color: #222; color: #fff; }
+.claira-kibon-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.claira-kibon-actions[hidden] { display: none; }
+.claira-kibon-retour { margin: 0 0 10px; }
+.claira-kibon-progres { display: flex; align-items: center; gap: 10px; font-size: .9em; color: #6b6b6b; }
+.claira-kibon-jauge { flex: 0 1 220px; height: 8px; border-radius: 4px; background: #eee; overflow: hidden; }
+.claira-kibon-jauge span { display: block; height: 100%; background: #1f7a3a; transition: width .4s; }
+.claira-kibon-compte { font-weight: 700; font-size: 1.05em; margin: 0 0 10px; }
+.claira-kibon .claira-kibon-titre { margin: 18px 0 8px; font-size: .95rem; padding-left: 10px; border-left: 5px solid var(--kb); text-align: left; }
+.claira-kibon-titre span { color: #6b6b6b; font-weight: 400; }
+
+/* Cartes */
+.claira-kibon .claira-kibon-carte, .claira-kibon-projection .claira-kibon-carte {
+  display: block; width: 100%; height: 290px; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; color: inherit;
+  font: inherit; line-height: 1.2; text-transform: none; letter-spacing: normal; cursor: pointer; perspective: 900px; min-width: 0;
+}
+.claira-kibon .claira-kibon-carte:hover, .claira-kibon .claira-kibon-carte:focus { background: none; box-shadow: none; }
+.claira-kibon-carte:focus-visible { outline: 3px solid #D4000F; outline-offset: 3px; border-radius: 10px; }
+.claira-kibon-tourne { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
+.claira-kibon-carte.is-retournee .claira-kibon-tourne { transform: rotateY(180deg); }
+.claira-kibon-face {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: flex; flex-direction: column;
+}
+.claira-kibon-dos {
+  align-items: center; justify-content: center; gap: 6px; color: var(--kb-encre); border: 5px solid #fff;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .22) 0 8px, transparent 8px 16px), var(--kb);
+}
+.claira-kibon-dos b { font-size: 2.4rem; line-height: 1; }
+.claira-kibon-dos small { font-size: .72rem; text-align: center; padding: 0 6px; }
+.claira-kibon-recto { transform: rotateY(180deg); background: #14192b; color: #fff; text-align: left; }
+.claira-kibon-recto.est-seule { position: static; transform: none; min-height: 100%; }
+.claira-kibon-bandeau { background: var(--kb); color: var(--kb-encre); padding: 6px 8px; font-size: .68rem; text-align: center; display: flex; flex-direction: column; gap: 1px; }
+.claira-kibon-bandeau b { text-transform: uppercase; letter-spacing: .04em; }
+.claira-kibon-depart { background: #fff; color: #14192b; font-weight: 800; font-size: .72rem; margin: 8px 8px 4px; padding: 3px 6px; text-align: center; }
+.claira-kibon-etapes { display: flex; flex-direction: column; gap: 4px; padding: 2px 8px 8px; }
+.claira-kibon-etapes > span { border: 1px solid rgba(255, 255, 255, .45); border-radius: 3px; padding: 3px 6px; font-size: .68rem; font-weight: 600; overflow-wrap: anywhere; }
+.claira-kibon-etapes > .est-position { color: #7fc4ff; border-color: #3f78a8; }
+.claira-kibon-etapes > .est-consigne { border-style: dashed; color: #ffd98a; font-weight: 400; }
+
+/* Éventail du tirage : 8 cartes cachées, celles qui sont tirées grandissent */
+.claira-kibon-eventail { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.claira-kibon .claira-kibon-eventail .claira-kibon-carte { height: 110px; transition: opacity .3s, transform .2s; }
+.claira-kibon-eventail .claira-kibon-dos b { font-size: 1.5rem; }
+.claira-kibon-eventail .claira-kibon-dos small { display: none; }
+.claira-kibon .claira-kibon-eventail .claira-kibon-carte.is-retournee { grid-column: span 4; order: -1; height: 290px; cursor: default; }
+.claira-kibon-eventail.is-complet .claira-kibon-carte:not(.is-retournee) { display: none; }
+.claira-kibon-eventail.is-melange .claira-kibon-carte:not(.is-retournee) { animation: claira-kibon-distribue .45s ease-out backwards; animation-delay: calc(var(--rang) * 60ms); }
+@keyframes claira-kibon-distribue { from { opacity: 0; transform: translateY(-40px) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .claira-kibon-eventail .claira-kibon-carte:not(.is-retournee):hover { transform: translateY(-6px); }
+}
+.claira-kibon-main { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.claira-kibon-carte.is-roulette .claira-kibon-dos { animation: claira-kibon-tremble .16s linear infinite; }
+@keyframes claira-kibon-tremble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* Passage */
+.claira-kibon-grande { max-width: 420px; margin: 0 auto; border-radius: 10px; }
+.claira-kibon-grande.is-arrivee { animation: claira-kibon-arrivee .35s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes claira-kibon-arrivee { from { opacity: 0; transform: scale(.85) rotate(-3deg); } to { opacity: 1; transform: none; } }
+.claira-kibon-grande .claira-kibon-bandeau { font-size: .85rem; padding: 10px; }
+.claira-kibon-grande .claira-kibon-depart { font-size: .95rem; margin: 12px 12px 6px; }
+.claira-kibon-grande .claira-kibon-etapes { padding: 4px 12px 14px; gap: 7px; }
+.claira-kibon-grande .claira-kibon-etapes > span { font-size: .95rem; padding: 7px 10px; }
+.claira-kibon-consigne { text-align: center; margin: 14px 0 6px; color: #6b6b6b; font-size: .9em; }
+.claira-kibon-points { display: flex; justify-content: center; gap: 12px; }
+.claira-kibon .claira-kibon-points button {
+  width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 2px solid #bbb; background: #fff; color: #777; font: inherit; font-weight: 700;
+  cursor: pointer; box-shadow: none; transition: transform .15s;
+}
+.claira-kibon .claira-kibon-points button.is-fait { background: #1f7a3a; border-color: #1f7a3a; color: #fff; transform: scale(1.08); }
+.claira-kibon-actions.is-verdict { justify-content: center; }
+.claira-kibon-etoiles { font-size: 1.8rem; letter-spacing: .1em; color: #e0a800; }
+.claira-kibon-fete { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 99990; }
+.claira-kibon-fete i { position: absolute; top: -20px; width: 10px; height: 16px; animation: claira-kibon-tombe 2.2s ease-in forwards; }
+@keyframes claira-kibon-tombe { to { transform: translateY(105vh) rotate(720deg); opacity: .7; } }
+
+@media (max-width: 600px) {
+  .claira-kibon-eventail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .claira-kibon .claira-kibon-eventail .claira-kibon-carte { height: 92px; }
+  .claira-kibon .claira-kibon-eventail .claira-kibon-carte.is-retournee { grid-column: span 2; height: 290px; }
+  .claira-kibon-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .claira-kibon .claira-kibon-carte { height: 290px; }
+  .claira-kibon-etapes > span { padding: 3px 4px; font-size: .64rem; }
+  .claira-kibon-depart { font-size: .64rem; margin: 6px 6px 3px; }
+  .claira-kibon-etapes { padding: 2px 6px 6px; }
+  .claira-kibon-grande .claira-kibon-depart { font-size: .95rem; }
+  .claira-kibon-grande .claira-kibon-etapes > span { font-size: .95rem; padding: 7px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .claira-kibon-tourne, .claira-kibon-carte, .claira-kibon-points button { transition: none !important; }
+  .claira-kibon-eventail .claira-kibon-carte, .claira-kibon-grande, .claira-kibon-dos { animation: none !important; }
+}
+
+/* Tableau de bord */
+.claira-kibon-admin { max-width: 900px; background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 16px; }
+
+/* Projection */
+.claira-kibon-projection .claira-kibon-carte { width: min(760px, 88vw); height: 66vh; margin: 0 auto; }
+.claira-kibon-projection .claira-kibon-dos b { font-size: 8rem; }
+.claira-kibon-projection .claira-kibon-dos small { font-size: 1.6rem; }
+.claira-kibon-projection .claira-kibon-bandeau { font-size: 1.3rem; padding: 12px; }
+.claira-kibon-projection .claira-kibon-depart { font-size: clamp(1.1rem, 3.4vh, 1.9rem); margin: 2vh 2vw 1vh; }
+.claira-kibon-projection .claira-kibon-etapes { padding: 0 2vw; gap: 1vh; }
+.claira-kibon-projection .claira-kibon-etapes > span { font-size: clamp(1rem, 3.2vh, 1.8rem); padding: .7vh 1vw; }
+.claira-kibon-projection .claira-qcm-projection-num { text-align: center; }
+
+/* Impression : 8 cartes par feuille A4, à découper */
+@media print {
+  .claira-kibon-feuille { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 60mm; gap: 2mm; break-after: page; }
+  .claira-kibon-feuille:last-child { break-after: auto; }
+  .claira-kibon-imprimee { border: 1px dashed #999; break-inside: avoid; overflow: hidden; }
+  .claira-kibon-imprimee .claira-kibon-recto { background: #fff; color: #000; box-shadow: none; border-radius: 0; }
+  .claira-kibon-imprimee .claira-kibon-bandeau { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 8pt; }
+  .claira-kibon-imprimee .claira-kibon-depart { border: 1px solid #000; color: #000; font-size: 9pt; margin: 1.5mm 2mm 1mm; }
+  .claira-kibon-imprimee .claira-kibon-etapes { gap: .7mm; padding: 0 2mm 1mm; }
+  .claira-kibon-imprimee .claira-kibon-etapes > span { font-size: 8pt; padding: .3mm 2mm; border-color: #666; color: #000; }
+  .claira-kibon-imprimee .claira-kibon-etapes > .est-position { color: #0b4f8a; border-color: #0b4f8a; }
+}

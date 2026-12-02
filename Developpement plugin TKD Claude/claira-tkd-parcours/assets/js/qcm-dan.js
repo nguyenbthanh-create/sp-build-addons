@@ -1120,6 +1120,8 @@
 			{ id: 'examen', nom: 'Examen blanc' },
 			{ id: 'theme', nom: 'Réviser par thème' }
 		];
+		// Kibon (module A) : cartes et tirage au sort, voir kibon-dan.js.
+		if ( window.ClairaKibon ) { onglets.push( { id: 'kibon', nom: 'Kibon' } ); }
 		var barre = el( 'div', { class: 'claira-qcm-onglets', role: 'tablist' } );
 		var panneaux = {};
 		onglets.forEach( function ( o ) {
@@ -1149,6 +1151,7 @@
 		}
 		accueilExamen();
 		revision( moteur, panneaux.theme );
+		if ( panneaux.kibon ) { window.ClairaKibon.monter( panneaux.kibon, {} ); }
 
 		function ouvrir( id ) {
 			Array.prototype.forEach.call( barre.children, function ( b ) {
@@ -1158,7 +1161,8 @@
 			} );
 			Object.keys( panneaux ).forEach( function ( k ) { panneaux[ k ].hidden = k !== id; } );
 		}
-		ouvrir( 'chercher' );
+		// Lien #kibon ou #kibon=… (tirage partagé) : on arrive directement sur l'onglet.
+		ouvrir( panneaux.kibon && window.ClairaKibon.demande() ? 'kibon' : 'chercher' );
 	}
 
 	/* ------------------------------------------------------------------

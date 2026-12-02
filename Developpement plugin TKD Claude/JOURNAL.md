@@ -794,3 +794,5 @@ Détails :
 - **Page « Billetterie » créée en prod en brouillon** le 02/12/2026 (page 6180, `[billetterie id="1"]`, commentaires fermés). Aide aux essais pour le président : `RefontePlugin\Aide-billetterie-essais.pdf` (hors dépôt).
 - **CGV billetterie publiées en prod** le 02/12/2026 (page 6181, `/cgv-billetterie/`, 11 articles), à la demande de l'utilisateur ; non relues par un juriste, pas encore choisies dans les réglages de la billetterie. Pages 6180 et 6181 : modèle Elementor pleine largeur, cadre centré. À compléter : médiateur de la consommation (aussi un texte « à compléter » dans les CGV boutique, page 5896, article 15).
 - **CGV billetterie (6181) choisies dans les réglages de la billetterie en prod** le 02/12/2026 ; autres réglages inchangés.
+
+- **02/12/2026 — Kibon dans TKD Parcours (Claira 1.15.0)** : onglet Kibon de la révision (120 cartes, tirage au sort animé, passage, impression, projection). Essayé en local seulement ; dépôt sur le site de test à faire sur ordre. Détail : `claira-tkd-parcours/EVOLUTION.md`, `outils/kibon-dan/LISEZMOI.md`.
