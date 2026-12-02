@@ -122,7 +122,8 @@ function claira_tkd_split_grade_stars( $title ) {
  * la page « Schéma des grades » : ajouter, renommer ou modifier un grade (y
  * compris son âge minimum conseillé) dans l'admin suffit à mettre la page à jour.
  *
- * Chaque pastille est cliquable : elle ouvre la fiche du grade (programme
+ * Les pastilles Baby ne sont pas cliquables (pas de cahier publié, 02/12/2026). Chaque autre
+ * pastille est cliquable : elle ouvre la fiche du grade (programme
  * technique, poomsae, vidéo, téléchargements), la même que dans
  * [claira_tkd_parcours] (claira_tkd_render_grade_modal()).
  *
@@ -132,7 +133,7 @@ function claira_tkd_split_grade_stars( $title ) {
 function claira_tkd_schema_grades_shortcode( $atts ) {
     $atts = shortcode_atts( array(
         'bandeau'           => __( 'Toutes les catégories d’âge commencent le parcours par la ceinture blanche', 'claira-tkd-parcours' ),
-        'aide'              => __( 'Cliquez sur un grade pour voir son programme technique.', 'claira-tkd-parcours' ),
+        'aide'              => __( 'Cliquez sur un grade Enfant, Ado ou Adulte pour voir son programme technique.', 'claira-tkd-parcours' ),
         'note'              => __( 'Les âges minimums sont donnés à titre de conseil : après examen, les entraîneurs peuvent autoriser un passage de grade plus tôt. Le bureau et l’équipe pédagogique étudient chaque dossier au cas par cas.', 'claira-tkd-parcours' ),
         'sous_titre_baby'   => __( '3 – 6 ans', 'claira-tkd-parcours' ),
         'sous_titre_enfant' => __( '7 ans révolus', 'claira-tkd-parcours' ),
@@ -204,7 +205,9 @@ function claira_tkd_schema_grades_shortcode( $atts ) {
                     <?php endif; ?>
                     <?php
                     $modal_id = 'claira-tkd-schema-grade-' . $grade->ID;
-                    $modals_html .= claira_tkd_render_grade_modal( $grade, $modal_id, array(
+                    $cahier   = 'baby' !== $slug;
+                    $balise   = $cahier ? 'button' : 'div';
+                    if ( $cahier ) $modals_html .= claira_tkd_render_grade_modal( $grade, $modal_id, array(
                         'title' => trim( $name . ' ' . $stars ),
                         'tags'  => array(
                             $keup,
@@ -214,13 +217,13 @@ function claira_tkd_schema_grades_shortcode( $atts ) {
                         'class' => 'claira-tkd-modal--light',
                     ) );
                     ?>
-                    <button type="button" class="claira-tkd-schema-badge claira-tkd-schema-badge-<?php echo esc_attr( $style['key'] ); ?>" style="background:<?php echo esc_attr( $style['background'] ); ?>;" data-modal="<?php echo esc_attr( $modal_id ); ?>" aria-haspopup="dialog">
+                    <<?php echo $balise; // phpcs:ignore WordPress.Security.EscapeOutput -- « button » ou « div ». ?> class="claira-tkd-schema-badge claira-tkd-schema-badge-<?php echo esc_attr( $style['key'] ); ?>" style="background:<?php echo esc_attr( $style['background'] ); ?>;<?php echo $cahier ? '' : 'cursor:default;'; ?>"<?php if ( $cahier ) : ?> type="button" data-modal="<?php echo esc_attr( $modal_id ); ?>" aria-haspopup="dialog"<?php endif; ?>>
                         <span class="claira-tkd-schema-circle" style="background:<?php echo esc_attr( $style['circle'] ); ?>;"></span>
                         <span class="claira-tkd-schema-grade<?php echo preg_match( '/^\d+e$/', $keup ) ? '' : ' is-long'; ?>" style="color:<?php echo esc_attr( $style['grade_color'] ); ?>;">
                             <?php echo esc_html( $keup ); ?><?php if ( $stars ) : ?><span class="claira-tkd-schema-star"> <?php echo esc_html( $stars ); ?></span><?php endif; ?>
                         </span>
                         <span class="claira-tkd-schema-name" style="color:<?php echo esc_attr( $style['color'] ); ?>;"><?php echo esc_html( $name ); ?></span>
-                    </button>
+                    </<?php echo $balise; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
                 <?php endforeach; ?>
             </div>
         </div>

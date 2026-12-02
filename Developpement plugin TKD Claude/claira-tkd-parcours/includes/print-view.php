@@ -165,7 +165,8 @@ function claira_tkd_progression_table_shortcode( $atts ) {
         ),
     ) );
 
-    if ( ! $query->have_posts() ) {
+    // Pas de cahier publié pour les Baby (claira_tkd_grade_est_baby()).
+    if ( 'Baby' === $term->name || ! $query->have_posts() ) {
         return '<p>' . esc_html__( 'Aucun grade disponible pour ce tableau.', 'claira-tkd-parcours' ) . '</p>';
     }
 

@@ -282,6 +282,14 @@ function claira_tkd_render_grade_modal( $post, $modal_id, $args = array() ) {
     return ob_get_clean();
 }
 
+/**
+ * Grade Baby (3 à 6 ans) ? Leur cahier technique n'est plus publié (02/12/2026) : ils ne passent
+ * que zemita, réactivité et combat assaut. Les grades restent enregistrés (schéma, sp_build).
+ */
+function claira_tkd_grade_est_baby( $grade_id ) {
+    return has_term( 'Baby', 'tkd_age_group', $grade_id );
+}
+
 function claira_tkd_parcours_shortcode( $atts ) {
     $atts = shortcode_atts( array(
         'order' => 'ASC',
@@ -328,7 +336,13 @@ function claira_tkd_parcours_shortcode( $atts ) {
         return '<p>' . esc_html__( 'Aucun grade disponible pour ce parcours.', 'claira-tkd-parcours' ) . '</p>';
     }
 
-    $posts = $query->posts;
+    // Sans les grades Baby (claira_tkd_grade_est_baby()).
+    $posts = array_values( array_filter( $query->posts, function ( $p ) {
+        return ! claira_tkd_grade_est_baby( $p->ID );
+    } ) );
+    if ( ! $posts ) {
+        return '<p>' . esc_html__( 'Aucun grade disponible pour ce parcours.', 'claira-tkd-parcours' ) . '</p>';
+    }
 
     // Tri personnalisé par rang keup
     usort( $posts, function($a, $b) {

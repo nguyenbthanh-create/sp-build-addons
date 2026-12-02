@@ -401,6 +401,10 @@ function claira_tkd_videotheque_shortcode( $atts ) {
         if ( $v['masquee'] || ( $seul && $seul !== $v['theme'] ) ) {
             continue;
         }
+        // Les vidéos restent, mais ne sont plus rattachées aux grades Baby (pas de cahier publié).
+        $v['grades'] = array_values( array_filter( $v['grades'], function ( $id ) use ( $grades ) {
+            return 'Baby' !== $grades[ $id ]['age'];
+        } ) );
         $par_theme[ $v['theme'] ][] = $v;
     }
     // Ordre des thèmes = ordre de la liste.

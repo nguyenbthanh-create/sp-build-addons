@@ -1,5 +1,11 @@
 # Evolution log
 
+## 2026-12-02 — Cahiers Baby retirés des pages publiques (v1.17.1, sur le test le 02/12/2026)
+
+Demande de l'utilisateur (3 à 6 ans : zemita, réactivité et combat assaut seulement, voir sp_build).
+- « Apprendre par grade » : plus de grades Baby. Schéma des grades : les ceintures Baby restent affichées, non cliquables. Vidéothèque : vidéos inchangées, sans étiquette ni filtre Baby. `[claira_tkd_parcours_tableau age="Baby"]` : plus de tableau.
+- Rien n'est effacé : les grades et leurs textes restent dans l'administration et pour sp_build.
+
 ## 2026-12-02 — Kibon : vidéos, et poomsae de l'examen (v1.17.0, test puis prod le 02/12/2026)
 
 Étape 3 demandée par l'utilisateur. **Les poomsae restent sur la source actuelle (Kukkiwon) : rien n'est remplacé par la FFTDA.**
