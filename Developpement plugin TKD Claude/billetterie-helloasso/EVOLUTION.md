@@ -63,4 +63,4 @@ En prod le 02/12/2026 (formulaire contrôlé, rien enregistré).
 
 « Vérifier les remboursements chez HelloAsso » : l'état `Refunding` affiche « Remboursement en cours », sans rien changer à la commande (avant : « Aucun remboursement »). Une commande à plusieurs paiements, l'un `Refunded` et l'autre `Refunding`, n'est plus prise pour un remboursement total.
 
-Sur le test le 02/12/2026 (pages d'administration contrôlées ; les états sont vérifiés hors WordPress, aucun vrai remboursement). Pas en prod.
+Sur le test le 02/12/2026 (pages d'administration contrôlées ; les états sont vérifiés hors WordPress, aucun vrai remboursement). En prod le 02/12/2026.
