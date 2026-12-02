@@ -667,7 +667,7 @@ class BHA_DB {
 			return isset( $rows[ $s ] ) ? (int) $rows[ $s ]->$f : 0;
 		};
 		$inv  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::t( 'tickets' ) . ' t INNER JOIN ' . self::t( 'orders' ) . " o ON o.id = t.order_id WHERE t.event_id = %d AND o.kind = 'invitation' AND t.status IN ('valid','used')", $event_id ) );
-		$net  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(GREATEST(0, CAST(total_cents AS SIGNED) - CAST(fees_cents AS SIGNED) - CAST(refunded_cents AS SIGNED))) FROM ' . self::t( 'orders' ) . " WHERE event_id = %d AND status = 'paid'", $event_id ) );
+		$net  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(GREATEST(0, CAST(total_cents AS SIGNED) - CAST(fees_cents AS SIGNED) - CAST(refunded_cents AS SIGNED))) FROM ' . self::t( 'orders' ) . " WHERE event_id = %d AND status IN ('paid','refunded')", $event_id ) );
 		return array(
 			'held'        => $get( 'held', 'n' ),
 			'valid'       => $get( 'valid', 'n' ),

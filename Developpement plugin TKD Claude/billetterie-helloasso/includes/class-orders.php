@@ -10,6 +10,13 @@ defined( 'ABSPATH' ) || exit;
  */
 class BHA_Orders {
 
+	/** Nature du paiement d'une vente hors ligne (colonne payment). */
+	const PAYMENTS = array(
+		'cash'   => 'Espèces',
+		'cheque' => 'Chèque',
+		'card'   => 'Carte bancaire',
+	);
+
 	/**
 	 * Crée une commande.
 	 *
@@ -218,7 +225,12 @@ class BHA_Orders {
 
 		// Vente hors ligne : remise individuelle saisie dans l'administration (% ou €).
 		$manual_note = '';
+		$payment     = '';
 		if ( 'manual' === $mode ) {
+			$payment = (string) ( $opts['payment'] ?? '' );
+			if ( ! isset( self::PAYMENTS[ $payment ] ) ) {
+				return new WP_Error( 'bha_payment_kind', 'Choisissez la nature du paiement.' );
+			}
 			$dv = (float) str_replace( ',', '.', (string) ( $opts['discount'] ?? '0' ) );
 			if ( $dv > 0 ) {
 				if ( 'amount' === ( $opts['discount_type'] ?? 'percent' ) ) {
@@ -250,6 +262,7 @@ class BHA_Orders {
 			array(
 				'event_id'       => $event->id,
 				'kind'           => $mode,
+				'payment'        => $payment,
 				'order_key'      => bin2hex( random_bytes( 16 ) ),
 				'first_name'     => $b['first_name'],
 				'last_name'      => $b['last_name'],
@@ -572,7 +585,7 @@ class BHA_Orders {
 	 * Idempotent : appelée par le retour navigateur, le webhook et la tâche planifiée.
 	 */
 	public static function check_and_confirm( $order ) {
-		if ( ! $order || 'paid' === $order->status ) {
+		if ( ! $order || in_array( $order->status, array( 'paid', 'refunded' ), true ) ) {
 			return true;
 		}
 		$ha_order_id = BHA_HelloAsso::verify_paid( $order );
@@ -715,7 +728,7 @@ class BHA_Orders {
 
 	/**
 	 * Relit chez HelloAsso si une commande payée a été remboursée.
-	 * Remboursement total : les billets non utilisés sont annulés et la recette corrigée.
+	 * Remboursement total : commande et billets « remboursés » (même scannés), places remises en vente, recette corrigée.
 	 * Remboursement partiel : signalé seulement, l'association annule les billets concernés.
 	 *
 	 * @return string|WP_Error full | partial | none
@@ -724,11 +737,11 @@ class BHA_Orders {
 		global $wpdb;
 		$state = BHA_HelloAsso::refund_state( $order );
 		if ( 'full' === $state ) {
-			// Une seule requête fait la bascule (notifications répétées).
-			$first = $wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'orders' ) . " SET refunded_cents = total_cents WHERE id = %d AND status = 'paid' AND refunded_cents < total_cents", $order->id ) );
-			$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'tickets' ) . " SET status = 'cancelled', seat_lock = NULL WHERE order_id = %d AND status IN ('valid','conflict')", $order->id ) );
+			// Un seul passage de « payée » à « remboursée » (notifications répétées).
+			$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'tickets' ) . " SET status = 'refunded', seat_lock = NULL WHERE order_id = %d AND status IN ('valid','used','conflict')", $order->id ) );
+			$first = $wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'orders' ) . " SET status = 'refunded', refunded_cents = total_cents WHERE id = %d AND status = 'paid'", $order->id ) );
 			if ( $first ) {
-				self::add_note( $order->id, 'Commande remboursée chez HelloAsso : billets annulés.' );
+				self::add_note( $order->id, 'Commande remboursée chez HelloAsso : places remises en vente.' );
 			}
 		} elseif ( 'partial' === $state && false === strpos( (string) $order->note, 'remboursement partiel' ) ) {
 			self::add_note( $order->id, 'ATTENTION : remboursement partiel constaté chez HelloAsso, annulez les billets concernés (« Annuler, remboursé »).' );
@@ -752,10 +765,14 @@ class BHA_Orders {
 		$tt = BHA_DB::t( 'tickets' );
 		$ot = BHA_DB::t( 'orders' );
 		$t  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $tt WHERE id = %d", $ticket_id ) );
-		$ok = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'cancelled', seat_lock = NULL WHERE id = %d AND status IN ('valid','held','conflict')", $ticket_id ) );
+		$ok = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = %s, seat_lock = NULL WHERE id = %d AND status IN ('valid','held','conflict')", $refund ? 'refunded' : 'cancelled', $ticket_id ) );
 		if ( $ok && $refund && $t ) {
 			$cents = self::refund_amount( BHA_DB::get_order( $t->order_id ), $t );
 			$wpdb->query( $wpdb->prepare( "UPDATE $ot SET refunded_cents = LEAST(total_cents, refunded_cents + %d) WHERE id = %d AND status = 'paid'", $cents, $t->order_id ) );
+			// Tous les billets sont remboursés : la commande l'est aussi.
+			if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $tt WHERE order_id = %d AND status <> 'refunded'", $t->order_id ) ) ) {
+				$wpdb->query( $wpdb->prepare( "UPDATE $ot SET status = 'refunded' WHERE id = %d AND status = 'paid'", $t->order_id ) );
+			}
 		}
 		return $ok;
 	}
@@ -936,6 +953,7 @@ class BHA_Orders {
 			'held'      => 'Paiement non finalisé',
 			'expired'   => 'Réservation expirée (non payée)',
 			'cancelled' => 'Billet annulé',
+			'refunded'  => 'Billet remboursé',
 			'conflict'  => 'Billet en conflit – voir la billetterie',
 		);
 		return $log( $t->id, array_merge( array( 'result' => 'invalid', 'message' => $labels[ $t->status ] ?? 'Billet non valide' ), $info ) );

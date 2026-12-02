@@ -266,6 +266,7 @@ class BHA_Rest {
 				'mode'          => $mode,
 				'message'       => (string) $req->get_param( 'message' ),
 				'discount'      => (string) $req->get_param( 'discount' ),
+				'payment'       => sanitize_key( (string) $req->get_param( 'payment' ) ),
 				'discount_type' => 'amount' === $req->get_param( 'discount_type' ) ? 'amount' : 'percent',
 			)
 		);
@@ -328,7 +329,7 @@ class BHA_Rest {
 	public static function scan_list( WP_REST_Request $req ) {
 		global $wpdb;
 		$event_id = (int) $req->get_param( 'event_id' );
-		$rows     = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . BHA_DB::t( 'tickets' ) . " WHERE event_id = %d AND status IN ('valid','used','cancelled','conflict')", $event_id ) );
+		$rows     = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . BHA_DB::t( 'tickets' ) . " WHERE event_id = %d AND status IN ('valid','used','cancelled','refunded','conflict')", $event_id ) );
 		$orders   = array();
 		$list     = array();
 		foreach ( $rows as $t ) {
@@ -336,7 +337,7 @@ class BHA_Rest {
 				$orders[ $t->order_id ] = BHA_DB::get_order( $t->order_id );
 			}
 			$list[ hash( 'sha256', $t->code ) ] = array(
-				's' => $t->status,
+				's' => 'refunded' === $t->status ? 'cancelled' : $t->status, // même refus hors ligne qu'un billet annulé
 				'p' => BHA_DB::where( $t ),
 				'c' => trim( $t->category . ' – ' . $t->price_name, ' –' ),
 				'n' => BHA_DB::attendee( $t, $orders[ $t->order_id ] ),

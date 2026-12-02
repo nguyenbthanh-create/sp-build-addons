@@ -90,6 +90,7 @@ class BHA_Admin {
 		'paid'       => 'Payée',
 		'expired'    => 'Expirée',
 		'cancelled'  => 'Annulée',
+		'refunded'   => 'Remboursé',
 		'held'       => 'Réservé (non payé)',
 		'valid'      => 'Valide',
 		'used'       => 'Scanné',
@@ -489,7 +490,7 @@ class BHA_Admin {
 				<input type="hidden" name="page" value="bha-orders">
 				<?php echo self::event_select( 'event', $event_id, 'Tous les événements' ); // phpcs:ignore ?>
 				<select name="status">
-					<?php foreach ( array( 'paid', 'pending', 'expired', 'cancelled', 'all' ) as $st ) : ?>
+					<?php foreach ( array( 'paid', 'refunded', 'pending', 'expired', 'cancelled', 'all' ) as $st ) : ?>
 						<option value="<?php echo esc_attr( $st ); ?>" <?php selected( $status, $st ); ?>><?php echo esc_html( 'all' === $st ? 'Tous statuts' : self::$labels[ $st ] ); ?></option>
 					<?php endforeach; ?>
 				</select>
@@ -516,7 +517,7 @@ class BHA_Admin {
 					<tr>
 						<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=bha-orders&order=' . $o->id ) ); ?>"><strong>#<?php echo (int) $o->id; ?></strong></a></td>
 						<td><?php echo esc_html( mysql2date( 'd/m/Y H:i', $o->created_at ) ); ?></td>
-						<td><?php echo self::badge( $o->kind ); // phpcs:ignore ?></td>
+						<td><?php echo self::badge( $o->kind ); // phpcs:ignore ?><?php echo $o->payment ? '<br><small>' . esc_html( BHA_Orders::PAYMENTS[ $o->payment ] ?? $o->payment ) . '</small>' : ''; ?></td>
 						<td><?php echo esc_html( $titles[ $o->event_id ] ?? '—' ); ?></td>
 						<td><?php echo esc_html( $o->first_name . ' ' . $o->last_name ); ?><br><small><?php echo esc_html( $o->email . ( $o->phone ? ' · ' . $o->phone : '' ) ); ?></small></td>
 						<td><?php echo (int) $n; ?></td>
@@ -566,6 +567,7 @@ class BHA_Admin {
 					· <strong>Total <?php echo esc_html( BHA_DB::money( $o->total_cents ) ); ?></strong>
 					<?php if ( (int) $o->refunded_cents ) : ?> · Remboursé −<?php echo esc_html( BHA_DB::money( $o->refunded_cents ) ); ?><?php endif; ?>
 				</td></tr>
+				<?php if ( 'manual' === $o->kind ) : ?><tr><th>Nature du paiement</th><td><?php echo esc_html( BHA_Orders::PAYMENTS[ $o->payment ] ?? 'non renseignée' ); ?></td></tr><?php endif; ?>
 				<?php if ( $o->message ) : ?><tr><th>Message</th><td><?php echo nl2br( esc_html( $o->message ) ); ?></td></tr><?php endif; ?>
 				<tr><th>Créée le</th><td><?php echo esc_html( mysql2date( 'd/m/Y H:i:s', $o->created_at ) ); ?></td></tr>
 				<?php if ( ! empty( $o->terms_at ) ) : ?><tr><th>CGV acceptées le</th><td><?php echo esc_html( mysql2date( 'd/m/Y H:i:s', $o->terms_at ) ); ?></td></tr><?php endif; ?>
@@ -578,7 +580,7 @@ class BHA_Admin {
 					<a class="button button-primary" target="_blank" href="<?php echo esc_url( BHA_Frontend::pdf_url( $o ) ); ?>">Voir les billets (PDF)</a>
 					<?php echo $act( 'resend', 'Renvoyer les billets par e-mail' ); // phpcs:ignore ?>
 					<?php if ( $o->checkout_intent_id ) { echo $act( 'refund_check', 'Vérifier les remboursements chez HelloAsso' ); } // phpcs:ignore ?>
-				<?php elseif ( $o->checkout_intent_id ) : ?>
+				<?php elseif ( $o->checkout_intent_id && 'refunded' !== $o->status ) : ?>
 					<?php echo $act( 'verify', 'Vérifier le paiement auprès d\'HelloAsso' ); // phpcs:ignore ?>
 				<?php endif; ?>
 			</p>
@@ -643,7 +645,7 @@ class BHA_Admin {
 					self::back( $url, $r->get_error_message(), 'error' );
 				}
 				$txt = array(
-					'full'    => 'Commande remboursée chez HelloAsso : billets non utilisés annulés.',
+					'full'    => 'Commande remboursée chez HelloAsso : places remises en vente.',
 					'partial' => 'Remboursement partiel constaté : annulez les billets concernés.',
 					'none'    => 'Aucun remboursement chez HelloAsso.',
 				);
@@ -653,7 +655,7 @@ class BHA_Admin {
 				if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) ) {
 					BHA_Orders::cancel_ticket( $tid, ! empty( $_GET['refund'] ) );
 				}
-				self::back( $url, 'Billet annulé, la place est de nouveau disponible. Pensez au remboursement dans HelloAsso si nécessaire.' );
+				self::back( $url, empty( $_GET['refund'] ) ? 'Billet annulé, la place est de nouveau disponible. Pensez au remboursement dans HelloAsso si nécessaire.' : 'Billet remboursé, la place est de nouveau disponible. Si l\'argent n\'est pas encore rendu, pensez-y (HelloAsso ou à la main).' );
 				break;
 			case 'unscan':
 				$wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', scanned_at = NULL, scanned_by = NULL WHERE id = %d AND order_id = %d AND status = 'used'", $tid, $o->id ) );
@@ -673,7 +675,7 @@ class BHA_Admin {
 		}
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT t.*, o.kind, o.first_name, o.last_name, o.email, o.phone, o.paid_at, o.promo_code FROM ' . BHA_DB::t( 'tickets' ) . ' t INNER JOIN ' . BHA_DB::t( 'orders' ) . " o ON o.id = t.order_id WHERE t.event_id = %d AND t.status IN ('valid','used','conflict') ORDER BY t.section_name, t.seat_id",
+				'SELECT t.*, o.kind, o.payment, o.first_name, o.last_name, o.email, o.phone, o.paid_at, o.promo_code FROM ' . BHA_DB::t( 'tickets' ) . ' t INNER JOIN ' . BHA_DB::t( 'orders' ) . " o ON o.id = t.order_id WHERE t.event_id = %d AND t.status IN ('valid','used','conflict') ORDER BY t.section_name, t.seat_id",
 				$event->id
 			)
 		);
@@ -682,7 +684,7 @@ class BHA_Admin {
 		header( 'Content-Disposition: attachment; filename="participants-' . sanitize_title( $event->title ) . '.csv"' );
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // BOM pour Excel
-		fputcsv( $out, array( 'N° billet', 'Commande', 'Type', 'Participant (prénom)', 'Participant (nom)', 'Bloc', 'Placement', 'Zone', 'Tarif', 'Prix', 'Acheteur', 'E-mail', 'Téléphone', 'Code promo', 'Validé le', 'Statut', 'Scanné le' ), ';' );
+		fputcsv( $out, array( 'N° billet', 'Commande', 'Type', 'Participant (prénom)', 'Participant (nom)', 'Bloc', 'Placement', 'Zone', 'Tarif', 'Prix', 'Acheteur', 'E-mail', 'Téléphone', 'Code promo', 'Validé le', 'Statut', 'Scanné le', 'Paiement hors ligne' ), ';' );
 		// Une cellule qui commence par = + - @ serait exécutée comme formule par Excel : on la neutralise.
 		$cell = function ( $v ) {
 			$v = (string) $v;
@@ -709,6 +711,7 @@ class BHA_Admin {
 					$r->paid_at,
 					self::$labels[ $r->status ] ?? $r->status,
 					$r->scanned_at,
+					BHA_Orders::PAYMENTS[ $r->payment ] ?? '',
 				) ),
 				';'
 			);
@@ -754,7 +757,7 @@ class BHA_Admin {
 						<tr>
 							<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=bha-orders&order=' . $o->id ) ); ?>">#<?php echo (int) $o->id; ?></a></td>
 							<td><?php echo esc_html( mysql2date( 'd/m/Y H:i', $o->created_at ) ); ?></td>
-							<td><?php echo self::badge( $o->kind ); // phpcs:ignore ?></td>
+							<td><?php echo self::badge( $o->kind ); // phpcs:ignore ?><?php echo $o->payment ? '<br><small>' . esc_html( BHA_Orders::PAYMENTS[ $o->payment ] ?? $o->payment ) . '</small>' : ''; ?></td>
 							<td><?php echo esc_html( $o->first_name . ' ' . $o->last_name . ' — ' . $o->email ); ?></td>
 							<td><?php echo (int) $o->n; ?></td>
 							<td><?php echo self::badge( $o->status ); // phpcs:ignore ?></td>

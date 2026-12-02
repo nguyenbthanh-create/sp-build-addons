@@ -466,6 +466,8 @@
 				data.mode = mode();
 				data.message = fd.get('message') || '';
 				if (data.mode === 'manual') {
+					data.payment = fd.get('payment') || '';
+					if (!data.payment) return showError('Choisissez la nature du paiement.');
 					data.discount = fd.get('discount') || '';
 					data.discount_type = fd.get('discount_type') || 'percent';
 				}

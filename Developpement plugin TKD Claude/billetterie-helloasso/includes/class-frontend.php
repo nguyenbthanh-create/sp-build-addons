@@ -210,10 +210,18 @@ class BHA_Frontend {
 						<label class="bha-full">Type
 							<select name="mode">
 								<option value="invitation">Invitation (gratuite)</option>
-								<option value="manual">Vente hors ligne (guichet, chèque, espèces…) au tarif choisi</option>
+								<option value="manual">Vente hors ligne au tarif choisi</option>
 							</select>
 						</label>
 						<div class="bha-full bha-manual-discount" hidden>
+							<label>Nature du paiement *
+								<select name="payment">
+									<option value="">— Choisir —</option>
+									<?php foreach ( BHA_Orders::PAYMENTS as $k => $label ) : ?>
+										<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</label>
 							<label>Remise
 								<span class="bha-discount-row">
 									<input type="number" name="discount" min="0" step="0.01" value="" placeholder="0">
@@ -278,6 +286,10 @@ class BHA_Frontend {
 			</div>
 			<?php
 			return ob_get_clean();
+		}
+
+		if ( 'refunded' === $order->status ) {
+			return '<div class="bha"><p class="bha-notice">Cette commande a été remboursée : ses billets ne sont plus valables.</p></div>';
 		}
 
 		if ( 'return' === $ret && 'pending' === $order->status ) {

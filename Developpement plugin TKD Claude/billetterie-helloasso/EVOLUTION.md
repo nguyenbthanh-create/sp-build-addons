@@ -29,3 +29,10 @@ Constat à décider : en cas de conflit de places, l'acheteur ne reçoit aucun e
 ## 2.9.1 – 02/12/2026
 
 En prod le 02/12/2026 (activée, sans événement ni identifiants). Conflit de places (paiement reçu après revente) : l'acheteur reçoit un e-mail (places concernées, autres places ou remboursement, adresse de contact en réponse). Si l'envoi échoue, la note de la commande le signale. Testé hors WordPress.
+
+## 2.10.0 – 02/12/2026 (base 7 : `payment`)
+
+Retour du président après essais :
+
+1. **Remboursement total HelloAsso** : commande et billets passent en « Remboursé », **même scannés** (ils restaient « Scanné » et gardaient leur place) ; places remises en vente. « Annuler, remboursé » donne aussi « Remboursé » au billet, et à la commande quand tous ses billets le sont. Filtre « Remboursé » dans les commandes, recettes inchangées par ce statut, billet refusé au scan (en ligne et hors ligne). Une commande déjà remboursée en 2.9 se met à jour en recliquant « Vérifier les remboursements ».
+2. **Nature du paiement** d'une vente hors ligne, obligatoire : espèces, chèque, carte bancaire. Visible dans la commande, les listes et l'export CSV (dernière colonne). Ventes plus anciennes : « non renseignée ».

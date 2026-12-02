@@ -329,7 +329,7 @@ self.addEventListener('fetch', e => {
 		foreach ( $event->layout_data['sections'] as $s ) {
 			$names[ $s['id'] ] = $s['name'];
 		}
-		$rows   = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . BHA_DB::t( 'tickets' ) . " WHERE event_id = %d AND status IN ('valid','used','conflict','cancelled')", $event->id ) );
+		$rows   = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . BHA_DB::t( 'tickets' ) . " WHERE event_id = %d AND status IN ('valid','used','conflict','cancelled','refunded')", $event->id ) );
 		$orders = array();
 		$users  = array();
 		$out    = array();
@@ -354,7 +354,7 @@ self.addEventListener('fetch', e => {
 				'sn'  => $names[ $sid ] ?? $t->section_name,
 				'p'   => BHA_DB::where( $t ),
 				'c'   => trim( $t->category . ' – ' . $t->price_name, ' –' ),
-				's'   => $t->status,
+				's'   => 'refunded' === $t->status ? 'cancelled' : $t->status, // même refus hors ligne qu'un billet annulé
 				'a'   => $t->scanned_at ? BHA_DB::local_dt( $t->scanned_at )->format( 'H:i' ) : '',
 				'by'  => $t->scanned_by ? ( $users[ $t->scanned_by ] ?? '' ) : '',
 				'h'   => hash( 'sha256', $t->code ),

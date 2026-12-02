@@ -60,6 +60,7 @@ class BHA_Install {
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   event_id bigint(20) unsigned NOT NULL,
   kind varchar(20) NOT NULL DEFAULT 'online',
+  payment varchar(10) NOT NULL DEFAULT '',
   order_key char(32) NOT NULL,
   first_name varchar(100) NOT NULL,
   last_name varchar(100) NOT NULL,
