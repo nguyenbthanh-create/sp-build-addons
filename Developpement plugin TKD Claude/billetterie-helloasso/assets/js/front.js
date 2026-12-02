@@ -422,7 +422,8 @@
 		}
 
 		var discBox = form.querySelector('.bha-manual-discount');
-		function toggleDiscount() { if (discBox) discBox.hidden = mode() !== 'manual'; }
+		var gateBox = form.querySelector('.bha-invite-gate');
+		function toggleDiscount() { if (discBox) discBox.hidden = mode() !== 'manual'; if (gateBox) gateBox.hidden = mode() !== 'invitation'; }
 		if (modeSel) modeSel.addEventListener('change', function () { toggleDiscount(); renderCart(); renderTotals(); });
 		['discount', 'discount_type'].forEach(function (n) {
 			var f = form.querySelector('[name=' + n + ']');
@@ -465,6 +466,7 @@
 				url = cfg.api + '/admin/book';
 				data.mode = mode();
 				data.message = fd.get('message') || '';
+				if (data.mode === 'invitation') data.entrance = fd.get('entrance') || '';
 				if (data.mode === 'manual') {
 					data.payment = fd.get('payment') || '';
 					if (!data.payment) return showError('Choisissez la nature du paiement.');

@@ -267,6 +267,7 @@ class BHA_Rest {
 				'message'       => (string) $req->get_param( 'message' ),
 				'discount'      => (string) $req->get_param( 'discount' ),
 				'payment'       => sanitize_key( (string) $req->get_param( 'payment' ) ),
+				'entrance'      => sanitize_key( (string) $req->get_param( 'entrance' ) ),
 				'discount_type' => 'amount' === $req->get_param( 'discount_type' ) ? 'amount' : 'percent',
 			)
 		);
@@ -318,6 +319,9 @@ class BHA_Rest {
 
 	public static function scan( WP_REST_Request $req ) {
 		$res = BHA_Orders::scan( (string) $req->get_param( 'code' ), (int) $req->get_param( 'event_id' ), get_current_user_id() );
+		if ( ! BHA_Gates::allowed( BHA_DB::get_event( (int) $req->get_param( 'event_id' ) ), get_current_user_id() ) ) {
+			return rest_ensure_response( $res );
+		}
 		return rest_ensure_response( array_merge( $res, self::stats_for( (int) $req->get_param( 'event_id' ) ) ) );
 	}
 
@@ -329,6 +333,12 @@ class BHA_Rest {
 	public static function scan_list( WP_REST_Request $req ) {
 		global $wpdb;
 		$event_id = (int) $req->get_param( 'event_id' );
+		$event    = BHA_DB::get_event( $event_id );
+		$gates    = BHA_Gates::allowed( $event, get_current_user_id() );
+		if ( ! $gates ) {
+			return self::no_gate();
+		}
+		$seats    = BHA_DB::seats( $event );
 		$rows     = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . BHA_DB::t( 'tickets' ) . " WHERE event_id = %d AND status IN ('valid','used','cancelled','refunded','conflict')", $event_id ) );
 		$orders   = array();
 		$list     = array();
@@ -336,7 +346,13 @@ class BHA_Rest {
 			if ( ! isset( $orders[ $t->order_id ] ) ) {
 				$orders[ $t->order_id ] = BHA_DB::get_order( $t->order_id );
 			}
+			// Compte limité à ses entrées : « x » = billet d'une autre porte (refus hors ligne, avec l'orientation).
+			$sec  = BHA_DB::ticket_section( $event, $t, $seats );
+			$gate = BHA_Gates::order_gate( $event, $orders[ $t->order_id ] );
+			$no   = ! $gates['any'] && ( ! $gates['ids'] || ! BHA_Gates::accepts( $event, $gates['ids'], $sec, $gate ) );
 			$list[ hash( 'sha256', $t->code ) ] = array(
+				'x' => $no ? 1 : 0,
+				'd' => $no ? BHA_Gates::direct( $event, $sec, $gate ) : '',
 				's' => 'refunded' === $t->status ? 'cancelled' : $t->status, // même refus hors ligne qu'un billet annulé
 				'p' => BHA_DB::where( $t ),
 				'c' => trim( $t->category . ' – ' . $t->price_name, ' –' ),
@@ -355,7 +371,14 @@ class BHA_Rest {
 		return $res;
 	}
 
+	private static function no_gate() {
+		return new WP_Error( 'bha_gate', 'Vous n\'êtes pas contrôleur de cet événement.', array( 'status' => 403 ) );
+	}
+
 	public static function scan_stats( WP_REST_Request $req ) {
+		if ( ! BHA_Gates::allowed( BHA_DB::get_event( (int) $req->get_param( 'event_id' ) ), get_current_user_id() ) ) {
+			return self::no_gate();
+		}
 		return rest_ensure_response( self::stats_for( (int) $req->get_param( 'event_id' ) ) );
 	}
 

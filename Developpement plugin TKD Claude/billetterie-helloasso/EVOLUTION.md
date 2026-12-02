@@ -64,3 +64,13 @@ En prod le 02/12/2026 (formulaire contrôlé, rien enregistré).
 « Vérifier les remboursements chez HelloAsso » : l'état `Refunding` affiche « Remboursement en cours », sans rien changer à la commande (avant : « Aucun remboursement »). Une commande à plusieurs paiements, l'un `Refunded` et l'autre `Refunding`, n'est plus prise pour un remboursement total.
 
 Sur le test le 02/12/2026 (pages d'administration contrôlées ; les états sont vérifiés hors WordPress, aucun vrai remboursement). En prod le 02/12/2026.
+
+## 2.14.0 – 02/12/2026 (base 9 : `orders.entrance`)
+
+Portes d'accès (demande du président, `includes/class-gates.php`) :
+
+1. **Contrôleurs par entrée** : une entrée peut être réservée à des comptes du site. Ils scannent à cette entrée seulement, sans autre droit, jusqu'à 2 jours après l'événement (filtre `user_has_cap`, rien d'écrit sur le compte ; option `bha_gate_users`). Les gestionnaires gardent tout ; un contrôleur sans entrée attribuée choisit parmi celles réservées à personne. Contrôlé par le serveur, sur l'application et sur l'ancien scanner, en ligne et hors ligne. Non copié à la duplication.
+2. **Porte d'une invitation** : choisie à la création ou sur la commande ; elle remplace celle de la place. Porte supprimée : celle de la place.
+3. Une entrée hors ligne refusée ensuite par le serveur (« mauvaise entrée ») est signalée : elle était perdue sans message.
+
+Le refus par bloc (« MAUVAISE ENTRÉE », billet non compté) existait déjà. Testé hors WordPress (37 cas).

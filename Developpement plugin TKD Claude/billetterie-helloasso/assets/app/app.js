@@ -42,9 +42,15 @@
 
 	function ev() { for (var i = 0; i < events.length; i++) if (events[i].id === S.event) return events[i]; return null; }
 	function entrance() { var e = ev(); if (!e) return null; for (var i = 0; i < e.entrances.length; i++) if (e.entrances[i].id === S.entrance) return e.entrances[i]; return null; }
-	function accepts(ent, sec) { return !ent || ent.all || (ent.sections || []).indexOf(sec) !== -1; }
-	function entrancesFor(sec) {
+	// t.g : porte imposée à l'invitation, qui remplace celle de la place.
+	function accepts(ent, t) { return !ent || (t.g ? ent.id === t.g : (ent.all || (ent.sections || []).indexOf(t.sec) !== -1)); }
+	// Entrées que ce compte peut tenir (« any » : choix libre, y compris « toutes entrées »).
+	function mine(e) { return e.any === false ? e.entrances.filter(function (x) { return (e.mine || []).indexOf(x.id) !== -1; }) : e.entrances; }
+	function entranceOk() { var e = ev(); return !!e && (e.any !== false || mine(e).some(function (x) { return x.id === S.entrance; })); }
+	function entrancesFor(t) {
 		var e = ev(); if (!e) return [];
+		var sec = t.sec;
+		if (t.g) return e.entrances.filter(function (x) { return x.id === t.g; }).map(function (x) { return x.name; });
 		return e.entrances.filter(function (x) { return !x.all && (x.sections || []).indexOf(sec) !== -1; }).map(function (x) { return x.name; });
 	}
 
@@ -130,7 +136,7 @@
 		var path = it.ticket_id ? '/app/checkin' : '/app/scan';
 		api(path, { code: it.code, ticket_id: it.ticket_id, event_id: it.event_id, entrance: it.entrance, device: it.device, force: it.force ? 1 : 0 }).then(function (res) {
 			if (res.result === 'used' && !it.uncertain) addAlert('Double entrée probable (scanné ailleurs pendant la coupure) : ' + (res.name || '') + ' — ' + (res.seat || ''));
-			else if (res.result === 'invalid') addAlert('Entrée hors ligne refusée par le serveur : ' + res.message + ' — ' + (res.name || ''));
+			else if (res.result === 'invalid' || res.result === 'wrong') addAlert('Entrée hors ligne refusée par le serveur : ' + res.message + ' — ' + (res.name || ''));
 			var rest = load(QUEUE, []); rest.shift(); save(QUEUE, rest);
 			syncing = false; renderStatus();
 			if (rest.length) sync();
@@ -207,8 +213,8 @@
 				var ent = entrance();
 				if (t.s === 'used') res = Object.assign({ result: 'used', message: 'DÉJÀ SCANNÉ' + (t.a ? ' à ' + t.a : '') + (t.by ? ' par ' + t.by : '') }, info);
 				else if (t.s !== 'valid') res = Object.assign({ result: 'invalid', message: t.s === 'cancelled' ? 'Billet annulé' : 'Billet en conflit' }, info);
-				else if (!accepts(ent, t.sec) && !(body.force && ent.mode === 'warn')) {
-					var go = entrancesFor(t.sec);
+				else if (!accepts(ent, t) && !(body.force && ent.mode === 'warn')) {
+					var go = entrancesFor(t);
 					res = Object.assign({ result: 'wrong', message: 'MAUVAISE ENTRÉE', direct: go.length ? 'Diriger vers : ' + go.join(' ou ') : '', can_force: ent.mode === 'warn' }, info);
 				} else {
 					res = Object.assign({ result: 'ok', message: body.ticket_id ? 'Entrée validée manuellement' : (body.force ? 'Entrée validée (hors secteur)' : 'Entrée validée') }, info);
@@ -326,7 +332,8 @@
 		function fillEnts() {
 			var e = events.filter(function (x) { return String(x.id) === sel.value; })[0];
 			entBox.innerHTML = '';
-			var opts = [{ id: '', name: 'Toutes entrées (pas de contrôle de secteur)' }].concat(e ? e.entrances : []);
+			var opts = (e && e.any === false ? [] : [{ id: '', name: 'Toutes entrées (pas de contrôle de secteur)' }]).concat(e ? mine(e) : []);
+			if (!opts.length) { entBox.appendChild(h('p', { class: 'warn', text: 'Aucune entrée ne vous est attribuée pour cet événement.' })); return; }
 			opts.forEach(function (o) {
 				var lbl = o.id ? o.name + (o.all ? ' — toutes zones' : ' — ' + (o.mode === 'warn' ? 'avertissement' : 'bloquant')) : o.name;
 				var secs = o.id && !o.all ? (o.sections || []).map(function (sid) { var s = e.sections.filter(function (x) { return x.id === sid; })[0]; return s ? s.name : sid; }).join(', ') : '';
@@ -348,7 +355,7 @@
 			h('div', { class: 'field' }, [h('span', { text: 'Mon entrée' }), entBox]),
 			h('label', { class: 'field' }, [h('span', { text: 'Nom de ce téléphone (affiché dans le direct)' }), dev]),
 			h('button', { class: 'btn btn-primary btn-big', text: 'Commencer', onclick: function () {
-				if (!sel.value) return;
+				if (!sel.value || !entBox.querySelector('input:checked')) return;
 				var changed = String(S.event) !== sel.value;
 				S.event = +sel.value;
 				S.entrance = (entBox.querySelector('input:checked') || {}).value || '';
@@ -503,7 +510,7 @@
 		var body = h('div', { class: 'sheet' }, [
 			h('h3', { text: t.n || '—' }),
 			h('dl', {}, [].concat.apply([], rows.map(function (r) { return [h('dt', { text: r[0] }), h('dd', { text: r[1] })]; }))),
-			ent && !accepts(ent, t.sec) && t.s === 'valid' ? h('p', { class: 'warn', text: 'Ce billet n\'est pas pour cette entrée' + (entrancesFor(t.sec).length ? ' (➜ ' + entrancesFor(t.sec).join(' ou ') + ')' : '') + '.' }) : null,
+			ent && !accepts(ent, t) && t.s === 'valid' ? h('p', { class: 'warn', text: 'Ce billet n\'est pas pour cette entrée' + (entrancesFor(t).length ? ' (➜ ' + entrancesFor(t).join(' ou ') + ')' : '') + '.' }) : null,
 			t.s === 'valid' ? h('button', { class: 'btn btn-primary btn-big', text: 'Valider l\'entrée manuellement', onclick: function () {
 				if (!confirm('Valider l\'entrée de ' + t.n + ' sans scanner son billet ?')) return;
 				sheet.remove(); show('scan'); check('', false, t.id);
@@ -521,7 +528,7 @@
 		api('/app/bootstrap').then(function (d) {
 			events = d.events; save('bha_app_events', events); purgeLists();
 		}).catch(function () { events = cached; }).then(function () {
-			if (!S.event || !ev()) { setup(); return; }
+			if (!S.event || !ev() || !entranceOk()) { setup(); return; }
 			shell(); loadTickets(); sync();
 		});
 		setInterval(function () { pollLive(false); }, 2000);

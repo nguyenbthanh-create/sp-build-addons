@@ -49,7 +49,7 @@
 		var box = result.querySelector('.bha-scan-info');
 		box.innerHTML = '';
 		if (info) {
-			[info.seat, info.category, info.name].filter(Boolean).forEach(function (t) {
+			[info.direct, info.seat, info.category, info.name].filter(Boolean).forEach(function (t) {
 				var d = document.createElement('div'); d.textContent = t; box.appendChild(d);
 			});
 			if (info.offline) {
@@ -175,6 +175,7 @@
 			else if (t.s === 'used') res = { result: 'used', message: 'DÉJÀ SCANNÉ' + (t.a ? ' (' + t.a + ')' : '') };
 			else if (t.s === 'cancelled') res = { result: 'invalid', message: 'Billet annulé' };
 			else if (t.s === 'conflict') res = { result: 'invalid', message: 'Billet en conflit – voir la billetterie' };
+			else if (t.x) res = { result: 'wrong', message: 'MAUVAISE ENTRÉE', direct: t.d };
 			else {
 				res = { result: 'ok', message: 'Entrée validée' };
 				t.s = 'used';

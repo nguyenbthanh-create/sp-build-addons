@@ -129,6 +129,12 @@ class BHA_Frontend {
 			'api'           => esc_url_raw( rest_url( BHA_Rest::NS ) ),
 			'nonce'         => 'online' === $mode ? '' : wp_create_nonce( 'wp_rest' ),
 			'returnUrl'     => $return_url,
+			'entrances'     => 'online' === $mode ? array() : array_map(
+				function ( $x ) {
+					return array( 'id' => $x['id'], 'name' => $x['name'] );
+				},
+				$event->entrances_data
+			),
 			'termsUrl'      => 'online' === $mode ? BHA_Settings::terms_url() : '',
 		);
 	}
@@ -213,6 +219,17 @@ class BHA_Frontend {
 								<option value="manual">Vente hors ligne au tarif choisi</option>
 							</select>
 						</label>
+						<?php if ( ! empty( $config['entrances'] ) ) : ?>
+							<label class="bha-full bha-invite-gate">Porte d'accès
+								<select name="entrance">
+									<option value="">Selon la place</option>
+									<?php foreach ( $config['entrances'] as $x ) : ?>
+										<option value="<?php echo esc_attr( $x['id'] ); ?>"><?php echo esc_html( $x['name'] ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<small>Si une porte est choisie, les billets de cette invitation ne passent que par elle.</small>
+							</label>
+						<?php endif; ?>
 						<div class="bha-full bha-manual-discount" hidden>
 							<label>Nature du paiement *
 								<select name="payment">

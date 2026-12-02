@@ -30,7 +30,7 @@ class BHA_Admin {
 
 	/** Les contrôleurs arrivent directement sur le scanner après connexion. */
 	public static function login_redirect( $to, $requested, $user ) {
-		if ( $user instanceof WP_User && $user->has_cap( 'bha_scan' ) && ! $user->has_cap( 'bha_manage' ) ) {
+		if ( $user instanceof WP_User && ! empty( $user->allcaps['bha_scan'] ) && ! $user->has_cap( 'bha_manage' ) ) {
 			// Les contrôleurs arrivent sur l'application de scan (sauf s'ils demandaient une autre page de l'application).
 			return ( $requested && false !== strpos( $requested, 'billetterie-scan' ) ) ? $requested : BHA_App::url( 'app' );
 		}
@@ -183,6 +183,10 @@ class BHA_Admin {
 			$event->status       = 'draft';
 			$event->starts_at    = '';
 			$event->sales_end_at = null;
+			// Les comptes à qui les entrées sont réservées ne sont pas copiés : à choisir pour chaque événement.
+			foreach ( $event->entrances_data as $k => $x ) {
+				$event->entrances_data[ $k ]['users'] = array();
+			}
 		} elseif ( ! $event ) {
 			$event              = (object) array(
 				'id'            => 0,
@@ -220,7 +224,7 @@ class BHA_Admin {
 			<?php self::notice(); ?>
 			<?php if ( $copy ) : ?>
 				<div class="notice notice-info"><p><strong>Copie de « <?php echo esc_html( $copy->title ); ?> »</strong> du <?php echo esc_html( mysql2date( 'd/m/Y à H:i', $copy->starts_at ) ); ?><?php echo $copy->sales_end_at ? esc_html( ' (clôture des ventes le ' . mysql2date( 'd/m/Y à H:i', $copy->sales_end_at ) . ')' ) : ''; ?>. Elle n'existe pas tant que vous n'avez pas cliqué sur « Enregistrer l'événement ».</p>
-				<p>À saisir : la date, et la clôture des ventes si besoin. À relire : la description et les textes du billet (dates, horaires), les places bloquées. Les commandes, les invitations et les codes promo ne sont pas copiés.</p></div>
+				<p>À saisir : la date, et la clôture des ventes si besoin. À relire : la description et les textes du billet (dates, horaires), les places bloquées. Les commandes, les invitations, les codes promo et les contrôleurs des entrées ne sont pas copiés.</p></div>
 			<?php endif; ?>
 			<?php if ( $sold && ( $sold['sold'] + $sold['held'] ) > 0 ) : ?>
 				<div class="notice notice-warning"><p><strong><?php echo (int) $sold['sold']; ?> billet(s) déjà émis.</strong> Évitez de renommer des rangs ou de renuméroter des places déjà vendues : les billets garderaient l'ancien numéro.</p></div>
@@ -287,11 +291,17 @@ class BHA_Admin {
 				<h2 id="bha-sec-entrances">Entrées (contrôle par secteur)</h2>
 				<p class="description">Facultatif. Chaque téléphone de contrôle choisit son entrée dans l'application de scan. Un billet d'un autre secteur affiche « MAUVAISE ENTRÉE » avec l'entrée à indiquer, <strong>sans être consommé</strong> (la personne pourra entrer par la bonne porte).
 					<strong>Bloquant</strong> : refus. <strong>Avertissement</strong> : le contrôleur peut valider quand même (passage tracé). Les secteurs correspondent aux blocs du plan <em>enregistré</em>.</p>
+				<p class="description"><strong>Contrôleurs</strong> : facultatif. Les comptes choisis scannent à cette entrée seulement, sans avoir besoin d'un autre droit, jusqu'à 2 jours après l'événement (pas en brouillon). Ils ouvrent <a href="<?php echo esc_url( BHA_App::url( 'app' ) ); ?>" target="_blank"><?php echo esc_html( BHA_App::url( 'app' ) ); ?></a> et voient la liste des billets. Sans contrôleur choisi, l'entrée reste ouverte à tous les contrôleurs. Les gestionnaires gardent toutes les entrées.</p>
+				<datalist id="bha-users">
+					<?php foreach ( get_users( array( 'fields' => array( 'ID', 'display_name', 'user_login' ), 'orderby' => 'display_name' ) ) as $u ) : ?>
+						<option data-id="<?php echo (int) $u->ID; ?>" value="<?php echo esc_attr( $u->display_name . ' (' . $u->user_login . ')' ); ?>"></option>
+					<?php endforeach; ?>
+				</datalist>
 				<?php
 				$secs_list = BHA_DB::decode_layout( $event->layout )['sections'];
 				$ents      = $event->entrances_data ?? array();
 				$row_html  = function ( $i, $e ) use ( $secs_list ) {
-					$e = wp_parse_args( $e, array( 'id' => '', 'name' => '', 'all' => false, 'sections' => array(), 'mode' => 'block' ) );
+					$e = wp_parse_args( $e, array( 'id' => '', 'name' => '', 'all' => false, 'sections' => array(), 'mode' => 'block', 'users' => array() ) );
 					ob_start();
 					?>
 					<div class="bha-entrance">
@@ -308,6 +318,18 @@ class BHA_Admin {
 							<option value="warn" <?php selected( $e['mode'], 'warn' ); ?>>Avertissement</option>
 						</select>
 						<button type="button" class="button-link-delete bha-ent-del" title="Supprimer cette entrée">×</button>
+						<div class="bha-ent-users" data-name="entrances[<?php echo esc_attr( $i ); ?>][users][]"><strong>Contrôleurs :</strong>
+							<?php
+							foreach ( (array) $e['users'] as $uid ) :
+								$u = get_userdata( $uid );
+								if ( ! $u ) {
+									continue;
+								}
+								?>
+								<span class="bha-chip"><?php echo esc_html( $u->display_name . ' (' . $u->user_login . ')' ); ?><input type="hidden" name="entrances[<?php echo esc_attr( $i ); ?>][users][]" value="<?php echo (int) $uid; ?>"><button type="button" title="Retirer">×</button></span>
+							<?php endforeach; ?>
+							<input type="text" list="bha-users" placeholder="Ajouter un compte…" autocomplete="off">
+						</div>
 					</div>
 					<?php
 					return ob_get_clean();
@@ -326,7 +348,22 @@ class BHA_Admin {
 					});
 					box.addEventListener('click', function (e) {
 						if (e.target.classList.contains('bha-ent-del')) e.target.closest('.bha-entrance').remove();
+						if (e.target.closest('.bha-chip button')) e.target.closest('.bha-chip').remove();
 					});
+					// Contrôleurs : un compte choisi dans la liste devient une étiquette.
+					function addUser(inp) {
+						var opt = Array.prototype.filter.call(document.getElementById('bha-users').options, function (o) { return o.value === inp.value; })[0];
+						if (!opt) return;
+						var w = inp.parentNode, id = opt.getAttribute('data-id');
+						inp.value = '';
+						if (w.querySelector('input[type=hidden][value="' + id + '"]')) return;
+						var s = document.createElement('span'); s.className = 'bha-chip'; s.textContent = opt.value;
+						var hid = document.createElement('input'); hid.type = 'hidden'; hid.name = w.getAttribute('data-name'); hid.value = id;
+						var b = document.createElement('button'); b.type = 'button'; b.title = 'Retirer'; b.textContent = '×';
+						s.appendChild(hid); s.appendChild(b); w.insertBefore(s, inp);
+					}
+					box.addEventListener('input', function (e) { if (e.target.getAttribute('list') === 'bha-users') addUser(e.target); });
+					box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.getAttribute('list') === 'bha-users') { e.preventDefault(); addUser(e.target); } });
 					// « Toutes zones » et secteurs s'excluent.
 					box.addEventListener('change', function (e) {
 						var row = e.target.closest('.bha-entrance'); if (!row) return;
@@ -427,6 +464,7 @@ class BHA_Admin {
 			$data['layout'] = $layout;
 		}
 		$id = BHA_DB::save_event( $data, $id );
+		BHA_Gates::rebuild();
 		if ( $errors ) {
 			self::back( admin_url( 'admin.php?page=bha-event-edit&id=' . $id ), 'Événement enregistré, SAUF le plan : ' . implode( ' ', $errors ), 'error' );
 		}
@@ -581,6 +619,16 @@ class BHA_Admin {
 					· <strong>Total <?php echo esc_html( BHA_DB::money( $o->total_cents ) ); ?></strong>
 					<?php if ( (int) $o->refunded_cents ) : ?> · Remboursé −<?php echo esc_html( BHA_DB::money( $o->refunded_cents ) ); ?><?php endif; ?>
 				</td></tr>
+				<?php if ( 'invitation' === $o->kind && $e && $e->entrances_data ) : ?>
+					<tr><th><label for="bha-gate">Porte d'accès</label></th><td>
+						<form method="get" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+							<input type="hidden" name="action" value="bha_order_action"><input type="hidden" name="do" value="gate"><input type="hidden" name="order" value="<?php echo (int) $o->id; ?>">
+							<?php wp_nonce_field( 'bha_order_action', '_wpnonce', false ); ?>
+							<select id="bha-gate" name="entrance"><option value="">Selon la place</option>
+								<?php foreach ( $e->entrances_data as $x ) : ?><option value="<?php echo esc_attr( $x['id'] ); ?>" <?php selected( $o->entrance, $x['id'] ); ?>><?php echo esc_html( $x['name'] ); ?></option><?php endforeach; ?>
+							</select> <button class="button">Enregistrer la porte</button>
+						</form></td></tr>
+				<?php endif; ?>
 				<?php if ( 'manual' === $o->kind ) : ?><tr><th>Nature du paiement</th><td><?php echo esc_html( BHA_Orders::PAYMENTS[ $o->payment ] ?? 'non renseignée' ); ?></td></tr><?php endif; ?>
 				<?php if ( $o->message ) : ?><tr><th>Message</th><td><?php echo nl2br( esc_html( $o->message ) ); ?></td></tr><?php endif; ?>
 				<tr><th>Créée le</th><td><?php echo esc_html( mysql2date( 'd/m/Y H:i:s', $o->created_at ) ); ?></td></tr>
@@ -684,6 +732,15 @@ class BHA_Admin {
 				$r = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) ? BHA_Orders::restore_ticket( $tid ) : new WP_Error( 'bha_restore', 'Billet introuvable.' );
 				self::back( $url, is_wp_error( $r ) ? $r->get_error_message() : 'Billet rétabli : sa place est reprise et le billet déjà envoyé est de nouveau valable.', is_wp_error( $r ) ? 'error' : 'success' );
 				break;
+			case 'gate':
+				$ev   = BHA_DB::get_event( $o->event_id );
+				$gate = sanitize_key( $_GET['entrance'] ?? '' );
+				if ( 'invitation' !== $o->kind || ( '' !== $gate && ( ! $ev || ! BHA_DB::find_entrance( $ev, $gate ) ) ) ) {
+					self::back( $url, 'Porte introuvable.', 'error' );
+				}
+				$wpdb->update( BHA_DB::t( 'orders' ), array( 'entrance' => $gate ), array( 'id' => $o->id ) );
+				self::back( $url, 'Porte d\'accès enregistrée.' );
+				break;
 			case 'unscan':
 				$wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', scanned_at = NULL, scanned_by = NULL WHERE id = %d AND order_id = %d AND status = 'used'", $tid, $o->id ) );
 				self::back( $url, 'Scan annulé.' );
@@ -785,7 +842,7 @@ class BHA_Admin {
 							<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=bha-orders&order=' . $o->id ) ); ?>">#<?php echo (int) $o->id; ?></a></td>
 							<td><?php echo esc_html( mysql2date( 'd/m/Y H:i', $o->created_at ) ); ?></td>
 							<td><?php echo self::badge( $o->kind ); // phpcs:ignore ?><?php echo $o->payment ? '<br><small>' . esc_html( BHA_Orders::PAYMENTS[ $o->payment ] ?? $o->payment ) . '</small>' : ''; ?></td>
-							<td><?php echo esc_html( $o->first_name . ' ' . $o->last_name . ' — ' . $o->email ); ?></td>
+							<td><?php echo esc_html( $o->first_name . ' ' . $o->last_name . ' — ' . $o->email ); ?><?php $gx = BHA_Gates::order_gate( $event, $o ); ?><?php echo $gx ? '<br><small>Porte : ' . esc_html( BHA_DB::find_entrance( $event, $gx )['name'] ) . '</small>' : ''; ?></td>
 							<td><?php echo (int) $o->n; ?></td>
 							<td><?php echo self::badge( $o->status ); // phpcs:ignore ?></td>
 						</tr>
@@ -1144,7 +1201,14 @@ class BHA_Admin {
 
 	public static function page_scanner() {
 		self::check( 'bha_scan' );
-		$events  = BHA_DB::get_events();
+		$events  = array_values(
+			array_filter(
+				BHA_DB::get_events(),
+				function ( $e ) {
+					return null !== BHA_Gates::allowed( BHA_DB::get_event( $e->id ), get_current_user_id() );
+				}
+			)
+		);
 		$current = (int) ( $_GET['event'] ?? 0 );
 		if ( ! $current ) {
 			$current = self::default_event_id();

@@ -85,7 +85,8 @@ class BHA_DB {
 	/* ====================== Entrées (contrôle par secteur) ====================== */
 
 	/**
-	 * Entrées : [ { id, name, all (toutes zones), sections: [ids de blocs], mode: block|warn } ].
+	 * Entrées : [ { id, name, all (toutes zones), sections: [ids de blocs], mode: block|warn,
+	 * users: [comptes à qui l'entrée est réservée, vide = personne] } ].
 	 * mode « block » : un billet d'un autre secteur est refusé (orientation vers la bonne entrée) ;
 	 * mode « warn »  : avertissement, le contrôleur peut valider quand même.
 	 */
@@ -113,6 +114,12 @@ class BHA_DB {
 					$secs[] = $sid;
 				}
 			}
+			$users = array();
+			foreach ( array_unique( array_map( 'intval', (array) ( $e['users'] ?? array() ) ) ) as $uid ) {
+				if ( $uid > 0 && get_userdata( $uid ) ) {
+					$users[] = $uid;
+				}
+			}
 			$id    = sanitize_key( $e['id'] ?? '' );
 			$out[] = array(
 				'id'       => $id ? $id : 'e' . ( ++$n ) . substr( md5( $name . microtime() ), 0, 4 ),
@@ -120,6 +127,7 @@ class BHA_DB {
 				'all'      => ! empty( $e['all'] ) || ! $secs,
 				'sections' => $secs,
 				'mode'     => 'warn' === ( $e['mode'] ?? '' ) ? 'warn' : 'block',
+				'users'    => $users,
 			);
 		}
 		return wp_json_encode( $out );
@@ -144,13 +152,20 @@ class BHA_DB {
 		return $seats[ $sid ]['section'] ?? '';
 	}
 
-	/** Entrée acceptant un bloc ? */
-	public static function entrance_accepts( $entrance, $section_id ) {
+	/** Entrée acceptant un bloc ? $gate : porte imposée à l'invitation, qui remplace alors celle de la place. */
+	public static function entrance_accepts( $entrance, $section_id, $gate = '' ) {
+		if ( '' !== $gate ) {
+			return $entrance['id'] === $gate;
+		}
 		return ! empty( $entrance['all'] ) || in_array( $section_id, (array) $entrance['sections'], true );
 	}
 
 	/** Noms des entrées spécifiques qui acceptent un bloc (pour orienter les spectateurs). */
-	public static function entrances_for( $event, $section_id ) {
+	public static function entrances_for( $event, $section_id, $gate = '' ) {
+		if ( '' !== $gate ) {
+			$e = self::find_entrance( $event, $gate );
+			return $e ? array( $e['name'] ) : array();
+		}
 		$names = array();
 		foreach ( $event->entrances_data as $e ) {
 			if ( empty( $e['all'] ) && in_array( $section_id, (array) $e['sections'], true ) ) {

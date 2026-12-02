@@ -81,6 +81,7 @@
 .bha-scan-result.is-ok { background: #16a34a; }
 .bha-scan-result.is-used { background: #ea580c; }
 .bha-scan-result.is-invalid { background: #dc2626; }
+.bha-scan-result.is-wrong { background: #7c3aed; }
 .bha-scan-icon { font-size: 90px; line-height: 1; font-weight: 700; }
 .bha-scan-msg { font-size: 26px; font-weight: 700; margin: 10px 0; }
 .bha-scan-info { font-size: 19px; line-height: 1.5; }
@@ -89,6 +90,7 @@
 .bha-scan-log li.is-ok { border-color: #16a34a; }
 .bha-scan-log li.is-used { border-color: #ea580c; }
 .bha-scan-log li.is-invalid { border-color: #dc2626; }
+.bha-scan-log li.is-wrong { border-color: #7c3aed; }
 @media (max-width: 782px) {
 	.bha-scan-grid { grid-template-columns: 1fr; }
 	.bha-scan-result { min-height: 200px; order: -1; }
@@ -133,4 +135,7 @@
 .bha-entrance input[type=text] { width: 220px; }
 .bha-ent-secs { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
 .bha-ent-all { font-weight: 600; }
+.bha-ent-users { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bha-chip { display: inline-flex; gap: 4px; align-items: center; padding: 2px 4px 2px 10px; background: #f0f0f1; border-radius: 12px; }
+.bha-chip button { border: 0; background: none; cursor: pointer; font-size: 16px; line-height: 1; }
 .bha-ent-del { font-size: 20px; text-decoration: none; margin-left: auto; }

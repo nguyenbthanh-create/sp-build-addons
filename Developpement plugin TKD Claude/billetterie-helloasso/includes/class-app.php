@@ -202,6 +202,10 @@ self.addEventListener('fetch', e => {
 				continue;
 			}
 			$ev    = BHA_DB::get_event( $e->id );
+			$gates = BHA_Gates::allowed( $ev, get_current_user_id() );
+			if ( ! $gates ) {
+				continue;
+			}
 			$secs  = array();
 			foreach ( $ev->layout_data['sections'] as $s ) {
 				$secs[] = array( 'id' => $s['id'], 'name' => $s['name'] ? $s['name'] : $s['id'] );
@@ -210,7 +214,16 @@ self.addEventListener('fetch', e => {
 				'id'        => (int) $ev->id,
 				'title'     => $ev->title,
 				'date'      => BHA_DB::format_date( $ev->starts_at ),
-				'entrances' => $ev->entrances_data,
+				// Toutes les entrées (pour orienter), sans les comptes ; « mine » : celles que ce compte peut tenir.
+				'entrances' => array_map(
+					function ( $x ) {
+						unset( $x['users'] );
+						return $x;
+					},
+					$ev->entrances_data
+				),
+				'mine'      => $gates['ids'],
+				'any'       => $gates['any'],
 				'sections'  => $secs,
 			);
 		}
@@ -223,6 +236,9 @@ self.addEventListener('fetch', e => {
 		$event = BHA_DB::get_event( (int) $req->get_param( 'event_id' ) );
 		if ( ! $event ) {
 			return new WP_Error( 'bha_event', 'Événement introuvable.', array( 'status' => 404 ) );
+		}
+		if ( ! BHA_Gates::allowed( $event, get_current_user_id() ) ) {
+			return self::forbidden();
 		}
 		$seats = BHA_DB::seats( $event );
 		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, seat_id, status FROM ' . BHA_DB::t( 'tickets' ) . " WHERE event_id = %d AND status IN ('held','valid','used','conflict')", $event->id ) );
@@ -324,6 +340,9 @@ self.addEventListener('fetch', e => {
 		if ( ! $event ) {
 			return new WP_Error( 'bha_event', 'Événement introuvable.', array( 'status' => 404 ) );
 		}
+		if ( ! BHA_Gates::allowed( $event, get_current_user_id() ) ) {
+			return self::forbidden();
+		}
 		$seats  = BHA_DB::seats( $event );
 		$names  = array();
 		foreach ( $event->layout_data['sections'] as $s ) {
@@ -351,6 +370,7 @@ self.addEventListener('fetch', e => {
 				'ph'  => $o ? $o->phone : '',
 				'k'   => $o ? $o->kind : '',
 				'sec' => $sid,
+				'g'   => BHA_Gates::order_gate( $event, $o ),
 				'sn'  => $names[ $sid ] ?? $t->section_name,
 				'p'   => BHA_DB::where( $t ),
 				'c'   => trim( $t->category . ' – ' . $t->price_name, ' –' ),
@@ -367,6 +387,10 @@ self.addEventListener('fetch', e => {
 			}
 		);
 		return self::no_store( array( 'tickets' => $out, 'at' => current_time( 'H:i' ) ) );
+	}
+
+	private static function forbidden() {
+		return new WP_Error( 'bha_gate', 'Vous n\'êtes pas contrôleur de cet événement.', array( 'status' => 403 ) );
 	}
 
 	private static function ctx( WP_REST_Request $req ) {

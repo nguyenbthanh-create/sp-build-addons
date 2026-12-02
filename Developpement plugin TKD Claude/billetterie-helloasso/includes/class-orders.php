@@ -23,7 +23,7 @@ class BHA_Orders {
 	 * @param int   $event_id
 	 * @param array $items  [ ['seat'=>'A-3'] | ['section'=>'s2'], 'price'=>'p1', 'first'=>'', 'last'=>'' ]
 	 * @param array $buyer  first_name, last_name, email, phone
-	 * @param array $opts   mode (online|invitation|manual), promo, return_url, message
+	 * @param array $opts   mode (online|invitation|manual), promo, return_url, message, entrance (porte d'une invitation)
 	 * @return array|WP_Error [ 'redirect' => url, 'order_id' => id ]
 	 */
 	public static function book( $event_id, array $items, array $buyer, array $opts = array() ) {
@@ -263,6 +263,7 @@ class BHA_Orders {
 				'event_id'       => $event->id,
 				'kind'           => $mode,
 				'payment'        => $payment,
+				'entrance'       => ( 'invitation' === $mode && BHA_DB::find_entrance( $event, (string) ( $opts['entrance'] ?? '' ) ) ) ? (string) $opts['entrance'] : '',
 				'order_key'      => bin2hex( random_bytes( 16 ) ),
 				'first_name'     => $b['first_name'],
 				'last_name'      => $b['last_name'],
@@ -933,6 +934,19 @@ class BHA_Orders {
 		global $wpdb;
 		$tt     = BHA_DB::t( 'tickets' );
 		$manual = ! empty( $ctx['ticket_id'] );
+		$ask    = (string) ( $ctx['entrance'] ?? '' );
+		$ev     = BHA_DB::get_event( $event_id );
+		$gates  = BHA_Gates::allowed( $ev, $user_id );
+		// Entrées contrôlées : celle choisie ; sinon, pour un compte limité, toutes les siennes (ancien scanner).
+		$check = array();
+		if ( $gates && '' !== $ask ) {
+			$check = $ev && BHA_DB::find_entrance( $ev, $ask ) ? array( $ask ) : array();
+		} elseif ( $gates && ! $gates['any'] ) {
+			$check = $gates['ids'];
+			if ( 1 === count( $check ) ) {
+				$ctx['entrance'] = $check[0];
+			}
+		}
 		$log    = function ( $tid, $res ) use ( $event_id, $ctx, $manual ) {
 			$r = $res['result'];
 			if ( 'ok' === $r && ( $manual || ! empty( $res['forced'] ) ) ) {
@@ -941,6 +955,17 @@ class BHA_Orders {
 			BHA_DB::log_scan( $event_id, $tid, $r, $res['message'] . ( ! empty( $res['name'] ) ? ' — ' . $res['name'] : '' ), $ctx );
 			return $res;
 		};
+
+		// Portes attribuées : contrôlé ici, quel que soit le scanner.
+		if ( ! $gates ) {
+			return $log( 0, array( 'result' => 'invalid', 'message' => 'Vous n\'êtes pas contrôleur de cet événement' ) );
+		}
+		if ( ! $gates['any'] && ! $gates['ids'] ) {
+			return $log( 0, array( 'result' => 'invalid', 'message' => 'Aucune entrée ne vous est attribuée' ) );
+		}
+		if ( ! $gates['any'] && '' !== $ask && ! in_array( $ask, $gates['ids'], true ) ) {
+			return $log( 0, array( 'result' => 'invalid', 'message' => 'Cette entrée ne vous est pas attribuée : choisissez la vôtre' ) );
+		}
 
 		if ( $manual ) {
 			$t = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $tt WHERE id = %d", (int) $ctx['ticket_id'] ) );
@@ -977,21 +1002,22 @@ class BHA_Orders {
 		}
 
 		// Contrôle par secteur : le billet n'est PAS consommé s'il se présente à la mauvaise entrée.
-		$forced   = false;
-		$entrance = ( $event && ! empty( $ctx['entrance'] ) ) ? BHA_DB::find_entrance( $event, $ctx['entrance'] ) : null;
-		if ( $entrance && ! BHA_DB::entrance_accepts( $entrance, $sec ) && 'valid' === $t->status ) {
-			if ( 'warn' === $entrance['mode'] && ! empty( $ctx['force'] ) ) {
+		$forced = false;
+		$gate   = BHA_Gates::order_gate( $event, $o );
+		if ( $event && $check && 'valid' === $t->status && ! BHA_Gates::accepts( $event, $check, $sec, $gate ) ) {
+			$one  = 1 === count( $check ) ? BHA_DB::find_entrance( $event, $check[0] ) : null;
+			$warn = $one && 'warn' === $one['mode'];
+			if ( $warn && ! empty( $ctx['force'] ) ) {
 				$forced = true;
 			} else {
-				$goto = BHA_DB::entrances_for( $event, $sec );
 				return $log(
 					$t->id,
 					array_merge(
 						array(
 							'result'    => 'wrong',
 							'message'   => 'MAUVAISE ENTRÉE',
-							'direct'    => $goto ? 'Diriger vers : ' . implode( ' ou ', $goto ) : '',
-							'can_force' => 'warn' === $entrance['mode'],
+							'direct'    => BHA_Gates::direct( $event, $sec, $gate ),
+							'can_force' => $warn,
 						),
 						$info
 					)
