@@ -341,7 +341,7 @@ function claira_tkd_parcours_shortcode( $atts ) {
         return ! claira_tkd_grade_est_baby( $p->ID );
     } ) );
     if ( ! $posts ) {
-        return '<p>' . esc_html__( 'Aucun grade disponible pour ce parcours.', 'claira-tkd-parcours' ) . '</p>';
+        return '<p>' . esc_html__( 'Pas de cahier technique pour les Baby.', 'claira-tkd-parcours' ) . '</p>';
     }
 
     // Tri personnalisé par rang keup
