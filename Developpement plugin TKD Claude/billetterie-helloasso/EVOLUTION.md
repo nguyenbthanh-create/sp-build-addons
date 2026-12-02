@@ -57,4 +57,4 @@ Contrôlé sur le test le 02/12/2026 (commandes 27 et 29, annulées) : achat ref
 
 Sur le test le 02/12/2026 ; essayé dans l'administration (événement 1 copié en 2, brouillon) : plan identique, seuls titre, date et statut diffèrent. Entrées et clôture : contrôlées hors WordPress seulement (l'original n'en a pas).
 
-En prod le 02/12/2026 (administration de prod à contrôler).
+En prod le 02/12/2026 (formulaire contrôlé, rien enregistré).
