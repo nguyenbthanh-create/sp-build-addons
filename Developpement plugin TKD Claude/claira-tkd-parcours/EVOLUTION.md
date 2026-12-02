@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-02 — Kibon : cartes et tirage au sort (v1.15.0, essayée en local, pas encore déposée)
+## 2026-12-02 — Kibon : cartes et tirage au sort (v1.15.0, sur le test le 02/12/2026)
 
 Demande : intégrer les cartes de Kibon de la FFTDA (module A) à la révision, avec un tirage au hasard en ligne, dynamique et ludique.
 - Nouvel onglet **Kibon** de `[claira_qcm_dan]` (même accès réservé) et bloc **Kibon** dans TKD Parcours > QCM Dan.
