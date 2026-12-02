@@ -789,3 +789,4 @@ Détails :
 - **Aucune vente possible** : pas d'événement, pas de page publique, identifiants HelloAsso non saisis, mode test coché. TKD Gala propose maintenant de relier l'édition.
 - Retour en arrière : désactiver l'extension (les tables `bha_*` restent).
 - Reste : identifiants réels (utilisateur ou président), événement et plan de salle, CGV, page avec `[billetterie]`, édition reliée, durée d'anonymisation, remboursement bac à sable, e-mail reçu.
+- **Événement et plan de salle copiés du test en prod le 02/12/2026** (demande de l'utilisateur) : événement 1, 588 places, **en brouillon** ; 24 champs sur 25 identiques, seul le statut diffère. Ni commande, ni réglage, ni code promo copiés ; édition Gala non reliée.
