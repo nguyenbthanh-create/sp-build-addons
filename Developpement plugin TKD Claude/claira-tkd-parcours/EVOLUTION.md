@@ -1,12 +1,13 @@
 # Evolution log
 
-## 2026-12-02 — Kibon : lexique et quiz (v1.16.0, sur le test le 02/12/2026)
+## 2026-12-02 — Kibon : lexique et quiz (v1.16.0, test puis prod le 02/12/2026)
 
 Étape 2 demandée par l'utilisateur.
 - Passage : toucher une technique (ou la position de départ) ouvre sa traduction et le mot à mot.
 - « Lexique » : mots et techniques du Dan choisi, recherche dans les deux langues, sans accents.
 - « Quiz » : 10 questions, techniques ou mots, coréen vers français, français vers coréen ou mélangé ; mauvais choix de la même famille ; erreurs listées et rejouables.
 - `data/kibon-lexique.js` : 95 techniques et 75 expressions, rédigées pour le club (appui : fiches Taegueug FFTDA), **à relire par un entraîneur**. 9 expressions incertaines : badge « à confirmer », jamais dans le quiz.
+- **Choix de l'utilisateur : le Kibon et son lexique restent hors du moteur de recherche théorique** (onglet Rechercher), avec leur propre recherche.
 - Contrôle : `outils/kibon-dan/verifier-lexique.php` (rien sans traduction, rien d'inutile).
 
 ## 2026-12-02 — Kibon : cartes et tirage au sort (v1.15.0, test puis prod le 02/12/2026)
