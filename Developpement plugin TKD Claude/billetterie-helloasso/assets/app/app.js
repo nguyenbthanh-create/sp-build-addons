@@ -51,7 +51,9 @@
 		var e = ev(); if (!e) return [];
 		var sec = t.sec;
 		if (t.g) return e.entrances.filter(function (x) { return x.id === t.g; }).map(function (x) { return x.name; });
-		return e.entrances.filter(function (x) { return !x.all && (x.sections || []).indexOf(sec) !== -1; }).map(function (x) { return x.name; });
+		var l = e.entrances.filter(function (x) { return !x.all && (x.sections || []).indexOf(sec) !== -1; });
+		if (!l.length) l = e.entrances.filter(function (x) { return x.all; });
+		return l.map(function (x) { return x.name; });
 	}
 
 	/* ================= Réseau ================= */

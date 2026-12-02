@@ -76,3 +76,7 @@ Portes d'accès (demande du président, `includes/class-gates.php`) :
 Le refus par bloc (« MAUVAISE ENTRÉE », billet non compté) existait déjà. Testé hors WordPress (37 cas).
 
 Sur le test le 02/12/2026, évènement 2 (brouillon d'essai), commande 30 : entrées et contrôleur enregistrés, invitation avec porte, refus et orientation, porte changée puis retirée, entrée validée, double entrée refusée ; écran d'un compte limité simulé. Pas essayé : connexion avec un vrai compte contrôleur, caméra, hors ligne. En prod le 02/12/2026 (pages contrôlées, rien enregistré).
+
+## 2.14.1 – 02/12/2026
+
+Réponses du président : porte d'invitation exclusive et pour toute l'invitation (inchangé) ; **un contrôleur ne scanne qu'à l'entrée attribuée à son compte** (sans attribution, il ne scanne pas dès que l'événement a une entrée ; sans entrée, rien ne change) ; « MAUVAISE ENTRÉE » indique toujours une porte : celle du bloc, sinon celles « Toutes zones ». Testé hors WordPress (40 cas). Sur le test, pas en prod.

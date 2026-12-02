@@ -160,19 +160,22 @@ class BHA_DB {
 		return ! empty( $entrance['all'] ) || in_array( $section_id, (array) $entrance['sections'], true );
 	}
 
-	/** Noms des entrées spécifiques qui acceptent un bloc (pour orienter les spectateurs). */
+	/** Noms des entrées qui acceptent un bloc (pour orienter) : celles du bloc, sinon celles « toutes zones ». */
 	public static function entrances_for( $event, $section_id, $gate = '' ) {
 		if ( '' !== $gate ) {
 			$e = self::find_entrance( $event, $gate );
 			return $e ? array( $e['name'] ) : array();
 		}
 		$names = array();
+		$all   = array();
 		foreach ( $event->entrances_data as $e ) {
-			if ( empty( $e['all'] ) && in_array( $section_id, (array) $e['sections'], true ) ) {
+			if ( ! empty( $e['all'] ) ) {
+				$all[] = $e['name'];
+			} elseif ( in_array( $section_id, (array) $e['sections'], true ) ) {
 				$names[] = $e['name'];
 			}
 		}
-		return $names;
+		return $names ? $names : $all;
 	}
 
 	public static function log_scan( $event_id, $ticket_id, $result, $message, $ctx = array() ) {

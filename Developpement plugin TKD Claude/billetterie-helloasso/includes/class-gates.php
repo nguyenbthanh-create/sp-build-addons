@@ -7,7 +7,8 @@ defined( 'ABSPATH' ) || exit;
  * - Une entrée peut être réservée à des comptes du site (clé « users » de l'entrée). Ces comptes peuvent
  *   scanner l'événement, seulement à leurs entrées, sans avoir le rôle « Contrôleur billetterie ».
  * - Les gestionnaires (bha_manage) gardent toutes les entrées.
- * - Un contrôleur sans entrée attribuée garde le choix libre parmi les entrées réservées à personne.
+ * - Un contrôleur ne scanne qu'à l'entrée attribuée à son compte (choix du président, 2.14.1). Sans attribution,
+ *   il ne scanne pas, sauf si l'événement n'a aucune entrée (pas de contrôle de porte).
  */
 class BHA_Gates {
 
@@ -69,19 +70,11 @@ class BHA_Gates {
 		if ( ! $event || ! $user_id ) {
 			return null;
 		}
-		$ids      = array();
-		$mine     = array();
-		$free     = array();
-		$reserved = false;
+		$ids  = array();
+		$mine = array();
 		foreach ( $event->entrances_data as $e ) {
 			$ids[] = $e['id'];
-			$users = array_map( 'intval', (array) ( $e['users'] ?? array() ) );
-			if ( ! $users ) {
-				$free[] = $e['id'];
-				continue;
-			}
-			$reserved = true;
-			if ( in_array( (int) $user_id, $users, true ) ) {
+			if ( in_array( (int) $user_id, array_map( 'intval', (array) ( $e['users'] ?? array() ) ), true ) ) {
 				$mine[] = $e['id'];
 			}
 		}
@@ -95,7 +88,7 @@ class BHA_Gates {
 		if ( ! $own ) {
 			return null;
 		}
-		return array( 'ids' => $free, 'any' => ! $reserved );
+		return array( 'ids' => array(), 'any' => ! $ids );
 	}
 
 	/** Porte imposée à une commande ('' = celle de la place). Une porte supprimée ne compte plus. */
