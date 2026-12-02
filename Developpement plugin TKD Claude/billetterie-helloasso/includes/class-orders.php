@@ -658,6 +658,10 @@ class BHA_Orders {
 			$note = 'ATTENTION : paiement reçu après expiration, places revendues entre-temps : ' . implode( ', ', $conflicts ) . '. Proposer d\'autres places ou rembourser via HelloAsso.';
 			$wpdb->update( $ot, array( 'note' => $note ), array( 'id' => $order->id ) );
 			wp_mail( get_option( 'admin_email' ), '[Billetterie] Conflit de places – commande #' . $order->id, $note . "\n\n" . admin_url( 'admin.php?page=bha-orders&order=' . $order->id ) );
+			// L'acheteur a payé : il est prévenu aussi (une seule fois, la bascule « payée » n'a lieu qu'une fois).
+			if ( ! BHA_Mailer::send_conflict( $order ) ) {
+				self::add_note( $order->id, 'E-mail de prévenance non envoyé à l\'acheteur : contactez-le.' );
+			}
 		}
 
 		self::send_tickets_safe( $order->id );

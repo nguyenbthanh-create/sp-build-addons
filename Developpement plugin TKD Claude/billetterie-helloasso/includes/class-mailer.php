@@ -3,6 +3,41 @@ defined( 'ABSPATH' ) || exit;
 
 class BHA_Mailer {
 
+	/** Prévient l'acheteur que des places payées trop tard ont été revendues entre-temps. */
+	public static function send_conflict( $order ) {
+		$event = BHA_DB::get_event( $order->event_id );
+		$lines = array();
+		$valid = 0;
+		foreach ( BHA_DB::order_tickets( $order->id ) as $t ) {
+			if ( 'conflict' === $t->status ) {
+				$lines[] = '  • ' . BHA_DB::attendee( $t, $order ) . ' : ' . BHA_DB::where( $t, ' – ' );
+			} elseif ( 'valid' === $t->status ) {
+				$valid++;
+			}
+		}
+		if ( ! $event || ! $lines || ! is_email( $order->email ) ) {
+			return false;
+		}
+		$contact = (string) BHA_Settings::get( 'contact_email' );
+		$body    = 'Bonjour ' . $order->first_name . ",\n\n"
+			. 'Nous avons bien reçu votre paiement pour ' . $event->title . ' (commande n° ' . (int) $order->id . '), mais il est arrivé après la fin du délai de réservation. Ces places ont été attribuées à une autre personne entre-temps :' . "\n"
+			. implode( "\n", $lines ) . "\n\n"
+			. 'L\'association vous contacte pour vous proposer d\'autres places ou un remboursement. Vous n\'avez rien à payer de plus.' . "\n"
+			. ( $valid ? 'Vos autres billets restent valables : vous les recevez dans un e-mail séparé.' . "\n" : '' )
+			. ( is_email( $contact ) ? "\n" . 'Une question ? Écrivez-nous : ' . $contact . "\n" : '' )
+			. "\nToutes nos excuses,\n" . BHA_Settings::get( 'asso_name' );
+
+		$headers    = array( 'Content-Type: text/plain; charset=UTF-8' );
+		$from_email = BHA_Settings::get( 'mail_from_email' );
+		if ( is_email( $from_email ) ) {
+			$headers[] = sprintf( 'From: %s <%s>', str_replace( array( "\r", "\n", '<', '>' ), '', BHA_Settings::get( 'mail_from_name' ) ), $from_email );
+		}
+		if ( is_email( $contact ) ) {
+			$headers[] = 'Reply-To: ' . $contact;
+		}
+		return (bool) wp_mail( $order->email, 'Votre commande pour ' . $event->title . ' : places à revoir', $body, $headers );
+	}
+
 	/**
 	 * Envoie les billets : un PDF par billet en pièce jointe (facile à transférer à chaque participant).
 	 * Les invitations utilisent leur propre modèle de message.

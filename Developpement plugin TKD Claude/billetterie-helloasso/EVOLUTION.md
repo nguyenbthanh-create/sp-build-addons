@@ -25,3 +25,7 @@ Essais sur le test le 02/12/2026 (2.9.0) : maximum par commande, limite de rése
 
 Simulation sur le test le 02/12/2026 (faux HelloAsso temporaire, retiré) : paiement normal, montant insuffisant, refusé, notification répétée, HelloAsso en panne, paiement tardif avec et sans revente, paiement juste avant expiration ; remboursement partiel, total, répété ; e-mails (PDF par billet, 5 essais puis alerte) ; QR code du PDF relu par html5-qrcode. Tout conforme. **Restent réels** : un achat et un remboursement bac à sable (état `Refunded` non confirmé), un e-mail reçu, un scan sur téléphone.
 Constat à décider : en cas de conflit de places, l'acheteur ne reçoit aucun e-mail (seul l'administrateur est prévenu).
+
+## 2.9.1 – 02/12/2026
+
+Conflit de places (paiement reçu après revente) : l'acheteur reçoit un e-mail (places concernées, autres places ou remboursement, adresse de contact en réponse). Si l'envoi échoue, la note de la commande le signale. Testé hors WordPress.
