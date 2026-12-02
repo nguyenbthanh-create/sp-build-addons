@@ -128,3 +128,21 @@
   .claira-kibon-imprimee .claira-kibon-etapes > span { font-size: 8pt; padding: .3mm 2mm; border-color: #666; color: #000; }
   .claira-kibon-imprimee .claira-kibon-etapes > .est-position { color: #0b4f8a; border-color: #0b4f8a; }
 }
+
+/* Lexique et quiz (1.16.0) */
+.claira-kibon-etapes > .est-touchable, .claira-kibon-depart.est-touchable { cursor: pointer; }
+.claira-kibon-etapes > .is-ouvert { background: rgba(255, 255, 255, .18); border-color: #fff; }
+.claira-kibon-depart.is-ouvert { outline: 3px solid var(--kb); }
+.claira-kibon-sens { max-width: 420px; margin: 10px auto 0; }
+.claira-kibon-fiche { background: #fff; border: 1px solid #e8e5e2; border-left: 4px solid #D4000F; border-radius: 6px; padding: 10px 14px; }
+.claira-kibon-fiche p { margin: 0 0 6px; }
+.claira-kibon-fiche ul { margin: 0; padding-left: 18px; font-size: .9em; color: #555; }
+.claira-kibon-doute { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: #fff1e6; color: #a04a00; font-size: .75rem; font-style: normal; font-weight: 600; }
+.claira-kibon-lexique { margin: 0; }
+.claira-kibon-lexique > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid #eee; }
+.claira-kibon-lexique dt { font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.claira-kibon-lexique dd { margin: 0; }
+.claira-kibon-question { font-size: 1.25em; font-weight: 800; text-align: center; padding: 18px 12px; margin: 0 0 12px; background: #14192b; color: #fff; border-radius: 10px; }
+.claira-kibon-verdict { flex: 1 1 100%; }
+.claira-kibon-verdict.est-juste { color: #1f7a3a; }
+.claira-kibon-verdict.est-faux { color: #b3261e; }

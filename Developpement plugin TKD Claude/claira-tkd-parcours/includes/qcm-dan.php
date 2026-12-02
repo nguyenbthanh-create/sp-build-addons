@@ -35,7 +35,8 @@ function claira_tkd_qcm_enqueue() {
 	// Kibon (module A, 1.15.0) : onglet de la page du site et bloc du tableau de bord.
 	wp_enqueue_style( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/css/kibon-dan.css', array( 'claira-tkd-qcm' ), CLAIRA_TKD_PLUGIN_VERSION );
 	wp_enqueue_script( 'claira-tkd-kibon-donnees', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-dan.js', array(), CLAIRA_TKD_PLUGIN_VERSION, true );
-	wp_enqueue_script( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/js/kibon-dan.js', array( 'claira-tkd-kibon-donnees' ), CLAIRA_TKD_PLUGIN_VERSION, true );
+	wp_enqueue_script( 'claira-tkd-kibon-lexique', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-lexique.js', array(), CLAIRA_TKD_PLUGIN_VERSION, true );
+	wp_enqueue_script( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/js/kibon-dan.js', array( 'claira-tkd-kibon-donnees', 'claira-tkd-kibon-lexique' ), CLAIRA_TKD_PLUGIN_VERSION, true );
 	wp_enqueue_script( 'claira-tkd-qcm', CLAIRA_TKD_PLUGIN_URL . 'assets/js/qcm-dan.js', array( 'claira-tkd-qcm-donnees', 'claira-tkd-kibon' ), CLAIRA_TKD_PLUGIN_VERSION, true );
 }
 

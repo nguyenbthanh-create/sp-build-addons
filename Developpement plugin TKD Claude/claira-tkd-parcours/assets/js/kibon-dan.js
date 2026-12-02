@@ -8,6 +8,7 @@
 	'use strict';
 
 	var D = window.ClairaKibonDonnees;
+	var L = window.ClairaKibonLexique || null; // lexique (1.16.0) : facultatif
 	var ORDRE = [ 's', 'i', 'm' ];
 	var COURT = { s: 'Membres supérieurs', i: 'Membres inférieurs', m: 'Mixte' };
 	var PAR_GROUPE = 2, ALLERS_RETOURS = 4;
@@ -70,6 +71,68 @@
 	function recto( c, plus ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-recto ' + ( plus || '' ) }, contenu( c ) ); }
 	function dos( c, texte ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-dos' }, [ el( 'b', { text: texte } ), el( 'small', { text: COURT[ c.g ] } ) ] ); }
 	function lecture( c ) { return D.groupes[ c.g ] + ', carte ' + c.n + ' : ' + c.etapes.join( ', ' ); }
+
+	/* ---- Lexique ---- */
+
+	/** Découpe une technique en expressions connues, la plus longue d'abord : [ [ 'SAN TEUL', 'montagne' ], … ]. */
+	function decouper( technique ) {
+		var r = technique.replace( ' (SUITE)', '' ).split( ' ' ), out = [], n, e;
+		while ( r.length ) {
+			for ( n = r.length; n > 1 && ! L.mots[ r.slice( 0, n ).join( ' ' ) ]; n-- ) { /* plus court */ }
+			e = r.slice( 0, n ).join( ' ' );
+			out.push( [ e, L.mots[ e ] || '' ] );
+			r = r.slice( n );
+		}
+		return out;
+	}
+	function incertain( technique ) {
+		return decouper( technique ).some( function ( m ) { return L.doutes.indexOf( m[ 0 ] ) !== -1; } );
+	}
+	function badge() { return el( 'em', { class: 'claira-kibon-doute', text: 'à confirmer' } ); }
+
+	/** Fiche d'une technique : traduction, puis mot à mot. */
+	function fiche( technique ) {
+		var mots = decouper( technique );
+		return el( 'div', { class: 'claira-kibon-fiche' }, [
+			el( 'p', { class: 'claira-kibon-fiche-titre' }, [ el( 'b', { text: technique } ), incertain( technique ) ? badge() : null ] ),
+			el( 'p', { text: L.techniques[ technique ] || '' } ),
+			el( 'ul', {}, mots.map( function ( m ) {
+				return el( 'li', {}, [ el( 'b', { text: m[ 0 ] } ), ' : ' + ( m[ 1 ] || '—' ) ] );
+			} ) )
+		] );
+	}
+
+	/** Techniques d'un Dan (cartes et position de départ), sans doublon. */
+	function techniquesDe( dan ) {
+		var vues = {};
+		cartesDe( dan ).forEach( function ( c ) {
+			[ D.depart[ c.g ] ].concat( c.etapes ).forEach( function ( e ) { if ( e.charAt( 0 ) !== '(' && L.techniques[ e ] ) { vues[ e ] = true; } } );
+		} );
+		return Object.keys( vues ).sort();
+	}
+	function motsDe( dan ) {
+		var vus = {};
+		techniquesDe( dan ).forEach( function ( t ) { decouper( t ).forEach( function ( m ) { if ( m[ 1 ] ) { vus[ m[ 0 ] ] = true; } } ); } );
+		return Object.keys( vus ).sort();
+	}
+
+	/** Questions du quiz : 4 choix, mauvais choix pris d'abord dans la même famille (même dernier mot). */
+	function questionsQuiz( dan, quoi, sens, nombre ) {
+		var dico = quoi === 'mots' ? L.mots : L.techniques;
+		var cles = ( quoi === 'mots' ? motsDe( dan ) : techniquesDe( dan ) ).filter( function ( k ) {
+			return quoi === 'mots' ? L.doutes.indexOf( k ) === -1 : ! incertain( k );
+		} );
+		function famille( k ) { return k.replace( ' (SUITE)', '' ).split( ' ' ).pop(); }
+		return melanger( cles ).slice( 0, nombre ).map( function ( k ) {
+			var fr = {}, choix = [ k ];
+			fr[ dico[ k ] ] = true; // jamais deux choix de même sens
+			function ajouter( autre ) { if ( choix.length < 4 && ! fr[ dico[ autre ] ] ) { fr[ dico[ autre ] ] = true; choix.push( autre ); } }
+			melanger( cles.filter( function ( c ) { return famille( c ) === famille( k ); } ) ).forEach( ajouter );
+			melanger( cles ).forEach( ajouter );
+			var versFr = sens === 'fr' ? false : ( sens === 'co' ? true : hasard( 2 ) === 0 );
+			return { cle: k, versFr: versFr, choix: melanger( choix ), dico: dico };
+		} );
+	}
 
 	/** Carte qui se retourne. */
 	function carteRetournable( c, texte, attrs ) {
@@ -137,7 +200,9 @@
 				bouton( '🎴 Je tire mes cartes', function () { tirage(); }, true ),
 				bouton( '🎲 Tirage automatique', function () { tirageAuto(); } ),
 				bouton( '📚 Toutes les cartes', function () { liste( false ); } ),
-				revoir.length ? bouton( '🔁 À revoir (' + revoir.length + ')', function () { liste( true ); } ) : null
+				revoir.length ? bouton( '🔁 À revoir (' + revoir.length + ')', function () { liste( true ); } ) : null,
+				L ? bouton( '📖 Lexique', lexique ) : null,
+				L ? bouton( '❓ Quiz', quiz ) : null
 			] ) );
 			if ( options.admin ) {
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
@@ -266,7 +331,9 @@
 				var c = main[ k ], faits = 0;
 				app.appendChild( retour() );
 				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Carte ' + ( k + 1 ) + ' / ' + main.length } ) );
-				app.appendChild( el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + c.g }, [ recto( c, 'est-seule' ) ] ) );
+				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + c.g }, [ recto( c, 'est-seule' ) ] );
+				app.appendChild( grande );
+				if ( L ) { rendreTouchable( grande, c ); }
 				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': 'Allers-retours faits' } );
 				var i;
 				for ( i = 1; i <= ALLERS_RETOURS; i++ ) { points.appendChild( point( i ) ); }
@@ -308,6 +375,129 @@
 					rates.length ? bouton( '🔁 Refaire les cartes à revoir', function () { passage( rates ); }, true ) : null,
 					bouton( '🎴 Nouveau tirage', function () { tirage(); }, ! rates.length ),
 					bouton( '🎲 Tirage automatique', tirageAuto )
+				] ) );
+				enHaut();
+			}
+			montrer();
+		}
+
+		/* Passage : toucher une technique ouvre sa traduction sous la carte. */
+		function rendreTouchable( grande, c ) {
+			var zone = el( 'div', { class: 'claira-kibon-sens', 'aria-live': 'polite' }, [ el( 'p', { class: 'claira-kibon-consigne', text: 'Touche une technique pour voir sa traduction.' } ) ] );
+			grande.parentNode.insertBefore( zone, grande.nextSibling );
+			var noeuds = [ grande.querySelector( '.claira-kibon-depart' ) ].concat( Array.prototype.slice.call( grande.querySelectorAll( '.claira-kibon-etapes > span' ) ) );
+			[ D.depart[ c.g ] ].concat( c.etapes ).forEach( function ( t, i ) {
+				if ( ! L.techniques[ t ] ) { return; }
+				var n = noeuds[ i ];
+				function ouvrir() {
+					noeuds.forEach( function ( x ) { x.classList.toggle( 'is-ouvert', x === n ); } );
+					zone.innerHTML = '';
+					zone.appendChild( fiche( t ) );
+				}
+				n.setAttribute( 'role', 'button' );
+				n.setAttribute( 'tabindex', '0' );
+				n.classList.add( 'est-touchable' );
+				n.addEventListener( 'click', ouvrir );
+				n.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Enter' || e.key === ' ' ) { e.preventDefault(); ouvrir(); } } );
+			} );
+		}
+
+		function avertissement() {
+			return el( 'p', { class: 'claira-qcm-source', text: 'Traductions rédigées pour le club, non officielles. « à confirmer » : sens à vérifier avec un entraîneur.' } );
+		}
+
+		/* Lexique du Dan choisi, avec recherche dans les deux langues. */
+		function lexique() {
+			vider();
+			app.appendChild( retour() );
+			var champ = el( 'input', { type: 'search', class: 'claira-qcm-champ', placeholder: 'Mot coréen ou français…', 'aria-label': 'Chercher dans le lexique', oninput: dessiner } );
+			app.appendChild( el( 'p', {}, [ champ ] ) );
+			var zone = el( 'div' );
+			app.appendChild( zone );
+			app.appendChild( avertissement() );
+			function net( s ) { return s.toLowerCase().normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' ).replace( /’/g, "'" ); }
+			function dessiner() {
+				var q = net( champ.value.trim() ), n = 0;
+				zone.innerHTML = '';
+				[ [ 'Mots', motsDe( dan ), L.mots ], [ 'Techniques', techniquesDe( dan ), L.techniques ] ].forEach( function ( p ) {
+					var l = p[ 1 ].filter( function ( k ) { return ! q || net( k + ' ' + p[ 2 ][ k ] ).indexOf( q ) !== -1; } );
+					if ( ! l.length ) { return; }
+					n += l.length;
+					zone.appendChild( el( 'h4', { class: 'claira-kibon-titre', text: p[ 0 ] + ' du ' + nomDan( dan ) + ' (' + l.length + ')' } ) );
+					zone.appendChild( el( 'dl', { class: 'claira-kibon-lexique' }, l.map( function ( k ) {
+						var doute = p[ 2 ] === L.mots ? L.doutes.indexOf( k ) !== -1 : incertain( k );
+						return el( 'div', {}, [ el( 'dt', { text: k } ), el( 'dd', {}, [ p[ 2 ][ k ], doute ? badge() : null ] ) ] );
+					} ) ) );
+				} );
+				if ( ! n ) { zone.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Rien trouvé dans le lexique du ' + nomDan( dan ) + '.' } ) ); }
+			}
+			dessiner();
+			enHaut();
+		}
+
+		/* Quiz : choix de ce qu'on révise et du sens, puis 10 questions à réponse immédiate. */
+		function quiz() {
+			vider();
+			app.appendChild( retour() );
+			function liste2( options2 ) { return el( 'select', { class: 'claira-qcm-select' }, options2.map( function ( o ) { return el( 'option', { value: o[ 0 ], text: o[ 1 ] } ); } ) ); }
+			var quoi = liste2( [ [ 'techniques', 'Techniques entières' ], [ 'mots', 'Mots seuls' ] ] );
+			var sens = liste2( [ [ 'mixte', 'Les deux sens, mélangés' ], [ 'co', 'Coréen → français' ], [ 'fr', 'Français → coréen' ] ] );
+			app.appendChild( el( 'div', { class: 'claira-qcm-accueil' }, [
+				el( 'p', { text: 'Quiz de terminologie du ' + nomDan( dan ) + ' : 10 questions tirées au hasard, 4 réponses.' } ),
+				el( 'p', { class: 'claira-qcm-ligne' }, [ quoi, sens, bouton( '▶ Commencer', function () {
+					jouer( questionsQuiz( dan, quoi.value, sens.value, 10 ), function () { return questionsQuiz( dan, quoi.value, sens.value, 10 ); } );
+				}, true ) ] )
+			] ) );
+			app.appendChild( avertissement() );
+			enHaut();
+		}
+
+		function jouer( questions, nouvelles ) {
+			var k = 0, bons = 0, rates = [];
+			function montrer() {
+				var q = questions[ k ], repondu = false;
+				vider();
+				app.appendChild( retour() );
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', text: 'Question ' + ( k + 1 ) + ' / ' + questions.length + ' – ' + bons + ' juste' + ( bons > 1 ? 's' : '' ) } ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-question', text: q.versFr ? q.cle : q.dico[ q.cle ] } ) );
+				var zone = el( 'div', { class: 'claira-qcm-propositions' } );
+				var suite = el( 'div', { class: 'claira-kibon-actions', 'aria-live': 'polite' } );
+				var boutons = q.choix.map( function ( c ) {
+					var b = el( 'button', { type: 'button', class: 'claira-qcm-proposition', text: q.versFr ? q.dico[ c ] : c, onclick: function () {
+						if ( repondu ) { return; }
+						repondu = true;
+						var juste = c === q.cle;
+						boutons.forEach( function ( x, i ) { x.disabled = true; if ( q.choix[ i ] === q.cle ) { x.classList.add( 'is-bonne' ); } } );
+						if ( juste ) { bons++; vibrer( 20 ); } else { b.classList.add( 'is-fausse' ); rates.push( q ); vibrer( [ 40, 60, 40 ] ); }
+						suite.appendChild( el( 'strong', { class: 'claira-kibon-verdict ' + ( juste ? 'est-juste' : 'est-faux' ), text: juste ? '✔ Juste' : '✘ ' + q.cle + ' : ' + q.dico[ q.cle ] } ) );
+						var suivant = bouton( k + 1 < questions.length ? 'Suivante ▶' : 'Voir le résultat', function () { k++; if ( k < questions.length ) { montrer(); } else { fin(); } }, true );
+						suite.appendChild( suivant );
+						suivant.focus( { preventScroll: true } );
+					} } );
+					return b;
+				} );
+				boutons.forEach( function ( b ) { zone.appendChild( b ); } );
+				app.appendChild( zone );
+				app.appendChild( suite );
+				if ( ! k ) { enHaut(); }
+			}
+			function fin() {
+				vider();
+				app.appendChild( retour() );
+				app.appendChild( el( 'div', { class: 'claira-qcm-bilan ' + ( bons >= questions.length / 2 ? 'is-reussi' : 'is-echec' ) }, [
+					el( 'p', { class: 'claira-kibon-etoiles', 'aria-hidden': 'true', text: '★'.repeat( bons ) + '☆'.repeat( questions.length - bons ) } ),
+					el( 'p', { class: 'claira-qcm-score', text: bons + ' / ' + questions.length } )
+				] ) );
+				if ( bons === questions.length && ! calme() ) { fete(); }
+				if ( rates.length ) {
+					app.appendChild( el( 'h4', { class: 'claira-kibon-titre', text: 'À retenir' } ) );
+					app.appendChild( el( 'dl', { class: 'claira-kibon-lexique' }, rates.map( function ( q ) {
+						return el( 'div', {}, [ el( 'dt', { text: q.cle } ), el( 'dd', { text: q.dico[ q.cle ] } ) ] );
+					} ) ) );
+				}
+				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
+					rates.length ? bouton( '🔁 Refaire mes erreurs', function () { jouer( melanger( rates ), nouvelles ); }, true ) : null,
+					bouton( '❓ Nouveau quiz', function () { jouer( nouvelles(), nouvelles ); }, ! rates.length )
 				] ) );
 				enHaut();
 			}
@@ -434,7 +624,7 @@
 	}
 
 	if ( ! D ) { return; }
-	window.ClairaKibon = { monter: monter, demande: function () { return !! codeAdresse(); }, mainDuCode: mainDuCode, codeDe: codeDe, hasard: hasard };
+	window.ClairaKibon = { monter: monter, demande: function () { return !! codeAdresse(); }, mainDuCode: mainDuCode, codeDe: codeDe, hasard: hasard, questionsQuiz: questionsQuiz };
 
 	/* Tableau de bord : <div class="claira-kibon-admin" data-page="…"> */
 	function init() {

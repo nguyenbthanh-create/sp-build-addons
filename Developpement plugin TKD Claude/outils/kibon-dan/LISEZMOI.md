@@ -21,3 +21,7 @@ Contrôle après une modification :
 Orthographes harmonisées : MOMTONG, PYOJOK (dont PYO JEUK TCHAGUI), SONNAL, SEUGUI, FOULYEU, HAKDARI, KOKKI, KAOUI,
 NOULO, DANG KYEU, TCHIREUGUI (dont TCHILEUGUI), NELYEU TCHIGUI (dont NERYOCHIGUI), DWITT, KEUMGANG, BATANG SON, JOUMOK, PYON SON KEUT,
 SAN TEUL, YOP MAKI, DOUBONN. Laissées telles quelles, faute de certitude : SOKKOT / SOK OH, Y OH / Y HO, MONG ET.
+
+## Lexique
+
+`data/kibon-lexique.js` : après toute modification, `php verifier-lexique.php`. Pour confirmer un sens, retirer l'expression de la liste `doutes`.
