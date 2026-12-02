@@ -782,3 +782,10 @@ Détails :
 - **Simulation billetterie sur le test, 02/12/2026** : voir `billetterie-helloasso/EVOLUTION.md`. Simulateur (`mu-plugins/tkd-simu-ha.php`, `wp-content/tkd-simu`) retiré et vérifié absent. Commandes d'essai 11 à 17 annulées, places libérées. Effet de bord : la commande 5 (invitation du test) a épuisé ses 5 essais d'envoi, e-mails bloqués.
 - **Billetterie 2.9.1 (e-mail de conflit à l'acheteur) déposée sur le test le 02/12/2026** (`60f1235`, 3 fichiers relus à l'identique). Pas en prod.
 - **Achat réel en bac à sable (utilisateur), 02/12/2026** : commande 18, 2 billets, 10,30 € (intention 320420, commande HelloAsso 104329), payée, 2 billets scannés sur téléphone, PDF servi, totaux Gala à jour (2 vendus, 10 €). E-mail non parti (envois bloqués sur le test). **Reste : remboursement bac à sable** (accès HelloAsso à fournir par l'utilisateur ou le président) et un e-mail reçu.
+
+## 02/12/2026 — Billetterie HelloAsso 2.9.1 en prod
+
+- Feu vert de l'utilisateur : « Prod sans attendre » (remboursement bac à sable non essayé, e-mail réel non vu). 148 fichiers (sans LISEZMOI ni EVOLUTION), identiques au dépôt et au test, relus à l'identique. Dossier nouveau : rien remplacé. **Activée**, base créée, aucune erreur dans l'admin.
+- **Aucune vente possible** : pas d'événement, pas de page publique, identifiants HelloAsso non saisis, mode test coché. TKD Gala propose maintenant de relier l'édition.
+- Retour en arrière : désactiver l'extension (les tables `bha_*` restent).
+- Reste : identifiants réels (utilisateur ou président), événement et plan de salle, CGV, page avec `[billetterie]`, édition reliée, durée d'anonymisation, remboursement bac à sable, e-mail reçu.

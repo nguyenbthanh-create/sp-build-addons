@@ -28,4 +28,4 @@ Constat à décider : en cas de conflit de places, l'acheteur ne reçoit aucun e
 
 ## 2.9.1 – 02/12/2026
 
-Conflit de places (paiement reçu après revente) : l'acheteur reçoit un e-mail (places concernées, autres places ou remboursement, adresse de contact en réponse). Si l'envoi échoue, la note de la commande le signale. Testé hors WordPress.
+En prod le 02/12/2026 (activée, sans événement ni identifiants). Conflit de places (paiement reçu après revente) : l'acheteur reçoit un e-mail (places concernées, autres places ou remboursement, adresse de contact en réponse). Si l'envoi échoue, la note de la commande le signale. Testé hors WordPress.
