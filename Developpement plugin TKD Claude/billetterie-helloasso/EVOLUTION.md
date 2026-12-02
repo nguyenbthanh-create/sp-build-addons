@@ -55,4 +55,4 @@ Contrôlé sur le test le 02/12/2026 (commandes 27 et 29, annulées) : achat ref
 
 « Dupliquer » dans la liste des événements (demande de l'utilisateur) : ouvre « Nouvel événement » rempli avec l'original, en brouillon, date et clôture vides. Rien n'est créé avant l'enregistrement. Non copiés : commandes, billets, invitations, codes promo, lien avec une édition TKD Gala. Base inchangée.
 
-Sur le test le 02/12/2026 ; affichage contrôlé hors WordPress, essai dans l'administration à faire.
+Sur le test le 02/12/2026 ; essayé dans l'administration (événement 1 copié en 2, brouillon) : plan identique, seuls titre, date et statut diffèrent. Entrées et clôture : contrôlées hors WordPress seulement (l'original n'en a pas).
