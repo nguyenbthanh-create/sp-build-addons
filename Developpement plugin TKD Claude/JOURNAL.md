@@ -791,3 +791,4 @@ Détails :
 - Reste : identifiants réels (utilisateur ou président), événement et plan de salle, CGV, page avec `[billetterie]`, édition reliée, durée d'anonymisation, remboursement bac à sable, e-mail reçu.
 - **Événement et plan de salle copiés du test en prod le 02/12/2026** (demande de l'utilisateur) : événement 1, 588 places, **en brouillon** ; 24 champs sur 25 identiques, seul le statut diffère. Ni commande, ni réglage, ni code promo copiés ; édition Gala non reliée.
 - **Édition Gala 2027 reliée à l'événement 1 en prod le 02/12/2026** : totaux vus dans Gala et dans Projets, autres réglages de Gala inchangés.
+- **Page « Billetterie » créée en prod en brouillon** le 02/12/2026 (page 6180, `[billetterie id="1"]`, commentaires fermés). Aide aux essais pour le président : `RefontePlugin\Aide-billetterie-essais.pdf` (hors dépôt).
