@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-02 — Kibon : mode d'emploi (v1.18.0, test puis prod le 02/12/2026)
+
+Bloc replié « Comment ça marche ? » sur l'accueil de l'onglet : tirage, passage, 4 ronds (allers-retours), « Je la sais » / « À revoir », résultats gardés sur l'appareil.
+
 ## 2026-12-02 — Cahiers Baby retirés des pages publiques (v1.17.1, test puis prod le 02/12/2026)
 
 Demande de l'utilisateur (3 à 6 ans : zemita, réactivité et combat assaut seulement, voir sp_build).

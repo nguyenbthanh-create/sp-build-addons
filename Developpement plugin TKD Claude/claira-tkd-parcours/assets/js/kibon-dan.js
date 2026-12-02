@@ -215,6 +215,40 @@
 		function retour() { return el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← Kibon ' + nomDan( dan ), accueil ) ] ); }
 		function enHaut() { app.scrollIntoView( { behavior: calme() ? 'auto' : 'smooth', block: 'start' } ); }
 
+		/* Mode d'emploi, replié sur l'accueil. */
+		function aide() {
+			function bloc( titre, lignes ) {
+				return [ el( 'h5', { text: titre } ), el( 'ul', {}, lignes.map( function ( l ) {
+					var i = l.indexOf( ' : ' );
+					return i === -1 ? el( 'li', { text: l } ) : el( 'li', {}, [ el( 'b', { text: l.slice( 0, i ) } ), l.slice( i ) ] );
+				} ) ) ];
+			}
+			return el( 'details', { class: 'claira-kibon-aide' }, [ el( 'summary', { text: '💡 Comment ça marche ?' } ) ].concat(
+				bloc( '1. Tirer 6 cartes', [
+					'Je tire mes cartes : tu retournes toi-même 2 cartes cachées par groupe, comme à l’examen.',
+					'Tirage automatique : le hasard choisit les 6 cartes.',
+					'Couleurs : jaune = membres supérieurs, vert = membres inférieurs, bleu = mixte.'
+				] ),
+				bloc( '2. « C’est à moi » : les cartes une par une', [
+					'Bandeau blanc : la position de départ.',
+					'Lignes : à faire de haut en bas. En bleu les positions, en blanc les techniques, en pointillé une consigne.',
+					'Un mot oublié : touche la ligne pour voir sa traduction.'
+				] ),
+				bloc( '3. Les ronds 1, 2, 3, 4', [
+					'Ce sont les ' + ALLERS_RETOURS + ' allers-retours : touche un rond après chacun.',
+					'C’est un aide-mémoire, sans note ni chronomètre. Retoucher le dernier rond coché l’enlève.'
+				] ),
+				bloc( '4. Tu te juges toi-même', [
+					'✔ Je la sais : enchaînement fait sans hésiter.',
+					'↻ À revoir : un oubli, une erreur ou une hésitation. La carte revient avec le bouton « À revoir ».'
+				] ),
+				bloc( '5. À la fin', [
+					'Tu vois ton score et tu peux refaire seulement les cartes à revoir.',
+					'Tout reste sur cet appareil : le club et les entraîneurs ne voient pas tes résultats.'
+				] )
+			) );
+		}
+
 		function accueil() {
 			vider();
 			var toutes = cartesDe( dan );
@@ -226,6 +260,7 @@
 			} );
 			app.appendChild( choix );
 			app.appendChild( el( 'p', { text: 'Comme à l’examen : 6 cartes tirées au sort, 2 par groupe. Chaque enchaînement se fait ' + ALLERS_RETOURS + ' fois en aller-retour, et le jury note aussi la terminologie.' } ) );
+			app.appendChild( aide() );
 			app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
 				bouton( '🎴 Je tire mes cartes', function () { tirage(); }, true ),
 				bouton( '🎲 Tirage automatique', function () { tirageAuto(); } ),

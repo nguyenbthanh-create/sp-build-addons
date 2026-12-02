@@ -159,3 +159,10 @@
 .claira-kibon-liens { background: #fff; border: 1px solid #dcdcde; border-radius: 4px; padding: 8px 12px; margin-bottom: 6px; max-width: 900px; }
 .claira-kibon-liens summary { cursor: pointer; font-weight: 600; }
 .claira-kibon-liens label span { display: block; font-size: 12px; }
+
+/* Mode d'emploi (1.18.0) */
+.claira-kibon-aide { background: #fff; border: 1px solid #e8e5e2; border-radius: 6px; padding: 10px 14px; margin: 0 0 12px; }
+.claira-kibon-aide summary { cursor: pointer; font-weight: 700; }
+.claira-kibon .claira-kibon-aide h5 { margin: 12px 0 4px; font-size: .95rem; text-transform: none; letter-spacing: normal; }
+.claira-kibon-aide ul { margin: 0; padding-left: 20px; font-size: .92em; }
+.claira-kibon-aide li { margin: 2px 0; }

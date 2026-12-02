@@ -802,3 +802,4 @@ Détails :
 - **Billetterie 2.11.0 sur le test le 02/12/2026** : « Erreur : rétablir le billet » sur un billet annulé sans remboursement (essais : commandes 24 à 26, toutes annulées). Prod encore en 2.10.0.
 - **En prod le 02/12/2026** : Claira 1.17.0 (11 poomsae Kukkiwon reconnus, 120 champs vidéo) et Billetterie 2.12.0 (place gardée 15 min après une annulation sans remboursement, base 8, aucune commande, événement en brouillon).
 - **Cahiers Baby retirés des pages publiques (Claira 1.17.1)** : test puis prod le 02/12/2026 (rien d'effacé ; 4 pages publiques contrôlées). Voir aussi sp_build (grille et application).
+- **Kibon : mode d'emploi (Claira 1.18.0)** le 02/12/2026, test puis prod.
