@@ -149,7 +149,7 @@ class BHA_Admin {
 				$status = 'closed';
 			}
 			printf(
-				'<tr><td><strong><a href="%s">%s</a></strong></td><td>%s</td><td>%s</td><td>%d / %d</td><td>%d</td><td>%d</td><td>%s</td><td><code>[billetterie id="%d"]</code></td><td class="bha-actions"><a href="%s">Commandes</a> · <a href="%s">Invitations</a> · <a href="%s">Export CSV</a> · <a href="%s">Scanner</a></td></tr>',
+				'<tr><td><strong><a href="%s">%s</a></strong></td><td>%s</td><td>%s</td><td>%d / %d</td><td>%d</td><td>%d</td><td>%s</td><td><code>[billetterie id="%d"]</code></td><td class="bha-actions"><a href="%s">Dupliquer</a> · <a href="%s">Commandes</a> · <a href="%s">Invitations</a> · <a href="%s">Export CSV</a> · <a href="%s">Scanner</a></td></tr>',
 				esc_url( admin_url( 'admin.php?page=bha-event-edit&id=' . $e->id ) ),
 				esc_html( $e->title ),
 				esc_html( mysql2date( 'd/m/Y H:i', $e->starts_at ) ),
@@ -160,6 +160,7 @@ class BHA_Admin {
 				(int) $s['used'],
 				esc_html( BHA_DB::money( $s['revenue'] ) ),
 				(int) $e->id,
+				esc_url( admin_url( 'admin.php?page=bha-event-edit&copy=' . $e->id ) ),
 				esc_url( admin_url( 'admin.php?page=bha-orders&event=' . $e->id ) ),
 				esc_url( admin_url( 'admin.php?page=bha-invite&event=' . $e->id ) ),
 				esc_url( self::post_url( 'export', array( 'event' => $e->id ) ) ),
@@ -173,7 +174,16 @@ class BHA_Admin {
 		self::check();
 		$id    = (int) ( $_GET['id'] ?? 0 );
 		$event = $id ? BHA_DB::get_event( $id ) : null;
-		if ( ! $event ) {
+		// Duplication : le formulaire « Nouvel événement » rempli avec l'original. Rien n'est créé avant
+		// « Enregistrer » ; la date (obligatoire) et la clôture sont à ressaisir.
+		$copy  = ! $event && ! empty( $_GET['copy'] ) ? BHA_DB::get_event( (int) $_GET['copy'] ) : null;
+		if ( $copy ) {
+			$event               = clone $copy;
+			$event->id           = 0;
+			$event->status       = 'draft';
+			$event->starts_at    = '';
+			$event->sales_end_at = null;
+		} elseif ( ! $event ) {
 			$event              = (object) array(
 				'id'            => 0,
 				'title'         => '',
@@ -208,6 +218,10 @@ class BHA_Admin {
 		<div class="wrap bha-admin">
 			<h1><?php echo $event->id ? 'Modifier l\'événement' : 'Nouvel événement'; ?></h1>
 			<?php self::notice(); ?>
+			<?php if ( $copy ) : ?>
+				<div class="notice notice-info"><p><strong>Copie de « <?php echo esc_html( $copy->title ); ?> »</strong> du <?php echo esc_html( mysql2date( 'd/m/Y à H:i', $copy->starts_at ) ); ?><?php echo $copy->sales_end_at ? esc_html( ' (clôture des ventes le ' . mysql2date( 'd/m/Y à H:i', $copy->sales_end_at ) . ')' ) : ''; ?>. Elle n'existe pas tant que vous n'avez pas cliqué sur « Enregistrer l'événement ».</p>
+				<p>À saisir : la date, et la clôture des ventes si besoin. À relire : la description et les textes du billet (dates, horaires), les places bloquées. Les commandes, les invitations et les codes promo ne sont pas copiés.</p></div>
+			<?php endif; ?>
 			<?php if ( $sold && ( $sold['sold'] + $sold['held'] ) > 0 ) : ?>
 				<div class="notice notice-warning"><p><strong><?php echo (int) $sold['sold']; ?> billet(s) déjà émis.</strong> Évitez de renommer des rangs ou de renuméroter des places déjà vendues : les billets garderaient l'ancien numéro.</p></div>
 			<?php endif; ?>
@@ -275,7 +289,7 @@ class BHA_Admin {
 					<strong>Bloquant</strong> : refus. <strong>Avertissement</strong> : le contrôleur peut valider quand même (passage tracé). Les secteurs correspondent aux blocs du plan <em>enregistré</em>.</p>
 				<?php
 				$secs_list = BHA_DB::decode_layout( $event->layout )['sections'];
-				$ents      = $event->id ? $event->entrances_data : array();
+				$ents      = $event->entrances_data ?? array();
 				$row_html  = function ( $i, $e ) use ( $secs_list ) {
 					$e = wp_parse_args( $e, array( 'id' => '', 'name' => '', 'all' => false, 'sections' => array(), 'mode' => 'block' ) );
 					ob_start();

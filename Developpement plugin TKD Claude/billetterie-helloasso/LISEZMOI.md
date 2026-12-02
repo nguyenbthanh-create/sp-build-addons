@@ -31,6 +31,8 @@ Billetterie autonome sur votre site : plan de salle (sièges numérotés, gradin
 - **Billet PDF** : textes du billet (grand titre, sous-titre, accroche, lieu, horaires, 3 encadrés « Informations pratiques », encadré du bas) + bouton **Aperçu du billet**. Couleurs et pied de page : *Réglages*.
 - **Étiquettes de sièges** (en bas de la page de l'événement) : PDF A4 « Rang / Place » à coller sur les sièges, 1 à 24 étiquettes par page, sans nom.
 
+**Événement qui revient** : lien *Dupliquer* dans la liste des événements. Le formulaire s'ouvre rempli (plan, zones, tarifs, entrées, textes du billet, réglages de vente), en brouillon ; saisissez la nouvelle date puis enregistrez. Les commandes, invitations et codes promo ne sont pas copiés.
+
 Shortcode : `[billetterie]` (tous les événements) ou `[billetterie id="X"]`.
 
 ## Côté acheteur
