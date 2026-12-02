@@ -79,4 +79,4 @@ Sur le test le 02/12/2026, évènement 2 (brouillon d'essai), commande 30 : entr
 
 ## 2.14.1 – 02/12/2026
 
-Réponses du président : porte d'invitation exclusive et pour toute l'invitation (inchangé) ; **un contrôleur ne scanne qu'à l'entrée attribuée à son compte** (sans attribution, il ne scanne pas dès que l'événement a une entrée ; sans entrée, rien ne change) ; « MAUVAISE ENTRÉE » indique toujours une porte : celle du bloc, sinon celles « Toutes zones ». Testé hors WordPress (40 cas). Sur le test, pas en prod.
+Réponses du président : porte d'invitation exclusive et pour toute l'invitation (inchangé) ; **un contrôleur ne scanne qu'à l'entrée attribuée à son compte** (sans attribution, il ne scanne pas dès que l'événement a une entrée ; sans entrée, rien ne change) ; « MAUVAISE ENTRÉE » indique toujours une porte : celle du bloc, sinon celles « Toutes zones ». Testé hors WordPress (40 cas). En prod le 02/12/2026.
