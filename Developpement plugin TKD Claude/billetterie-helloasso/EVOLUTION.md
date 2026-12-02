@@ -22,3 +22,6 @@ Après dépôt : `BHA_PDF::render()` déclare `?array` (avertissement PHP 8.4, 0
 `includes/class-api.php` (`BHA_Api::events()`, `::summary()`) : porte d'entrée pour les autres extensions, lecture seule, totaux sans donnée personnelle.
 
 Essais sur le test le 02/12/2026 (2.9.0) : maximum par commande, limite de réservations (429 à la 4e), vente hors ligne avec remise, « Annuler, remboursé » (9,00 → 4,50 €), double scan refusé, réservation jusqu'à la page de paiement HelloAsso (bac à sable) puis abandon (places libérées). **Non essayés : paiement réel, e-mails, remboursement HelloAsso, caméra.**
+
+Simulation sur le test le 02/12/2026 (faux HelloAsso temporaire, retiré) : paiement normal, montant insuffisant, refusé, notification répétée, HelloAsso en panne, paiement tardif avec et sans revente, paiement juste avant expiration ; remboursement partiel, total, répété ; e-mails (PDF par billet, 5 essais puis alerte) ; QR code du PDF relu par html5-qrcode. Tout conforme. **Restent réels** : un achat et un remboursement bac à sable (état `Refunded` non confirmé), un e-mail reçu, un scan sur téléphone.
+Constat à décider : en cas de conflit de places, l'acheteur ne reçoit aucun e-mail (seul l'administrateur est prévenu).
