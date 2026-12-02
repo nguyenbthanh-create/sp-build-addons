@@ -793,3 +793,4 @@ Détails :
 - **Édition Gala 2027 reliée à l'événement 1 en prod le 02/12/2026** : totaux vus dans Gala et dans Projets, autres réglages de Gala inchangés.
 - **Page « Billetterie » créée en prod en brouillon** le 02/12/2026 (page 6180, `[billetterie id="1"]`, commentaires fermés). Aide aux essais pour le président : `RefontePlugin\Aide-billetterie-essais.pdf` (hors dépôt).
 - **CGV billetterie publiées en prod** le 02/12/2026 (page 6181, `/cgv-billetterie/`, 11 articles), à la demande de l'utilisateur ; non relues par un juriste, pas encore choisies dans les réglages de la billetterie. Pages 6180 et 6181 : modèle Elementor pleine largeur, cadre centré. À compléter : médiateur de la consommation (aussi un texte « à compléter » dans les CGV boutique, page 5896, article 15).
+- **CGV billetterie (6181) choisies dans les réglages de la billetterie en prod** le 02/12/2026 ; autres réglages inchangés.
