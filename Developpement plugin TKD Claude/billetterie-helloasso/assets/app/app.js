@@ -56,10 +56,19 @@
 		if (ctrl) opts.signal = ctrl.signal;
 		var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeout || 6000);
 		return fetch(CFG.api + path, opts).then(function (r) {
+			return r.text().then(function (txt) {
+				var j = null;
+				try { j = JSON.parse(txt); } catch (e) {}
+				// Serveur en panne ou réponse illisible (page d'erreur, portail wifi…) : comme une coupure réseau.
+				if (!j || typeof j !== 'object' || r.status >= 500) throw new Error('server');
+				clearTimeout(timer);
+				if (!r.ok) { j.http = r.status; throw j; }
+				setOnline(true);
+				return j;
+			});
+		}).catch(function (err) {
 			clearTimeout(timer);
-			return r.json().then(function (j) { if (!r.ok) { j.http = r.status; throw j; } setOnline(true); return j; });
-		}, function () {
-			clearTimeout(timer);
+			if (err && err.http) throw err;
 			setOnline(false);
 			var e = new Error('network'); e.network = true; throw e;
 		});
@@ -73,6 +82,28 @@
 
 	/* ================= Liste des billets (+ hors ligne) ================= */
 	function ticketsKey() { return 'bha_app_tickets_' + S.event; }
+	/** Liste gardée sur le téléphone : sans les numéros de téléphone des acheteurs. */
+	function saveTickets(at) {
+		return save(ticketsKey(), { at: at, list: tickets.map(function (t) { var c = Object.assign({}, t); delete c.ph; return c; }) });
+	}
+	/** Efface les listes des événements passés (gardées : celles des événements encore proposés). */
+	function purgeLists() {
+		try {
+			Object.keys(localStorage).forEach(function (k) {
+				if (k.indexOf('bha_app_tickets_') !== 0) return;
+				var id = k.slice(16);
+				if (!events.some(function (e) { return String(e.id) === id; })) localStorage.removeItem(k);
+			});
+		} catch (e) {}
+	}
+	/** Déconnexion : rien ne reste sur le téléphone, sauf des entrées pas encore envoyées. */
+	function clearPhone() {
+		try {
+			Object.keys(localStorage).forEach(function (k) {
+				if (k.indexOf('bha_app_tickets_') === 0 || k === 'bha_app_alerts') localStorage.removeItem(k);
+			});
+		} catch (e) {}
+	}
 	function indexTickets() { byHash = {}; tickets.forEach(function (t) { byHash[t.h] = t; }); }
 	function loadTickets() {
 		var c = load(ticketsKey(), null);
@@ -83,7 +114,7 @@
 			load(QUEUE, []).forEach(function (q) { if (q.event_id === S.event && q.h) pend[q.h] = q.time; });
 			d.tickets.forEach(function (t) { if (pend[t.h] && t.s === 'valid') { t.s = 'used'; t.a = pend[t.h]; } });
 			tickets = d.tickets; indexTickets();
-			if (!save(ticketsKey(), { at: d.at, list: tickets })) toast('Stockage du téléphone plein : mode hors ligne limité');
+			if (!saveTickets(d.at)) toast('Stockage du téléphone plein : mode hors ligne limité');
 			S.listAt = d.at; renderStatus();
 			if (tab === 'list') renderList();
 		}).catch(function () { renderStatus(); });
@@ -159,7 +190,7 @@
 	function markLocal(res) {
 		if (res.result !== 'ok' || !res.ticket_id) return;
 		tickets.forEach(function (t) { if (t.id === res.ticket_id) { t.s = 'used'; t.a = nowHM(); t.by = CFG.user; } });
-		save(ticketsKey(), { at: S.listAt, list: tickets });
+		saveTickets(S.listAt);
 	}
 
 	/** Contrôle sans réseau, avec la liste du téléphone et les règles d'entrée. */
@@ -182,7 +213,7 @@
 				} else {
 					res = Object.assign({ result: 'ok', message: body.ticket_id ? 'Entrée validée manuellement' : (body.force ? 'Entrée validée (hors secteur)' : 'Entrée validée') }, info);
 					t.s = 'used'; t.a = nowHM(); t.by = CFG.user;
-					save(ticketsKey(), { at: S.listAt, list: tickets });
+					saveTickets(S.listAt);
 					var q = load(QUEUE, []);
 					q.push({ code: body.code, ticket_id: body.ticket_id, h: t.h, event_id: S.event, entrance: body.entrance, device: body.device, force: body.force, time: t.a, uncertain: uncertain });
 					if (!save(QUEUE, q)) addAlert('Attention : entrée non mémorisée (stockage plein)');
@@ -328,7 +359,10 @@
 			} }),
 			h('p', { class: 'muted small' }, [
 				'Connecté : ' + CFG.user + ' · ',
-				h('a', { href: CFG.logout, text: 'Se déconnecter' }),
+				h('a', { href: CFG.logout, text: 'Se déconnecter', onclick: function (e) {
+					if (load(QUEUE, []).length && !confirm('Des entrées n\'ont pas encore été envoyées au serveur. Se déconnecter quand même ?')) { e.preventDefault(); return; }
+					clearPhone();
+				} }),
 				CFG.admin ? ' · ' : null, CFG.admin ? h('a', { href: CFG.admin, text: 'Administration' }) : null
 			])
 		]));
@@ -485,7 +519,7 @@
 		root.appendChild(h('p', { class: 'muted center pad', text: 'Chargement…' }));
 		var cached = load('bha_app_events', []);
 		api('/app/bootstrap').then(function (d) {
-			events = d.events; save('bha_app_events', events);
+			events = d.events; save('bha_app_events', events); purgeLists();
 		}).catch(function () { events = cached; }).then(function () {
 			if (!S.event || !ev()) { setup(); return; }
 			shell(); loadTickets(); sync();

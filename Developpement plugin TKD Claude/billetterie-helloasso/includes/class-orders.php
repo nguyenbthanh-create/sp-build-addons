@@ -39,7 +39,9 @@ class BHA_Orders {
 			array_filter(
 				$items,
 				function ( $it ) {
-					return empty( ( (array) $it )['extra'] );
+					// « extra » ne vaut que pour un menu enfant de table : ignoré sur une place ou un bloc libre.
+					$it = (array) $it;
+					return empty( $it['extra'] ) || empty( $it['table'] ) || ! empty( $it['seat'] ) || ! empty( $it['section'] );
 				}
 			)
 		);
@@ -658,7 +660,76 @@ class BHA_Orders {
 			wp_mail( get_option( 'admin_email' ), '[Billetterie] Conflit de places – commande #' . $order->id, $note . "\n\n" . admin_url( 'admin.php?page=bha-orders&order=' . $order->id ) );
 		}
 
-		BHA_Mailer::send_tickets( BHA_DB::get_order( $order->id ) );
+		self::send_tickets_safe( $order->id );
+	}
+
+	/** Envoie les billets en comptant l'essai ; une erreur (PDF, e-mail) ne bloque jamais la commande. */
+	private static function send_tickets_safe( $order_id ) {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'orders' ) . ' SET mail_tries = mail_tries + 1 WHERE id = %d', $order_id ) );
+		try {
+			return (bool) BHA_Mailer::send_tickets( BHA_DB::get_order( $order_id ) );
+		} catch ( \Throwable $e ) {
+			error_log( '[Billetterie HelloAsso] Envoi des billets de la commande #' . (int) $order_id . ' : ' . $e->getMessage() );
+			return false;
+		}
+	}
+
+	/** Tâche planifiée (toutes les heures). */
+	public static function cron() {
+		self::release_expired_holds();
+		self::retry_mails();
+		BHA_Privacy::purge();
+	}
+
+	/** Commandes payées dont les billets ne sont pas partis : 5 essais au plus, puis alerte à l'association. */
+	public static function retry_mails() {
+		global $wpdb;
+		$ot   = BHA_DB::t( 'orders' );
+		$tt   = BHA_DB::t( 'tickets' );
+		$now  = strtotime( BHA_DB::now() . ' UTC' );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT o.id, o.mail_tries FROM $ot o WHERE o.status = 'paid' AND o.mailed_at IS NULL AND o.mail_tries < 5 AND o.paid_at BETWEEN %s AND %s
+				AND EXISTS (SELECT 1 FROM $tt t WHERE t.order_id = o.id AND t.status IN ('valid','used')) ORDER BY o.id LIMIT 10",
+				gmdate( 'Y-m-d H:i:s', $now - 7 * DAY_IN_SECONDS ),
+				gmdate( 'Y-m-d H:i:s', $now - 10 * MINUTE_IN_SECONDS ) // laisse finir un envoi en cours
+			)
+		);
+		foreach ( $rows as $r ) {
+			if ( ! self::send_tickets_safe( $r->id ) && (int) $r->mail_tries >= 4 ) {
+				wp_mail( get_option( 'admin_email' ), '[Billetterie] Billets non envoyés – commande #' . (int) $r->id, 'Les billets de cette commande payée n\'ont pas pu être envoyés après 5 essais. Renvoyez-les depuis la fiche de la commande :' . "\n" . admin_url( 'admin.php?page=bha-orders&order=' . (int) $r->id ) );
+			}
+		}
+	}
+
+	/** Ajoute une phrase à la note interne d'une commande. */
+	private static function add_note( $order_id, $text ) {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'orders' ) . " SET note = TRIM(CONCAT(COALESCE(note,''), ' ', %s)) WHERE id = %d", $text, $order_id ) );
+	}
+
+	/**
+	 * Relit chez HelloAsso si une commande payée a été remboursée.
+	 * Remboursement total : les billets non utilisés sont annulés et la recette corrigée.
+	 * Remboursement partiel : signalé seulement, l'association annule les billets concernés.
+	 *
+	 * @return string|WP_Error full | partial | none
+	 */
+	public static function sync_refund( $order ) {
+		global $wpdb;
+		$state = BHA_HelloAsso::refund_state( $order );
+		if ( 'full' === $state ) {
+			// Une seule requête fait la bascule (notifications répétées).
+			$first = $wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'orders' ) . " SET refunded_cents = total_cents WHERE id = %d AND status = 'paid' AND refunded_cents < total_cents", $order->id ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'tickets' ) . " SET status = 'cancelled', seat_lock = NULL WHERE order_id = %d AND status IN ('valid','conflict')", $order->id ) );
+			if ( $first ) {
+				self::add_note( $order->id, 'Commande remboursée chez HelloAsso : billets annulés.' );
+			}
+		} elseif ( 'partial' === $state && false === strpos( (string) $order->note, 'remboursement partiel' ) ) {
+			self::add_note( $order->id, 'ATTENTION : remboursement partiel constaté chez HelloAsso, annulez les billets concernés (« Annuler, remboursé »).' );
+		}
+		return $state;
 	}
 
 	public static function cancel( $order, $reason = '' ) {
@@ -671,11 +742,27 @@ class BHA_Orders {
 		}
 	}
 
-	/** Annulation d'un billet par l'administrateur (la place redevient disponible). */
-	public static function cancel_ticket( $ticket_id ) {
+	/** Annulation d'un billet par l'administrateur (la place redevient disponible) ; $refund : déduit des recettes. */
+	public static function cancel_ticket( $ticket_id, $refund = false ) {
 		global $wpdb;
 		$tt = BHA_DB::t( 'tickets' );
-		return $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'cancelled', seat_lock = NULL WHERE id = %d AND status IN ('valid','held','conflict')", $ticket_id ) );
+		$ot = BHA_DB::t( 'orders' );
+		$t  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $tt WHERE id = %d", $ticket_id ) );
+		$ok = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'cancelled', seat_lock = NULL WHERE id = %d AND status IN ('valid','held','conflict')", $ticket_id ) );
+		if ( $ok && $refund && $t ) {
+			$cents = self::refund_amount( BHA_DB::get_order( $t->order_id ), $t );
+			$wpdb->query( $wpdb->prepare( "UPDATE $ot SET refunded_cents = LEAST(total_cents, refunded_cents + %d) WHERE id = %d AND status = 'paid'", $cents, $t->order_id ) );
+		}
+		return $ok;
+	}
+
+	/** Part d'un billet dans le montant payé : son prix, moins sa part de la remise de la commande. */
+	public static function refund_amount( $order, $ticket ) {
+		if ( ! $order || (int) $order->subtotal_cents <= 0 ) {
+			return 0;
+		}
+		$net = (int) $order->subtotal_cents - (int) $order->discount_cents;
+		return (int) round( (int) $ticket->price_cents * max( 0, $net ) / (int) $order->subtotal_cents );
 	}
 
 	/** Libère les places des réservations non payées dans le délai. */
@@ -691,14 +778,42 @@ class BHA_Orders {
 		$ot  = BHA_DB::t( 'orders' );
 		$tt  = BHA_DB::t( 'tickets' );
 		$now = BHA_DB::now();
-		$wpdb->query( $wpdb->prepare( "UPDATE $ot SET status = 'expired' WHERE status = 'pending' AND kind = 'online' AND expires_at < %s", $now ) );
+		if ( BHA_HelloAsso::is_configured() ) {
+			// Avant de libérer des places, on demande à HelloAsso si elles viennent d'être payées.
+			// Si HelloAsso ne répond pas, elles restent retenues 30 minutes de plus.
+			$late = gmdate( 'Y-m-d H:i:s', strtotime( $now . ' UTC' ) - 30 * MINUTE_IN_SECONDS );
+			$due  = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT * FROM $ot WHERE status = 'pending' AND kind = 'online' AND checkout_intent_id IS NOT NULL AND expires_at < %s ORDER BY expires_at LIMIT %d",
+					$now,
+					wp_doing_cron() ? 50 : 5
+				)
+			);
+			foreach ( $due as $o ) {
+				$lock = 'bha_exp_' . (int) $o->id;
+				if ( get_transient( $lock ) ) {
+					continue; // déjà en cours de vérification par une autre visite
+				}
+				set_transient( $lock, 1, MINUTE_IN_SECONDS );
+				$paid = self::check_and_confirm( $o );
+				if ( is_wp_error( $paid ) ) {
+					break;
+				}
+				if ( false === $paid ) {
+					$wpdb->query( $wpdb->prepare( "UPDATE $ot SET status = 'expired' WHERE id = %d AND status = 'pending'", $o->id ) );
+				}
+			}
+			$wpdb->query( $wpdb->prepare( "UPDATE $ot SET status = 'expired' WHERE status = 'pending' AND kind = 'online' AND ( ( checkout_intent_id IS NULL AND expires_at < %s ) OR expires_at < %s )", $now, $late ) );
+		} else {
+			$wpdb->query( $wpdb->prepare( "UPDATE $ot SET status = 'expired' WHERE status = 'pending' AND kind = 'online' AND expires_at < %s", $now ) );
+		}
 		$wpdb->query( "UPDATE $tt t INNER JOIN $ot o ON o.id = t.order_id SET t.status = 'expired', t.seat_lock = NULL WHERE t.status = 'held' AND o.status = 'expired'" );
 
 		// Filet de sécurité (tâche planifiée) : rattrape les paiements dont la notification a été perdue.
 		if ( wp_doing_cron() && BHA_HelloAsso::is_configured() ) {
 			$recent = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT * FROM $ot WHERE status = 'expired' AND checkout_intent_id IS NOT NULL AND created_at > %s ORDER BY id DESC LIMIT 30",
+					"SELECT * FROM $ot WHERE status IN ('expired','cancelled') AND kind = 'online' AND checkout_intent_id IS NOT NULL AND created_at > %s ORDER BY id DESC LIMIT 30",
 					gmdate( 'Y-m-d H:i:s', strtotime( $now . ' UTC' ) - DAY_IN_SECONDS )
 				)
 			);

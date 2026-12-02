@@ -1,0 +1,16 @@
+# Évolution – Billetterie HelloAsso
+
+Extension écrite par le président, reprise le 02/12/2026 (2.7.0, copie du site de test). **La version de ce dépôt est la référence** : toute modification passe par ici.
+
+## 2.8.0 – 02/12/2026 (base 6 : `refunded_cents`, `mail_tries`)
+
+1. **Maximum par commande** : le drapeau `extra` (menu enfant) ne compte plus que pour une table ; il permettait de dépasser le maximum.
+2. **Réservations non payées limitées** : 3 par adresse e-mail et 8 par connexion (filtre `bha_max_pending_per_ip`), sur la durée de blocage. L'en-tête Cloudflare, falsifiable, n'est lu qu'avec le filtre `bha_trust_cloudflare`.
+3. **Places payées à la dernière minute** : HelloAsso est interrogé avant de libérer ; s'il ne répond pas, les places restent retenues 30 min de plus. Le rattrapage horaire couvre aussi les commandes annulées.
+4. **Retour de paiement** : si HelloAsso ne répond pas, rien n'est annulé et rien n'est affirmé sur le débit.
+5. **Billets non partis** : nouvel essai toutes les heures (5 essais, 7 jours), puis alerte à l'adresse admin. Une erreur de PDF ne casse plus la page de l'acheteur.
+6. **Remboursements** : « Annuler, remboursé » retire la part du billet des recettes ; remboursement total HelloAsso détecté (notification ou bouton de la commande) : billets non utilisés annulés. Remboursement partiel : signalé seulement.
+7. **Scan** : réponse illisible ou erreur 5xx = bascule hors ligne (application et ancien scanner).
+8. **RGPD** : export / effacement par les outils WordPress (événements passés), anonymisation automatique réglable (`keep_months`, **0 = jamais** par défaut), numéros de téléphone non gardés sur les téléphones, listes purgées.
+
+Testé hors WordPress seulement (bancs d'essai avec fausse base et faux serveur). À faire : essai complet sur le site de test avec le bac à sable HelloAsso.

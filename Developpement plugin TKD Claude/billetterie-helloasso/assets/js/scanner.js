@@ -101,10 +101,18 @@
 		var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT);
 		return fetch(BHA_SCAN.api + path, opts)
 			.then(function (r) {
+				return r.text().then(function (txt) {
+					var j = null;
+					try { j = JSON.parse(txt); } catch (e) {}
+					// Serveur en panne ou réponse illisible : comme une coupure réseau.
+					if (!j || typeof j !== 'object' || r.status >= 500) throw new Error('server');
+					clearTimeout(timer);
+					if (!r.ok) { j.httpError = true; throw j; }
+					return j;
+				});
+			}).catch(function (e) {
 				clearTimeout(timer);
-				return r.json().then(function (j) { if (!r.ok) { j.httpError = true; throw j; } return j; });
-			}, function (e) {
-				clearTimeout(timer);
+				if (e && e.httpError) throw e;
 				var err = new Error('network'); err.network = true; throw err;
 			});
 	}
@@ -119,7 +127,7 @@
 			pending.forEach(function (q) {
 				if (d.tickets[q.hash]) { d.tickets[q.hash].s = 'used'; d.tickets[q.hash].a = q.time; }
 			});
-			if (!save('bha_offline_list_' + ev, { time: new Date().toLocaleTimeString().slice(0, 5), tickets: d.tickets })) {
+			if (!save('bha_offline_list_' + ev, { at: Date.now(), time: new Date().toLocaleTimeString().slice(0, 5), tickets: d.tickets })) {
 				log({ result: 'invalid', message: 'Impossible d\'enregistrer la liste hors ligne sur ce téléphone (stockage indisponible)' });
 			}
 			if (offline) { offline = false; }
@@ -279,6 +287,15 @@
 	if (btn) btn.addEventListener('click', function () { btn.disabled = true; refreshList().then(function () { btn.disabled = false; }); });
 	window.addEventListener('online', function () { loadStats(); });
 	window.addEventListener('offline', function () { offline = true; netStatus(); });
+
+	// Listes de plus de 3 jours : effacées de ce téléphone.
+	try {
+		Object.keys(localStorage).forEach(function (k) {
+			if (k.indexOf('bha_offline_list_') !== 0) return;
+			var l = load(k, {});
+			if (!l.at || Date.now() - l.at > 3 * 86400000) localStorage.removeItem(k);
+		});
+	} catch (e) {}
 
 	netStatus();
 	loadStats();

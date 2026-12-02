@@ -51,6 +51,8 @@ Rôle **Contrôleur billetterie** : arrive directement sur le scanner. Vert = va
 
 ## Sécurité
 
+Corrections et changements de version : voir `EVOLUTION.md`.
+
 - Places bloquées pendant le paiement (20 min par défaut), puis libérées.
 - Double vente impossible (index unique en base, y compris pour le placement libre).
 - Paiement validé uniquement après vérification directe auprès d'HelloAsso (montant compris).

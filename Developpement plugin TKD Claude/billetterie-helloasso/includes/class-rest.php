@@ -37,11 +37,12 @@ class BHA_Rest {
 	}
 
 	/**
-	 * IP du visiteur. Derrière Cloudflare, REMOTE_ADDR est l'IP du proxy (la même pour tout le monde) :
-	 * on prend alors l'en-tête CF-Connecting-IP. (Si l'en-tête est falsifié, on ne contourne que la limite, rien d'autre.)
+	 * IP du visiteur. L'en-tête CF-Connecting-IP est falsifiable : lu seulement si le site est réellement
+	 * derrière Cloudflare (filtre bha_trust_cloudflare), sinon les limites ne serviraient à rien.
 	 */
 	private static function client_ip() {
-		foreach ( array( 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) as $h ) {
+		$heads = apply_filters( 'bha_trust_cloudflare', false ) ? array( 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR' ) : array( 'REMOTE_ADDR' );
+		foreach ( $heads as $h ) {
 			if ( ! empty( $_SERVER[ $h ] ) ) {
 				return sanitize_text_field( wp_unslash( $_SERVER[ $h ] ) );
 			}
@@ -67,6 +68,29 @@ class BHA_Rest {
 	private static function rl_fail( $bucket ) {
 		$key = self::rl_key( $bucket );
 		set_transient( $key, (int) get_transient( $key ) + 1, 10 * MINUTE_IN_SECONDS );
+	}
+
+	/** Réservations récentes non payées d'une même connexion ou d'une même adresse e-mail. */
+	private static function hold_limited( $email ) {
+		global $wpdb;
+		$ot    = BHA_DB::t( 'orders' );
+		$since = gmdate( 'Y-m-d H:i:s', strtotime( BHA_DB::now() . ' UTC' ) - (int) BHA_Settings::get( 'hold_minutes' ) * MINUTE_IN_SECONDS );
+		// Une commande gratuite est validée tout de suite : elle compte aussi pendant ce délai.
+		$open    = "kind = 'online' AND ( status = 'pending' OR ( status = 'paid' AND total_cents = 0 ) ) AND created_at > %s";
+		$by_mail = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ot WHERE email = %s AND $open", sanitize_email( $email ), $since ) );
+		$ids     = implode( ',', array_filter( array_map( 'intval', (array) get_transient( self::rl_key( 'hold' ) ) ) ) );
+		$by_ip   = $ids ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $ot WHERE id IN ($ids) AND $open", $since ) ) : 0;
+		if ( $by_mail >= 3 || $by_ip >= (int) apply_filters( 'bha_max_pending_per_ip', 8 ) ) {
+			return new WP_Error( 'bha_rate', 'Vous avez déjà plusieurs réservations en attente de paiement. Terminez-les ou patientez quelques minutes.', array( 'status' => 429 ) );
+		}
+		return false;
+	}
+
+	private static function hold_record( $order_id ) {
+		$key   = self::rl_key( 'hold' );
+		$ids   = array_filter( array_map( 'intval', (array) get_transient( $key ) ) );
+		$ids[] = (int) $order_id;
+		set_transient( $key, array_slice( $ids, -50 ), HOUR_IN_SECONDS );
 	}
 
 	/** Jeton signé listant les places proposées par le placement automatique (vérifié à la réservation). */
@@ -143,6 +167,11 @@ class BHA_Rest {
 			return new WP_Error( 'bha_terms', 'Merci d\'accepter les CGV pour continuer.', array( 'status' => 400 ) );
 		}
 
+		$rl = self::hold_limited( (string) $req->get_param( 'email' ) );
+		if ( $rl ) {
+			return $rl;
+		}
+
 		$return_url = wp_validate_redirect( esc_url_raw( (string) $req->get_param( 'return_url' ) ), home_url( '/' ) );
 		$return_url = remove_query_arg( array( 'bha_order', 'bha_ret', 'checkoutIntentId', 'code', 'orderId', 'error' ), $return_url );
 
@@ -176,6 +205,7 @@ class BHA_Rest {
 			}
 			return self::error_response( $result );
 		}
+		self::hold_record( $result['order_id'] );
 		return rest_ensure_response( array( 'redirect' => $result['redirect'] ) );
 	}
 
@@ -272,6 +302,14 @@ class BHA_Rest {
 			if ( ! get_transient( $lock ) ) {
 				set_transient( $lock, 1, 30 );
 				BHA_Orders::check_and_confirm( $order );
+			}
+		}
+		// Commande déjà payée : la notification peut annoncer un remboursement (relu chez HelloAsso, au plus toutes les 5 minutes).
+		if ( $order && 'online' === $order->kind && 'paid' === $order->status && $order->checkout_intent_id && (int) $order->refunded_cents < (int) $order->total_cents ) {
+			$lock = 'bha_rf_' . (int) $order->id;
+			if ( ! get_transient( $lock ) ) {
+				set_transient( $lock, 1, 5 * MINUTE_IN_SECONDS );
+				BHA_Orders::sync_refund( $order );
 			}
 		}
 		return rest_ensure_response( array( 'received' => true ) );

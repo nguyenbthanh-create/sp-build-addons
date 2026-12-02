@@ -150,4 +150,32 @@ class BHA_HelloAsso {
 		}
 		return (int) ( $ha_order['id'] ?? 0 );
 	}
+
+	/**
+	 * État des remboursements d'une commande payée, lu chez HelloAsso.
+	 * Renvoie 'full' (tous les paiements remboursés), 'partial', 'none', ou WP_Error.
+	 */
+	public static function refund_state( $order ) {
+		if ( ! $order->checkout_intent_id ) {
+			return 'none';
+		}
+		$intent = self::get_checkout( $order->checkout_intent_id );
+		if ( is_wp_error( $intent ) ) {
+			return $intent;
+		}
+		$refunded = 0;
+		$kept     = 0;
+		foreach ( (array) ( $intent['order']['payments'] ?? array() ) as $p ) {
+			$state = $p['state'] ?? '';
+			if ( 'Refunded' === $state ) {
+				$refunded++;
+			} elseif ( in_array( $state, array( 'Authorized', 'Registered', 'Processed' ), true ) ) {
+				$kept++;
+			}
+		}
+		if ( ! $refunded ) {
+			return 'none';
+		}
+		return $kept ? 'partial' : 'full';
+	}
 }

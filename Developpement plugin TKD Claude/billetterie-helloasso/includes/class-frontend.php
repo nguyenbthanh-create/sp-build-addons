@@ -252,8 +252,9 @@ class BHA_Frontend {
 		$again = $event ? add_query_arg( 'bha_event', $event->id, remove_query_arg( array( 'bha_order', 'bha_ret', 'checkoutIntentId', 'code', 'orderId', 'error' ) ) ) : home_url( '/' );
 
 		// Dans tous les cas on demande à HelloAsso l'état réel du paiement.
+		$check = true;
 		if ( 'paid' !== $order->status ) {
-			BHA_Orders::check_and_confirm( $order );
+			$check = BHA_Orders::check_and_confirm( $order );
 			$order = BHA_DB::get_order( $order->id );
 		}
 
@@ -289,11 +290,16 @@ class BHA_Frontend {
 			return '<div class="bha"><p class="bha-notice">Nous n\'avons pas encore pu confirmer votre paiement. Si votre compte a été débité, vous recevrez vos billets par e-mail dans l\'heure ; sinon l\'association vous contactera.</p></div>';
 		}
 
+		// HelloAsso injoignable : on ne libère rien et on n'affirme rien sur le débit.
+		if ( is_wp_error( $check ) ) {
+			return '<div class="bha"><p class="bha-notice">Nous n\'arrivons pas à vérifier votre paiement auprès d\'HelloAsso pour le moment. Si vous avez payé, vos billets arriveront par e-mail ; sinon vos places seront libérées automatiquement.</p></div>';
+		}
+
 		if ( 'pending' === $order->status ) {
 			BHA_Orders::cancel( $order, 'back' === $ret ? 'Paiement abandonné par l\'acheteur' : 'Erreur de paiement HelloAsso' );
 		}
 		$msg = 'error' === $ret ? 'Le paiement n\'a pas pu aboutir.' : 'Le paiement a été annulé.';
-		return '<div class="bha"><p class="bha-notice">' . esc_html( $msg ) . ' Vos places ont été libérées et aucun montant n\'a été débité.</p>'
+		return '<div class="bha"><p class="bha-notice">' . esc_html( $msg ) . ' Vos places ont été libérées. HelloAsso n\'a enregistré aucun paiement pour cette commande.</p>'
 			. '<p><a class="bha-pay" href="' . esc_url( $again ) . '">Revenir à la billetterie</a></p></div>';
 	}
 }

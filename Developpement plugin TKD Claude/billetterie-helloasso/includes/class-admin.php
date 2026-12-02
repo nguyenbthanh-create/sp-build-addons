@@ -564,6 +564,7 @@ class BHA_Admin {
 					<?php if ( $o->discount_cents ) : ?> · Remise<?php echo $o->promo_code ? ' (code ' . esc_html( $o->promo_code ) . ')' : ''; ?> −<?php echo esc_html( BHA_DB::money( $o->discount_cents ) ); ?><?php endif; ?>
 					<?php if ( $o->fees_cents ) : ?> · Frais <?php echo esc_html( BHA_DB::money( $o->fees_cents ) ); ?><?php endif; ?>
 					· <strong>Total <?php echo esc_html( BHA_DB::money( $o->total_cents ) ); ?></strong>
+					<?php if ( (int) $o->refunded_cents ) : ?> · Remboursé −<?php echo esc_html( BHA_DB::money( $o->refunded_cents ) ); ?><?php endif; ?>
 				</td></tr>
 				<?php if ( $o->message ) : ?><tr><th>Message</th><td><?php echo nl2br( esc_html( $o->message ) ); ?></td></tr><?php endif; ?>
 				<tr><th>Créée le</th><td><?php echo esc_html( mysql2date( 'd/m/Y H:i:s', $o->created_at ) ); ?></td></tr>
@@ -576,6 +577,7 @@ class BHA_Admin {
 				<?php if ( 'paid' === $o->status ) : ?>
 					<a class="button button-primary" target="_blank" href="<?php echo esc_url( BHA_Frontend::pdf_url( $o ) ); ?>">Voir les billets (PDF)</a>
 					<?php echo $act( 'resend', 'Renvoyer les billets par e-mail' ); // phpcs:ignore ?>
+					<?php if ( $o->checkout_intent_id ) { echo $act( 'refund_check', 'Vérifier les remboursements chez HelloAsso' ); } // phpcs:ignore ?>
 				<?php elseif ( $o->checkout_intent_id ) : ?>
 					<?php echo $act( 'verify', 'Vérifier le paiement auprès d\'HelloAsso' ); // phpcs:ignore ?>
 				<?php endif; ?>
@@ -598,7 +600,10 @@ class BHA_Admin {
 								<?php echo $act( 'unscan', 'Annuler le scan', array( 'ticket' => $t->id ), 'Remettre ce billet en « valide » ?' ); // phpcs:ignore ?>
 							<?php endif; ?>
 							<?php if ( in_array( $t->status, array( 'valid', 'held', 'conflict' ), true ) ) : ?>
-								<?php echo $act( 'cancel_ticket', 'Annuler le billet', array( 'ticket' => $t->id ), 'Annuler ce billet et libérer la place ? (le remboursement éventuel se fait dans HelloAsso)' ); // phpcs:ignore ?>
+								<?php echo $act( 'cancel_ticket', 'Annuler le billet', array( 'ticket' => $t->id ), 'Annuler ce billet et libérer la place, sans remboursement ? La recette reste comptée.' ); // phpcs:ignore ?>
+								<?php if ( 'paid' === $o->status && BHA_Orders::refund_amount( $o, $t ) > 0 ) : ?>
+									<?php echo $act( 'cancel_ticket', 'Annuler, remboursé', array( 'ticket' => $t->id, 'refund' => 1 ), 'Annuler ce billet, libérer la place et retirer ' . BHA_DB::money( BHA_Orders::refund_amount( $o, $t ) ) . ' des recettes ? Le remboursement lui-même se fait dans HelloAsso (ou à la main).' ); // phpcs:ignore ?>
+								<?php endif; ?>
 							<?php endif; ?>
 						</td>
 					</tr>
@@ -632,9 +637,21 @@ class BHA_Admin {
 				}
 				self::back( $url, is_wp_error( $r ) ? $r->get_error_message() : 'Aucun paiement trouvé chez HelloAsso pour cette commande.', 'error' );
 				break;
+			case 'refund_check':
+				$r = BHA_Orders::sync_refund( $o );
+				if ( is_wp_error( $r ) ) {
+					self::back( $url, $r->get_error_message(), 'error' );
+				}
+				$txt = array(
+					'full'    => 'Commande remboursée chez HelloAsso : billets non utilisés annulés.',
+					'partial' => 'Remboursement partiel constaté : annulez les billets concernés.',
+					'none'    => 'Aucun remboursement chez HelloAsso.',
+				);
+				self::back( $url, $txt[ $r ] );
+				break;
 			case 'cancel_ticket':
 				if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) ) {
-					BHA_Orders::cancel_ticket( $tid );
+					BHA_Orders::cancel_ticket( $tid, ! empty( $_GET['refund'] ) );
 				}
 				self::back( $url, 'Billet annulé, la place est de nouveau disponible. Pensez au remboursement dans HelloAsso si nécessaire.' );
 				break;
@@ -1233,6 +1250,11 @@ class BHA_Admin {
 						<?php endif; ?>
 					</td></tr>
 					<?php $row( 'terms_url', 'Ou adresse externe des CGV', 'Seulement si vos CGV ne sont pas une page de ce site (ex. un PDF). La page choisie au-dessus est prioritaire.', 'url' ); ?>
+				</table>
+
+				<h2>Données personnelles</h2>
+				<table class="form-table">
+					<tr><th><label for="bha-keep">Anonymiser après l'événement</label></th><td><input id="bha-keep" type="number" min="0" max="120" name="<?php echo $f( 'keep_months' ); // phpcs:ignore ?>" value="<?php echo (int) $s['keep_months']; ?>"> mois <p class="description">Après ce délai, noms, e-mails et téléphones sont effacés définitivement ; montants, places et statistiques sont gardés. <strong>0 = jamais</strong>. Les outils WordPress « Exporter / Effacer les données personnelles » fonctionnent aussi.</p></td></tr>
 				</table>
 
 				<h2>Billet PDF</h2>
