@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-02 — Kibon : lexique et quiz (v1.16.0, essayée en local, pas encore déposée)
+## 2026-12-02 — Kibon : lexique et quiz (v1.16.0, sur le test le 02/12/2026)
 
 Étape 2 demandée par l'utilisateur.
 - Passage : toucher une technique (ou la position de départ) ouvre sa traduction et le mot à mot.
