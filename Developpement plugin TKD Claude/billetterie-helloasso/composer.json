@@ -1,0 +1,9 @@
+{
+  "name": "asso/billetterie-helloasso",
+  "require": {
+    "php": ">=7.4",
+    "chillerlan/php-qrcode": "^5.0",
+    "setasign/tfpdf": "^1.33"
+  },
+  "config": { "optimize-autoloader": true, "platform": { "php": "7.4.33" } }
+}
