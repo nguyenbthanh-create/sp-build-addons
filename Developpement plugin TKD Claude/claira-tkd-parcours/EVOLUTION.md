@@ -1,5 +1,13 @@
 # Evolution log
 
+## 2026-12-02 — Kibon : vidéos, et poomsae de l'examen (v1.17.0, essayée en local, pas encore déposée)
+
+Étape 3 demandée par l'utilisateur. **Les poomsae restent sur la source actuelle (Kukkiwon) : rien n'est remplacé par la FFTDA.**
+- Poomsae : imposés, proposé et tirés au sort par Dan (règlement CSDGE, annexe 1), animation, vidéos **lues dans la vidéothèque** par leur titre (aucune copie, aucune écriture, aucune requête YouTube). Pyongwon (5e Dan) : pas encore de vidéo.
+- Kibon : un lien YouTube / Vimeo facultatif par carte, saisi dans TKD Parcours > QCM Dan (option `claira_tkd_kibon_videos`) ; bouton « Voir la vidéo » pendant le passage, lecteur youtube-nocookie chargé au clic. Aucun lien fourni au départ.
+- Onglet renommé « Kibon et poomsae ». Toujours hors du moteur de recherche théorique.
+- Fichiers : `includes/kibon-dan.php` (nouveau), `assets/js/kibon-dan.js`, `assets/css/kibon-dan.css`.
+
 ## 2026-12-02 — Kibon : lexique et quiz (v1.16.0, test puis prod le 02/12/2026)
 
 Étape 2 demandée par l'utilisateur.

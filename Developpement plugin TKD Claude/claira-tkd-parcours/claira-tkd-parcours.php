@@ -3,7 +3,7 @@
  * Plugin Name: Claira TKD Parcours
  * Plugin URI:  https://example.com/
  * Description: Interface ludique de suivi des grades TKD avec contenu texte, ressources téléchargeables et vidéos URL.
- * Version:     1.16.0
+ * Version:     1.17.0
  * Author:      Claira
  * Text Domain: claira-tkd-parcours
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'CLAIRA_TKD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CLAIRA_TKD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'CLAIRA_TKD_PLUGIN_VERSION', '1.16.0' );
+define( 'CLAIRA_TKD_PLUGIN_VERSION', '1.17.0' );
 
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/post-types.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/shortcodes.php';
@@ -25,6 +25,7 @@ require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/schema-view.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/admin-page.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/front-edit.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/videotheque.php';
+require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/kibon-dan.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/qcm-dan.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/enqueue.php';
 

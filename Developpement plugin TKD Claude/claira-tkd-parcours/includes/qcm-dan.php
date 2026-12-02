@@ -282,6 +282,8 @@ function claira_tkd_qcm_shortcode( $atts ) {
 		// Recherches sans résultat, gardées pour l'encadrement (claira_tkd_qcm_rest_sans_resultat).
 		'journal'   => esc_url_raw( rest_url( 'claira-tkd/v1/qcm/sans-resultat' ) ),
 		'restNonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+		// Vidéos du Kibon et des poomsae (includes/kibon-dan.php).
+		'videos'    => claira_tkd_kibon_videos(),
 	);
 
 	$code = isset( $_GET['examen'] ) ? sanitize_key( wp_unslash( $_GET['examen'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lecture seule d'un lien partagé.
@@ -361,6 +363,13 @@ function claira_tkd_qcm_process_admin_form() {
 		exit;
 	}
 
+	if ( 'kibon_videos' === $action ) {
+		$brut    = isset( $_POST['kibon'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['kibon'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nettoyé ici.
+		$refuses = claira_tkd_kibon_enregistrer( $brut );
+		wp_safe_redirect( claira_tkd_qcm_admin_url( array( 'qcm_msg' => $refuses ? 'kibon_refus' : 'kibon' ) ) . '#claira-kibon-videos' );
+		exit;
+	}
+
 	if ( 'enregistrer' === $action ) {
 		$ids   = claira_tkd_qcm_nettoyer_ids( isset( $_POST['ids'] ) ? sanitize_text_field( wp_unslash( $_POST['ids'] ) ) : '' );
 		$titre = isset( $_POST['titre'] ) ? sanitize_text_field( wp_unslash( $_POST['titre'] ) ) : '';
@@ -398,6 +407,8 @@ function claira_tkd_qcm_render_admin_page() {
 	$messages = array(
 		'cree'     => array( 'success', __( "Examen blanc enregistré. Copiez son lien ci-dessous pour l'envoyer aux candidats.", 'claira-tkd-parcours' ) ),
 		'supprime' => array( 'success', __( 'Examen blanc supprimé.', 'claira-tkd-parcours' ) ),
+		'kibon'    => array( 'success', __( 'Vidéos du Kibon enregistrées.', 'claira-tkd-parcours' ) ),
+		'kibon_refus' => array( 'warning', __( 'Vidéos enregistrées, sauf les adresses qui ne sont ni YouTube ni Vimeo.', 'claira-tkd-parcours' ) ),
 		'vide'     => array( 'error', __( "Sélectionnez au moins une question avant d'enregistrer un examen.", 'claira-tkd-parcours' ) ),
 	);
 	$msg = isset( $_GET['qcm_msg'] ) ? sanitize_key( wp_unslash( $_GET['qcm_msg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -422,9 +433,10 @@ function claira_tkd_qcm_render_admin_page() {
 			<div class="claira-qcm-app"><p class="claira-qcm-chargement"><?php esc_html_e( 'Chargement des questions…', 'claira-tkd-parcours' ); ?></p></div>
 		</div>
 
-		<h2 id="claira-kibon"><?php esc_html_e( 'Kibon (module A)', 'claira-tkd-parcours' ); ?></h2>
+		<h2 id="claira-kibon"><?php esc_html_e( 'Kibon et poomsae (module A)', 'claira-tkd-parcours' ); ?></h2>
 		<p class="description"><?php esc_html_e( "Cartes de Kibon du 1er au 5e Dan : tirage au sort à projeter, à envoyer par lien ou à faire passer, et cartes à imprimer. Le lien ouvre l'onglet Kibon de la page du site.", 'claira-tkd-parcours' ); ?></p>
-		<div class="claira-kibon-admin claira-qcm" data-page="<?php echo esc_url( $page_url ); ?>"></div>
+		<div class="claira-kibon-admin claira-qcm" data-page="<?php echo esc_url( $page_url ); ?>" data-videos="<?php echo esc_attr( wp_json_encode( claira_tkd_kibon_videos() ) ); ?>"></div>
+		<?php claira_tkd_kibon_formulaire(); ?>
 
 		<form id="claira-qcm-form-enregistrer" method="post" action="<?php echo esc_url( claira_tkd_qcm_admin_url() ); ?>" hidden>
 			<?php wp_nonce_field( 'claira_tkd_qcm_action', 'claira_tkd_qcm_nonce' ); ?>

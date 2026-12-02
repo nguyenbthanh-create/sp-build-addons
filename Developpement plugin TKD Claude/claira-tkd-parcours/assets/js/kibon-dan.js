@@ -160,6 +160,25 @@
 		return m ? { code: m[ 1 ] || '' } : null;
 	}
 
+	/* ---- Poomsae de l'examen (règlement CSDGE, annexe 1, novembre 2024) ---- */
+
+	var POOMSAE = { koryo: 'Koryo', keumgang: 'Keumgang', taebaek: 'Taebaek', pyongwon: 'Pyongwon' };
+	var JANG = [ '', 'Il', 'Y', 'Sam', 'Sa', 'Oh', 'Yuk', 'Tchil', 'Pal' ];
+	[ 1, 2, 3, 4, 5, 6, 7, 8 ].forEach( function ( n ) { POOMSAE[ 't' + n ] = 'Taegeuk ' + n + ' Jang (' + JANG[ n ] + ' Jang)'; } );
+	function taegeuk( a, b ) { var l = []; for ( ; a <= b; a++ ) { l.push( 't' + a ); } return l; }
+	var EXAMEN = {
+		1: [ { role: 'Imposé', parmi: [ 't8' ] }, { role: 'Tiré au sort', parmi: taegeuk( 1, 7 ) } ],
+		2: [ { role: 'Imposé', parmi: [ 'koryo' ] }, { role: 'Tiré au sort', parmi: taegeuk( 1, 8 ) } ],
+		3: [ { role: 'Imposé', parmi: [ 'koryo' ] }, { role: 'Imposé', parmi: [ 'keumgang' ] }, { role: 'Tiré au sort', parmi: taegeuk( 1, 8 ) } ],
+		4: [ { role: 'Imposé', parmi: [ 'taebaek' ] }, { role: 'Tiré au sort', parmi: [ 'keumgang', 'koryo' ] }, { role: 'Tiré au sort', parmi: taegeuk( 1, 8 ) } ],
+		5: [ { role: 'Imposé', parmi: [ 'pyongwon' ] }, { role: 'Proposé par le candidat', parmi: [ 'koryo', 'keumgang', 'taebaek' ], choix: true }, { role: 'Tiré au sort', parmi: taegeuk( 4, 8 ) } ]
+	};
+	function tirerPoomsae( dan ) {
+		return EXAMEN[ dan ].map( function ( e ) {
+			return { role: e.role, parmi: e.parmi, choix: !! e.choix, cle: e.choix ? '' : e.parmi[ hasard( e.parmi.length ) ], tire: ! e.choix && e.parmi.length > 1 };
+		} );
+	}
+
 	/* ---- Écran principal ---- */
 
 	function monter( conteneur, options ) {
@@ -182,6 +201,17 @@
 		function bouton( texte, f, principal ) {
 			return el( 'button', { type: 'button', class: ( options.admin ? 'button ' + ( principal ? 'button-primary' : '' ) : 'claira-qcm-btn ' + ( principal ? 'claira-qcm-btn-principal' : '' ) ), text: texte, onclick: f } );
 		}
+		/* Vidéo : le lecteur (youtube-nocookie) n'est chargé qu'au clic. */
+		var videos = options.videos || {};
+		function voirVideo( v, titre ) {
+			var zone = el( 'div', { class: 'claira-kibon-video' } );
+			zone.appendChild( bouton( '▶ Voir la vidéo', function () {
+				zone.innerHTML = '';
+				zone.appendChild( el( 'iframe', { src: v.lecteur, title: titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' } ) );
+				zone.appendChild( el( 'p', { class: 'claira-qcm-source' }, [ el( 'a', { href: v.lien, target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir la vidéo à part' } ), v.auteur ? ' – ' + v.auteur : null ] ) );
+			} ) );
+			return zone;
+		}
 		function retour() { return el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← Kibon ' + nomDan( dan ), accueil ) ] ); }
 		function enHaut() { app.scrollIntoView( { behavior: calme() ? 'auto' : 'smooth', block: 'start' } ); }
 
@@ -202,7 +232,8 @@
 				bouton( '📚 Toutes les cartes', function () { liste( false ); } ),
 				revoir.length ? bouton( '🔁 À revoir (' + revoir.length + ')', function () { liste( true ); } ) : null,
 				L ? bouton( '📖 Lexique', lexique ) : null,
-				L ? bouton( '❓ Quiz', quiz ) : null
+				L ? bouton( '❓ Quiz', quiz ) : null,
+				bouton( '🥋 Poomsae', poomsae )
 			] ) );
 			if ( options.admin ) {
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
@@ -334,6 +365,7 @@
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + c.g }, [ recto( c, 'est-seule' ) ] );
 				app.appendChild( grande );
 				if ( L ) { rendreTouchable( grande, c ); }
+				if ( ( videos.kibon || {} )[ c.id ] ) { app.appendChild( voirVideo( videos.kibon[ c.id ], 'Kibon ' + nomDan( c.dan ) + ', ' + D.groupes[ c.g ] + ', carte ' + c.n ) ); }
 				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': 'Allers-retours faits' } );
 				var i;
 				for ( i = 1; i <= ALLERS_RETOURS; i++ ) { points.appendChild( point( i ) ); }
@@ -400,6 +432,54 @@
 				n.addEventListener( 'click', ouvrir );
 				n.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Enter' || e.key === ' ' ) { e.preventDefault(); ouvrir(); } } );
 			} );
+		}
+
+		/* Poomsae du Dan : imposés, proposé, tiré au sort ; vidéos de la vidéothèque du club. */
+		function poomsae() {
+			var tirage2 = tirerPoomsae( dan ), tousVus = false;
+			function dessiner( anime ) {
+				vider();
+				app.appendChild( retour() );
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', text: 'Poomsae du ' + nomDan( dan ) + ' : 20 points chacun.' } ) );
+				tirage2.forEach( function ( p ) {
+					var nom = el( 'p', { class: 'claira-kibon-poomsae-nom', text: p.cle ? POOMSAE[ p.cle ] : '' } );
+					var corps = el( 'div' );
+					var bloc = el( 'article', { class: 'claira-kibon-poomsae' }, [ el( 'p', { class: 'claira-kibon-poomsae-role', text: p.role } ), nom, corps ] );
+					app.appendChild( bloc );
+					function video() {
+						corps.innerHTML = '';
+						if ( p.choix ) {
+							corps.appendChild( el( 'p', { class: 'claira-kibon-dans' }, p.parmi.map( function ( k ) {
+								return el( 'button', { type: 'button', class: k === p.cle ? 'is-actif' : '', text: POOMSAE[ k ], onclick: function () { p.cle = k; nom.textContent = POOMSAE[ k ]; video(); } } );
+							} ) ) );
+						}
+						if ( ! p.cle ) { return; }
+						var v = ( videos.poomsae || {} )[ p.cle ];
+						corps.appendChild( v ? voirVideo( v, POOMSAE[ p.cle ] ) : el( 'p', { class: 'claira-qcm-info', text: 'Pas encore de vidéo dans la vidéothèque.' } ) );
+					}
+					if ( anime && p.tire && ! calme() ) {
+						nom.classList.add( 'is-roulette' );
+						var tic = setInterval( function () { nom.textContent = POOMSAE[ p.parmi[ hasard( p.parmi.length ) ] ]; }, 90 );
+						minuteurs.push( tic );
+						apres( 1500, function () { clearInterval( tic ); nom.classList.remove( 'is-roulette' ); nom.textContent = POOMSAE[ p.cle ]; vibrer( 20 ); video(); } );
+					} else { video(); }
+				} );
+				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
+					bouton( '🎲 Nouveau tirage', function () { tirage2 = tirerPoomsae( dan ); dessiner( true ); }, true ),
+					bouton( tousVus ? 'Masquer la liste' : 'Voir tous les poomsae du programme', function () { tousVus = ! tousVus; dessiner( false ); } )
+				] ) );
+				if ( tousVus ) {
+					var vus = {};
+					EXAMEN[ dan ].forEach( function ( e ) { e.parmi.forEach( function ( k ) { vus[ k ] = true; } ); } );
+					Object.keys( POOMSAE ).filter( function ( k ) { return vus[ k ]; } ).forEach( function ( k ) {
+						var v = ( videos.poomsae || {} )[ k ];
+						app.appendChild( el( 'article', { class: 'claira-kibon-poomsae' }, [ el( 'p', { class: 'claira-kibon-poomsae-nom', text: POOMSAE[ k ] } ), v ? voirVideo( v, POOMSAE[ k ] ) : el( 'p', { class: 'claira-qcm-info', text: 'Pas encore de vidéo dans la vidéothèque.' } ) ] ) );
+					} );
+				}
+				app.appendChild( el( 'p', { class: 'claira-qcm-source', text: 'Programme : règlement CSDGE FFTDA (annexe 1). Vidéos : vidéothèque du club. En cas d’erreur de diagramme, le jury demande une nouvelle exécution, notée sur 10.' } ) );
+			}
+			dessiner( true );
+			enHaut();
 		}
 
 		function avertissement() {
@@ -624,12 +704,19 @@
 	}
 
 	if ( ! D ) { return; }
-	window.ClairaKibon = { monter: monter, demande: function () { return !! codeAdresse(); }, mainDuCode: mainDuCode, codeDe: codeDe, hasard: hasard, questionsQuiz: questionsQuiz };
+	window.ClairaKibon = { monter: monter, demande: function () { return !! codeAdresse(); }, mainDuCode: mainDuCode, codeDe: codeDe, hasard: hasard, questionsQuiz: questionsQuiz, tirerPoomsae: tirerPoomsae };
 
 	/* Tableau de bord : <div class="claira-kibon-admin" data-page="…"> */
 	function init() {
 		document.querySelectorAll( '.claira-kibon-admin' ).forEach( function ( n ) {
-			monter( n, { admin: true, pageUrl: n.getAttribute( 'data-page' ) || '' } );
+			var v = {};
+			try { v = JSON.parse( n.getAttribute( 'data-videos' ) || '{}' ); } catch ( e ) { /* sans vidéo */ }
+			monter( n, { admin: true, pageUrl: n.getAttribute( 'data-page' ) || '', videos: v } );
+		} );
+		// Formulaire des vidéos : nom de chaque carte.
+		document.querySelectorAll( '[data-kibon-carte]' ).forEach( function ( n ) {
+			var m = /^([1-5])([sim])([1-8])$/.exec( n.getAttribute( 'data-kibon-carte' ) );
+			if ( m ) { n.textContent = m[ 3 ] + '. ' + carte( +m[ 1 ], m[ 2 ], +m[ 3 ] ).etapes.join( ' – ' ); }
 		} );
 	}
 	if ( document.readyState === 'loading' ) { document.addEventListener( 'DOMContentLoaded', init ); } else { init(); }

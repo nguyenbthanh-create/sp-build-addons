@@ -1121,7 +1121,7 @@
 			{ id: 'theme', nom: 'Réviser par thème' }
 		];
 		// Kibon (module A) : cartes et tirage au sort, voir kibon-dan.js.
-		if ( window.ClairaKibon ) { onglets.push( { id: 'kibon', nom: 'Kibon' } ); }
+		if ( window.ClairaKibon ) { onglets.push( { id: 'kibon', nom: 'Kibon et poomsae' } ); }
 		var barre = el( 'div', { class: 'claira-qcm-onglets', role: 'tablist' } );
 		var panneaux = {};
 		onglets.forEach( function ( o ) {
@@ -1151,7 +1151,7 @@
 		}
 		accueilExamen();
 		revision( moteur, panneaux.theme );
-		if ( panneaux.kibon ) { window.ClairaKibon.monter( panneaux.kibon, {} ); }
+		if ( panneaux.kibon ) { window.ClairaKibon.monter( panneaux.kibon, { videos: cfg.videos } ); }
 
 		function ouvrir( id ) {
 			Array.prototype.forEach.call( barre.children, function ( b ) {
