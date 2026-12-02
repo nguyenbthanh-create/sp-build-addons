@@ -85,4 +85,4 @@ Réponses du président : porte d'invitation exclusive et pour toute l'invitatio
 
 Porte imposée à une invitation : imprimée sur la souche du billet PDF (« PORTE D'ACCÈS ») et ajoutée à l'e-mail, sous la liste des billets (aucune variable à ajouter au modèle de message). Billets achetés et invitations « Selon la place » : inchangés. Changer la porte après l'envoi ne renvoie pas l'e-mail.
 
-Testé hors WordPress (e-mail et PDF : porte, nom long, sans porte, porte supprimée, achat). Sur le test le 02/12/2026 (commande 30 : le PDF change avec la porte, remise à « Selon la place » ensuite) ; e-mail réel non essayé. Pas en prod.
+Testé hors WordPress (e-mail et PDF : porte, nom long, sans porte, porte supprimée, achat). Sur le test le 02/12/2026 (commande 30 : le PDF change avec la porte, remise à « Selon la place » ensuite) ; e-mail réel non essayé. En prod le 02/12/2026 (version, aperçu du billet, pages Commandes et Invitation contrôlés).
