@@ -56,6 +56,7 @@ Tout passe par `SpCompta\Integration\ProjetsApi` (SP Compta 0.4.0 ou plus). TKD 
 
   Un bouton mène au menu Gala, pour les administrateurs.
 - **Budget** : l'onglet Budget propose la recette « Repas du gala (N × prix €) » en catégorie 70. On l'ajoute ou on la met à jour en un clic, puis on enregistre.
+- **Billetterie** (2.3.0, 02/12/2026) : totaux de l'événement relié dans TKD Gala 1.7.0 ; recettes visibles du bureau seulement.
 - **TKD Gala n'est pas modifiée** : on n'appelle que ses méthodes publiques (`Tkd_Gala_DB::reglages()`, `::inscriptions()`, `::demos_edition()`, `::inscriptions_ouvertes()`, `Tkd_Gala_Mails::totaux()`, `Tkd_Gala_Candidatures::externes()`). Si l'une d'elles disparaît, l'onglet ne s'affiche plus, sans erreur.
 
 ## Données
