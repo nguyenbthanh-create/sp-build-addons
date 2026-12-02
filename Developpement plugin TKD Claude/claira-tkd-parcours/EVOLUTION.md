@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-02 — Kibon : vidéos, et poomsae de l'examen (v1.17.0, essayée en local, pas encore déposée)
+## 2026-12-02 — Kibon : vidéos, et poomsae de l'examen (v1.17.0, sur le test le 02/12/2026)
 
 Étape 3 demandée par l'utilisateur. **Les poomsae restent sur la source actuelle (Kukkiwon) : rien n'est remplacé par la FFTDA.**
 - Poomsae : imposés, proposé et tirés au sort par Dan (règlement CSDGE, annexe 1), animation, vidéos **lues dans la vidéothèque** par leur titre (aucune copie, aucune écriture, aucune requête YouTube). Pyongwon (5e Dan) : pas encore de vidéo.
