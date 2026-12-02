@@ -97,6 +97,12 @@ class BHA_Gates {
 		return ( '' !== $id && $event && BHA_DB::find_entrance( $event, $id ) ) ? $id : '';
 	}
 
+	/** Nom de la porte imposée à une commande, pour le billet et l'e-mail ('' = aucune). */
+	public static function order_gate_name( $event, $order ) {
+		$id = self::order_gate( $event, $order );
+		return '' !== $id ? (string) BHA_DB::find_entrance( $event, $id )['name'] : '';
+	}
+
 	/** Un billet passe-t-il par l'une de ces entrées ? Aucune entrée = pas de contrôle de secteur. */
 	public static function accepts( $event, array $ids, $section, $gate ) {
 		if ( ! $ids ) {

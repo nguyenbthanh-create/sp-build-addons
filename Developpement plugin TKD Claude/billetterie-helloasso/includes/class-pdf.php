@@ -241,6 +241,12 @@ class BHA_PDF {
 		self::txt( $PX, 87.4, implode( ' ', array_slice( $groups, 4 ) ), 'PoppinsSemi', '', 9.5, '#ffffff', 'C', $sw - 4 );
 		self::txt( $PX, 94.4, 'COMMANDE · BILLET', 'Poppins', '', 6, $mut, 'C', $sw );
 		self::txt( $PX, 99.0, str_pad( (string) $order->id, 6, '0', STR_PAD_LEFT ) . ' · ' . str_pad( (string) $t->id, 6, '0', STR_PAD_LEFT ), 'PoppinsMed', '', 9, '#ffffff', 'C', $sw );
+		// Porte imposée à une invitation.
+		$gate = BHA_Gates::order_gate_name( $event, $order );
+		if ( '' !== $gate ) {
+			self::txt( $PX, 109, 'PORTE D\'ACCÈS', 'Poppins', 'B', 6.5, $acc, 'C', $sw );
+			self::txt( $PX + 2, 115.6, $gate, 'Poppins', 'B', 13, '#ffffff', 'C', $sw - 4 );
+		}
 		self::txt( $PX, 128.2, 'Billet unique – 1 seule entrée', 'Poppins', '', 6.5, $mut, 'C', $sw );
 		self::txt( $PX, 131.9, 'À présenter à l\'entrée', 'Poppins', '', 6.5, $mut, 'C', $sw );
 

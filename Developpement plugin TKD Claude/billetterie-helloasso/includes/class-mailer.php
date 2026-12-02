@@ -62,6 +62,11 @@ class BHA_Mailer {
 			$where   = BHA_DB::where( $t, ' – ' );
 			$lines[] = '  • ' . BHA_DB::attendee( $t, $order ) . ' : ' . $where . ' – ' . $t->price_name;
 		}
+		// Porte imposée : ajoutée à la liste des billets, un modèle de message déjà personnalisé n'a pas à changer.
+		$gate = BHA_Gates::order_gate_name( $event, $order );
+		if ( '' !== $gate ) {
+			$lines[] = 'Porte d\'accès : ' . $gate;
+		}
 		$tpl  = $event->ticket_data;
 		$vars = array(
 			'{first_name}' => $order->first_name,
@@ -81,6 +86,9 @@ class BHA_Mailer {
 		$subject = strtr( BHA_Settings::get( $invite ? 'invite_subject' : 'mail_subject' ), $vars );
 		$tpl_txt = BHA_Settings::get( $invite ? 'invite_body' : 'mail_body' );
 		$body    = strtr( $tpl_txt, $vars );
+		if ( '' !== $gate && false === strpos( $tpl_txt, '{tickets}' ) && false === strpos( $tpl_txt, '{seats}' ) ) {
+			$body .= "\n\nPorte d'accès : " . $gate;
+		}
 		if ( false === strpos( $tpl_txt, '{link}' ) ) {
 			$body .= "\n\nTous vos billets en un seul fichier : " . $vars['{link}'];
 		}
