@@ -93,8 +93,22 @@ final class Gala {
 			'pistes_manquantes'     => (int) $tot['sans_audio'],
 			'dates_manquantes'      => (int) $tot['sans_date'],
 			'candidatures_retenues' => $retenues,
+			'billetterie'           => self::billetterie( $edition ),
 			'admin_url'             => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=tkd-gala' ) : '',
 		);
+	}
+
+	/**
+	 * Totaux de la billetterie reliée à l'édition dans TKD Gala (1.7.0), sans donnée personnelle.
+	 * Les recettes (« recettes ») ne doivent sortir que pour le bureau : voir GalaController.
+	 *
+	 * @return array<string,mixed>|null null si rien n'est relié.
+	 */
+	public static function billetterie( string $edition ): ?array {
+		if ( ! class_exists( '\Tkd_Gala_Billetterie' ) || ! method_exists( '\Tkd_Gala_Billetterie', 'totaux' ) ) {
+			return null;
+		}
+		return \Tkd_Gala_Billetterie::totaux( $edition );
 	}
 
 	/**

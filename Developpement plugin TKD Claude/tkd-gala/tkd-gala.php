@@ -3,7 +3,7 @@
  * Plugin Name: TKD Gala
  * Plugin URI:  https://tkdclaira.fr
  * Description: Inscriptions des clubs invités au gala des arts martiaux (sans compte WordPress : lien personnel par club), participants, repas, démonstrations et pistes audio.
- * Version:     1.6.0
+ * Version:     1.7.0
  * Author:      TKD Claira
  * Text Domain: tkd-gala
  * Requires PHP: 8.0
@@ -15,6 +15,7 @@
  *  includes/class-gala-candidatures.php  Candidatures hors taekwondo (envois Elementor) et conducteur commun
  *  includes/class-gala-annonceurs.php    Annonceurs (logo, slogan, message) et leurs passages dans le conducteur
  *  includes/class-gala-projection.php    Page Projection : écran salle et écran régie
+ *  includes/class-gala-billetterie.php   Lien avec la Billetterie HelloAsso (totaux, lecture seule)
  *  includes/class-gala-audio.php  Pistes audio : envoi, stockage protégé, écoute
  *  includes/class-gala-mails.php  Mails au représentant du club et à l'organisation
  *  includes/class-gala-front.php  Formulaire public, lien personnel, « lien perdu »
@@ -23,7 +24,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'TKD_GALA_VERSION', '1.6.0' );
+define( 'TKD_GALA_VERSION', '1.7.0' );
 define( 'TKD_GALA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TKD_GALA_URL', plugin_dir_url( __FILE__ ) );
 
@@ -33,6 +34,7 @@ require_once TKD_GALA_DIR . 'includes/class-gala-annonceurs.php';
 require_once TKD_GALA_DIR . 'includes/class-gala-logos.php';
 require_once TKD_GALA_DIR . 'includes/class-gala-relance.php';
 require_once TKD_GALA_DIR . 'includes/class-gala-projection.php';
+require_once TKD_GALA_DIR . 'includes/class-gala-billetterie.php';
 require_once TKD_GALA_DIR . 'includes/class-gala-audio.php';
 require_once TKD_GALA_DIR . 'includes/class-gala-mails.php';
 require_once TKD_GALA_DIR . 'includes/class-gala-front.php';

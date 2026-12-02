@@ -109,6 +109,7 @@ class Tkd_Gala_Admin {
 			echo '<div class="tkd-gala-carte"><strong>' . esc_html( (string) $c[0] ) . '</strong><span>' . esc_html( $c[1] ) . '</span></div>';
 		}
 		echo '</div>';
+		Tkd_Gala_Billetterie::afficher( (string) $r['edition'] );
 
 		echo '<p>';
 		foreach ( [ 'participants' => '⬇️ Démonstrateurs et repas (CSV)', 'conducteur' => '⬇️ Démonstrations (CSV)' ] as $type => $l ) {
@@ -489,6 +490,12 @@ class Tkd_Gala_Admin {
 		$ligne( 'Données personnelles', '<textarea name="r[texte_rgpd]" rows="3" class="large-text">' . esc_textarea( (string) $r['texte_rgpd'] ) . '</textarea>', 'Affiché au-dessus de la case d\'accord du formulaire.' );
 		$ligne( 'Règlement des démonstrations', $in( 'url_reglement', 'url', 'class="large-text"' ), 'Adresse du PDF (Médias → le fichier → « Copier l\'URL »). Le formulaire affiche une case obligatoire « J\'accepte le règlement » avec ce lien. Vide : pas de case.' );
 		$ligne( 'Formulaire des candidatures', $in( 'form_candidature', 'text', 'class="regular-text"' ), 'Nom exact du formulaire Elementor des autres disciplines (widget Formulaire → « Nom du formulaire ») : ses envois apparaissent dans l\'onglet Candidatures.' );
+		if ( Tkd_Gala_Billetterie::disponible() ) {
+			$relie = Tkd_Gala_Billetterie::evenement_id( (string) $r['edition'] );
+			$opts  = '<option value="0">— Aucun —</option>';
+			foreach ( Tkd_Gala_Billetterie::evenements() as $id => $nom ) $opts .= '<option value="' . intval( $id ) . '"' . selected( $relie, (int) $id, false ) . '>' . esc_html( $nom ) . '</option>';
+			$ligne( 'Billetterie', '<select name="r[billetterie]">' . $opts . '</select>', 'Événement de la Billetterie HelloAsso de cette édition : ses totaux s\'affichent dans l\'onglet Inscriptions et dans TKD Projets.' );
+		}
 		echo '</table>';
 		submit_button( 'Enregistrer les réglages' );
 		echo '</form>';
@@ -523,6 +530,11 @@ class Tkd_Gala_Admin {
 		$txt = static fn( $k ) => sanitize_text_field( (string) ( $in[ $k ] ?? '' ) );
 		$date = static fn( $k ) => preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $in[ $k ] ?? '' ) ) ? (string) $in[ $k ] : '';
 		$couleurs = array_unique( array_filter( array_map( static fn( $c ) => mb_substr( sanitize_text_field( $c ), 0, 50 ), explode( "\n", (string) ( $in['couleurs'] ?? '' ) ) ) ) );
+		// Champ absent (billetterie inactive) ou édition changée dans le même envoi : liens enregistrés non touchés.
+		if ( isset( $in['billetterie'] ) && Tkd_Gala_Billetterie::disponible() && $txt( 'edition' ) === (string) Tkd_Gala_DB::reglages()['edition'] ) {
+			$edition = mb_substr( $txt( 'edition' ), 0, 20 ) ?: gmdate( 'Y' );
+			Tkd_Gala_DB::enregistrer_reglages( [ 'billetterie' => Tkd_Gala_Billetterie::liens_avec( $edition, intval( $in['billetterie'] ) ) ] );
+		}
 		Tkd_Gala_DB::enregistrer_reglages( [
 			'titre'         => $txt( 'titre' ) ?: 'Gala des arts martiaux',
 			'edition'       => mb_substr( $txt( 'edition' ), 0, 20 ) ?: gmdate( 'Y' ),

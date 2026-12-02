@@ -28,6 +28,10 @@ final class GalaController {
 			return Format::badRequest( 'L\'extension TKD Gala n\'est pas active.' );
 		}
 		$summary['repas_suggestion'] = Compta::canViewBudget() ? Gala::repasSuggestion( $summary['repas'], $summary['prix_repas'] ) : null;
+		// L'argent de la billetterie, comme le budget, n'est visible que du bureau.
+		if ( is_array( $summary['billetterie'] ) && ! Compta::canViewBudget() ) {
+			unset( $summary['billetterie']['recettes'] );
+		}
 		return $summary;
 	}
 }

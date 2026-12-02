@@ -129,6 +129,8 @@ class Tkd_Gala_DB {
 			'url_reglement' => 'https://tkdclaira.fr/wp-content/uploads/2026/11/Reglement_Demonstrations_Taekwondo_Gala_2027-V2.pdf',
 			// Nom du formulaire Elementor des candidatures hors taekwondo (onglet Candidatures).
 			'form_candidature' => 'Candidature Gala Arts Martiaux 2027',
+			// Billetterie : édition => événement (voir Tkd_Gala_Billetterie).
+			'billetterie'     => [],
 		];
 	}
 

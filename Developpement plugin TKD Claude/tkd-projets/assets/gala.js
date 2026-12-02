@@ -48,6 +48,18 @@
 			+ carte(String(g.pistes_manquantes), 'piste(s) audio manquante(s)', g.pistes_manquantes > 0)
 			+ carte(String(g.dates_manquantes), 'date(s) de naissance manquante(s)', g.dates_manquantes > 0)
 			+ '</div>';
+		if (g.billetterie) {
+			const b = g.billetterie;
+			html += '<h3>🎟️ Billetterie</h3><p class="description">' + esc(b.titre) + (b.en_vente ? ' · en vente' : ' · ventes fermées') + '</p>'
+				+ '<div class="tkdp-gala-cards">'
+				+ carte(String(b.vendus), 'billets vendus')
+				+ carte(String(b.invitations), 'invitations')
+				+ carte(String(b.retenus), 'en cours de paiement')
+				+ carte(String(b.restants), 'places restantes sur ' + b.capacite)
+				+ carte(String(b.entres), 'entrées contrôlées')
+				+ (b.recettes === undefined ? '' : carte(euros(b.recettes), 'recettes billetterie (bureau)'))
+				+ '</div>';
+		}
 		if (g.repas_suggestion) {
 			html += '<p class="description">💶 Dans l\'onglet Budget, la recette « ' + esc(g.repas_suggestion.libelle) + ' » (' + euros(g.repas_suggestion.montant) + ') peut être ajoutée au budget prévu en un clic.</p>';
 		}

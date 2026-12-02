@@ -31,4 +31,8 @@ final class TkdProjetsGalaTest extends TestCase {
 		// Ici, TKD Gala n'est pas chargée : l'onglet Gala ne doit pas apparaître.
 		$this->assertFalse( Gala::available() );
 	}
+
+	public function test_sans_lien_billetterie_rien_n_est_lu(): void {
+		$this->assertNull( Gala::billetterie( '2027' ) );
+	}
 }
