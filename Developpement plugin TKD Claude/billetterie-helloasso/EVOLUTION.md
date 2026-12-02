@@ -48,3 +48,5 @@ Contrôlé sur le test le 02/12/2026 (commandes 24 et 25, annulées ensuite) : b
 ## 2.12.0 – 02/12/2026 (base 8 : `release_at`)
 
 Double acheteur après une annulation par erreur (question de l'utilisateur). La double vente d'une place était déjà impossible (index unique, réservations en cours comprises), mais la place pouvait être revendue dans la minute, et deux personnes avoir un billet pour elle. Désormais une annulation **sans remboursement** garde la place 15 minutes (filtre `bha_release_minutes`, 0 = immédiat) : pendant ce temps « Erreur : rétablir le billet » réussit toujours ; « Remettre en vente maintenant » lève la garde. Après, rétablir reste possible si la place est libre, sinon refus. Les remboursements remettent toujours en vente tout de suite.
+
+Contrôlé sur le test le 02/12/2026 (commandes 27 et 29, annulées) : achat refusé pendant la garde, rétablissement, remise en vente manuelle, refus si la place est reprise, remise en vente automatique après 11 h 57. En prod le même jour.
