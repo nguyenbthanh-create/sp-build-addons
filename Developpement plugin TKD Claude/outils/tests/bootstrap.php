@@ -121,6 +121,7 @@ require TESTS_RACINE . 'sp_build/includes/class-docs-adhesion.php';
 require TESTS_RACINE . 'sp_build/includes/class-adherents-a-trier.php';
 require TESTS_RACINE . 'sp_build/includes/class-tenues.php';
 require TESTS_RACINE . 'sp_build/includes/class-carte.php';
+require TESTS_RACINE . 'sp_build/includes/class-santa.php';
 
 // TKD Projets 2.0 (18/11/2026) : règles pures, sans WordPress.
 foreach ( array( 'Policy', 'Validation', 'Types', 'ZoneLinks', 'Attachments', 'Gala' ) as $tkdp_classe ) {
