@@ -74,3 +74,5 @@ Portes d'accès (demande du président, `includes/class-gates.php`) :
 3. Une entrée hors ligne refusée ensuite par le serveur (« mauvaise entrée ») est signalée : elle était perdue sans message.
 
 Le refus par bloc (« MAUVAISE ENTRÉE », billet non compté) existait déjà. Testé hors WordPress (37 cas).
+
+Sur le test le 02/12/2026, évènement 2 (brouillon d'essai), commande 30 : entrées et contrôleur enregistrés, invitation avec porte, refus et orientation, porte changée puis retirée, entrée validée, double entrée refusée ; écran d'un compte limité simulé. Pas essayé : connexion avec un vrai compte contrôleur, caméra, hors ligne. Pas en prod.
