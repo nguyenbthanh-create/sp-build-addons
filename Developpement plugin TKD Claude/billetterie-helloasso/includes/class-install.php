@@ -93,6 +93,7 @@ class BHA_Install {
 		);
 
 		// seat_lock = identifiant de place tant qu'elle est retenue/vendue, NULL sinon.
+		// release_at : billet annulé sans remboursement, place gardée jusqu'à cette heure (erreur possible).
 		// L'index UNIQUE (event_id, seat_lock) rend la double vente physiquement impossible.
 		// Placement libre : seat_lock = "F:<bloc>:<n°>" (une « case » numérotée par place de capacité).
 		dbDelta(
@@ -102,6 +103,7 @@ class BHA_Install {
   event_id bigint(20) unsigned NOT NULL,
   seat_id varchar(60) NOT NULL,
   seat_lock varchar(60) NULL,
+  release_at datetime NULL,
   seat_label varchar(120) NOT NULL,
   section_name varchar(100) NOT NULL DEFAULT '',
   category varchar(100) NOT NULL DEFAULT '',

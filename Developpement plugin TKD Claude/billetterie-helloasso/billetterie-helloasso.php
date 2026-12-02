@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Billetterie HelloAsso
  * Description:       Billetterie avec plan de salle, paiement HelloAsso (API Checkout), billets PDF à QR code envoyés par e-mail et contrôle à l'entrée par scan.
- * Version:           2.11.0
+ * Version:           2.12.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Votre association
@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BHA_VERSION', '2.11.0' );
-define( 'BHA_DB_VERSION', '7' );
+define( 'BHA_VERSION', '2.12.0' );
+define( 'BHA_DB_VERSION', '8' );
 define( 'BHA_FILE', __FILE__ );
 define( 'BHA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BHA_URL', plugin_dir_url( __FILE__ ) );

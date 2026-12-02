@@ -739,6 +739,7 @@ class BHA_Orders {
 		if ( 'full' === $state ) {
 			// Un seul passage de « payée » à « remboursée » (notifications répétées).
 			$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'tickets' ) . " SET status = 'refunded', seat_lock = NULL WHERE order_id = %d AND status IN ('valid','used','conflict')", $order->id ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'tickets' ) . " SET seat_lock = NULL, release_at = NULL WHERE order_id = %d AND status = 'cancelled' AND seat_lock IS NOT NULL", $order->id ) );
 			$first = $wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'orders' ) . " SET status = 'refunded', refunded_cents = total_cents WHERE id = %d AND status = 'paid'", $order->id ) );
 			if ( $first ) {
 				self::add_note( $order->id, 'Commande remboursée chez HelloAsso : places remises en vente.' );
@@ -759,13 +760,31 @@ class BHA_Orders {
 		}
 	}
 
-	/** Annulation d'un billet par l'administrateur (la place redevient disponible) ; $refund : déduit des recettes. */
+	/** Minutes de garde d'une place après une annulation sans remboursement (0 = remise en vente immédiate). */
+	public static function release_minutes() {
+		return max( 0, (int) apply_filters( 'bha_release_minutes', 15 ) );
+	}
+
+	/** Remet tout de suite en vente la place gardée d'un billet annulé. */
+	public static function release_ticket( $ticket_id ) {
+		global $wpdb;
+		return (bool) $wpdb->query( $wpdb->prepare( 'UPDATE ' . BHA_DB::t( 'tickets' ) . " SET seat_lock = NULL, release_at = NULL WHERE id = %d AND status = 'cancelled' AND seat_lock IS NOT NULL", $ticket_id ) );
+	}
+
+	/** Annulation d'un billet par l'administrateur (la place redevient disponible, tout de suite si remboursé) ; $refund : déduit des recettes. */
 	public static function cancel_ticket( $ticket_id, $refund = false ) {
 		global $wpdb;
 		$tt = BHA_DB::t( 'tickets' );
 		$ot = BHA_DB::t( 'orders' );
 		$t  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $tt WHERE id = %d", $ticket_id ) );
-		$ok = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = %s, seat_lock = NULL WHERE id = %d AND status IN ('valid','held','conflict')", $refund ? 'refunded' : 'cancelled', $ticket_id ) );
+		// Sans remboursement : la place d'un billet valide reste gardée quelques minutes, pour pouvoir
+		// rétablir une annulation faite par erreur sans risque de double acheteur. (MySQL lit les SET dans l'ordre.)
+		$until = $refund ? null : gmdate( 'Y-m-d H:i:s', strtotime( BHA_DB::now() . ' UTC' ) + self::release_minutes() * MINUTE_IN_SECONDS );
+		if ( $until && self::release_minutes() > 0 ) {
+			$ok = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET release_at = IF(status = 'valid', %s, NULL), seat_lock = IF(status = 'valid', seat_lock, NULL), status = 'cancelled' WHERE id = %d AND status IN ('valid','held','conflict')", $until, $ticket_id ) );
+		} else {
+			$ok = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = %s, seat_lock = NULL, release_at = NULL WHERE id = %d AND status IN ('valid','held','conflict')", $refund ? 'refunded' : 'cancelled', $ticket_id ) );
+		}
 		if ( $ok && $refund && $t ) {
 			$cents = self::refund_amount( BHA_DB::get_order( $t->order_id ), $t );
 			$wpdb->query( $wpdb->prepare( "UPDATE $ot SET refunded_cents = LEAST(total_cents, refunded_cents + %d) WHERE id = %d AND status = 'paid'", $cents, $t->order_id ) );
@@ -791,7 +810,7 @@ class BHA_Orders {
 		if ( ! $o || 'cancelled' !== $t->status || 'paid' !== $o->status ) {
 			return new WP_Error( 'bha_restore', 'Ce billet ne peut pas être rétabli.' );
 		}
-		$taken = new WP_Error( 'bha_restore', 'Place déjà reprise par une autre commande : ' . BHA_DB::where( $t ) . '. Le billet reste annulé.' );
+		$taken = new WP_Error( 'bha_restore', 'Place déjà reprise par une autre commande : ' . BHA_DB::where( $t ) . '. Le billet reste annulé : proposez une autre place (Invitations).' );
 
 		// Table : elle ne doit pas avoir été revendue, même avec moins de convives.
 		$table_sold = function () use ( $wpdb, $tt, $t ) {
@@ -805,7 +824,7 @@ class BHA_Orders {
 
 		// L'index unique (événement, place) refuse si la place a été revendue.
 		$suppress = $wpdb->suppress_errors( true );
-		$ok       = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', seat_lock = seat_id, scanned_at = NULL, scanned_by = NULL WHERE id = %d AND status = 'cancelled'", $t->id ) );
+		$ok       = $wpdb->query( $wpdb->prepare( "UPDATE $tt SET status = 'valid', seat_lock = seat_id, release_at = NULL, scanned_at = NULL, scanned_by = NULL WHERE id = %d AND status = 'cancelled'", $t->id ) );
 		if ( ! $ok && BHA_DB::is_free_ticket( $t ) ) {
 			// Placement libre : n'importe quelle autre case libre du bloc convient.
 			$p     = explode( ':', $t->seat_id );
@@ -885,6 +904,9 @@ class BHA_Orders {
 			$wpdb->query( $wpdb->prepare( "UPDATE $ot SET status = 'expired' WHERE status = 'pending' AND kind = 'online' AND expires_at < %s", $now ) );
 		}
 		$wpdb->query( "UPDATE $tt t INNER JOIN $ot o ON o.id = t.order_id SET t.status = 'expired', t.seat_lock = NULL WHERE t.status = 'held' AND o.status = 'expired'" );
+
+		// Annulations sans remboursement : fin du délai de garde, places remises en vente.
+		$wpdb->query( $wpdb->prepare( "UPDATE $tt SET seat_lock = NULL, release_at = NULL WHERE status = 'cancelled' AND seat_lock IS NOT NULL AND release_at < %s", $now ) );
 
 		// Filet de sécurité (tâche planifiée) : rattrape les paiements dont la notification a été perdue.
 		if ( wp_doing_cron() && BHA_HelloAsso::is_configured() ) {

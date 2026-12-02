@@ -595,7 +595,7 @@ class BHA_Admin {
 						<td><?php echo esc_html( BHA_DB::where( $t ) ); ?></td>
 						<td><?php echo esc_html( $t->category . ' – ' . $t->price_name ); ?></td>
 						<td><?php echo esc_html( BHA_DB::money( $t->price_cents ) ); ?></td>
-						<td><?php echo self::badge( $t->status ); // phpcs:ignore ?></td>
+						<td><?php echo self::badge( $t->status ); // phpcs:ignore ?><?php echo 'cancelled' === $t->status && $t->seat_lock && $t->release_at ? '<br><small>place gardée jusqu\'à ' . esc_html( mysql2date( 'H:i', $t->release_at ) ) . '</small>' : ''; ?></td>
 						<td><?php echo $t->scanned_at ? esc_html( mysql2date( 'd/m H:i', $t->scanned_at ) ) : '—'; ?></td>
 						<td>
 							<?php if ( 'used' === $t->status ) : ?>
@@ -603,9 +603,10 @@ class BHA_Admin {
 							<?php endif; ?>
 							<?php if ( 'cancelled' === $t->status && 'paid' === $o->status ) : ?>
 								<?php echo $act( 'restore_ticket', 'Erreur : rétablir le billet', array( 'ticket' => $t->id ), 'Annuler cette annulation ? La place est reprise si elle est encore libre, et le billet déjà envoyé redevient valable.' ); // phpcs:ignore ?>
+								<?php if ( $t->seat_lock ) { echo $act( 'release_ticket', 'Remettre en vente maintenant', array( 'ticket' => $t->id ), 'Remettre cette place en vente tout de suite, sans attendre la fin du délai ?' ); } // phpcs:ignore ?>
 							<?php endif; ?>
 							<?php if ( in_array( $t->status, array( 'valid', 'held', 'conflict' ), true ) ) : ?>
-								<?php echo $act( 'cancel_ticket', 'Annuler le billet', array( 'ticket' => $t->id ), 'Annuler ce billet et libérer la place, sans remboursement ? La recette reste comptée.' ); // phpcs:ignore ?>
+								<?php echo $act( 'cancel_ticket', 'Annuler le billet', array( 'ticket' => $t->id ), 'Annuler ce billet sans remboursement ? La recette reste comptée. La place est remise en vente après un délai de garde.' ); // phpcs:ignore ?>
 								<?php if ( 'paid' === $o->status && BHA_Orders::refund_amount( $o, $t ) > 0 ) : ?>
 									<?php echo $act( 'cancel_ticket', 'Annuler, remboursé', array( 'ticket' => $t->id, 'refund' => 1 ), 'Annuler ce billet, libérer la place et retirer ' . BHA_DB::money( BHA_Orders::refund_amount( $o, $t ) ) . ' des recettes ? Le remboursement lui-même se fait dans HelloAsso (ou à la main).' ); // phpcs:ignore ?>
 								<?php endif; ?>
@@ -658,7 +659,11 @@ class BHA_Admin {
 				if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) ) {
 					BHA_Orders::cancel_ticket( $tid, ! empty( $_GET['refund'] ) );
 				}
-				self::back( $url, empty( $_GET['refund'] ) ? 'Billet annulé, la place est de nouveau disponible. Pensez au remboursement dans HelloAsso si nécessaire.' : 'Billet remboursé, la place est de nouveau disponible. Si l\'argent n\'est pas encore rendu, pensez-y (HelloAsso ou à la main).' );
+				self::back( $url, empty( $_GET['refund'] ) ? 'Billet annulé. Sa place est gardée ' . BHA_Orders::release_minutes() . ' minutes avant d\'être remise en vente : en cas d\'erreur, rétablissez le billet. Pensez au remboursement dans HelloAsso si nécessaire.' : 'Billet remboursé, la place est de nouveau disponible. Si l\'argent n\'est pas encore rendu, pensez-y (HelloAsso ou à la main).' );
+				break;
+			case 'release_ticket':
+				$r = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) && BHA_Orders::release_ticket( $tid );
+				self::back( $url, $r ? 'Place remise en vente.' : 'Cette place n\'est plus gardée.', $r ? 'success' : 'error' );
 				break;
 			case 'restore_ticket':
 				$r = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $tt WHERE id = %d AND order_id = %d", $tid, $o->id ) ) ? BHA_Orders::restore_ticket( $tid ) : new WP_Error( 'bha_restore', 'Billet introuvable.' );
