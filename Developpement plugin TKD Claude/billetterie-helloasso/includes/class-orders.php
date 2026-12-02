@@ -731,7 +731,7 @@ class BHA_Orders {
 	 * Remboursement total : commande et billets « remboursés » (même scannés), places remises en vente, recette corrigée.
 	 * Remboursement partiel : signalé seulement, l'association annule les billets concernés.
 	 *
-	 * @return string|WP_Error full | partial | none
+	 * @return string|WP_Error full | partial | refunding (rien n'est changé) | none
 	 */
 	public static function sync_refund( $order ) {
 		global $wpdb;

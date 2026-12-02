@@ -153,7 +153,7 @@ class BHA_HelloAsso {
 
 	/**
 	 * État des remboursements d'une commande payée, lu chez HelloAsso.
-	 * Renvoie 'full' (tous les paiements remboursés), 'partial', 'none', ou WP_Error.
+	 * Renvoie 'full' (tous les paiements remboursés), 'partial', 'refunding' (en cours, rien à changer), 'none', ou WP_Error.
 	 */
 	public static function refund_state( $order ) {
 		if ( ! $order->checkout_intent_id ) {
@@ -163,15 +163,22 @@ class BHA_HelloAsso {
 		if ( is_wp_error( $intent ) ) {
 			return $intent;
 		}
-		$refunded = 0;
-		$kept     = 0;
+		$refunded  = 0;
+		$refunding = 0;
+		$kept      = 0;
 		foreach ( (array) ( $intent['order']['payments'] ?? array() ) as $p ) {
 			$state = $p['state'] ?? '';
 			if ( 'Refunded' === $state ) {
 				$refunded++;
+			} elseif ( 'Refunding' === $state ) {
+				$refunding++;
 			} elseif ( in_array( $state, array( 'Authorized', 'Registered', 'Processed' ), true ) ) {
 				$kept++;
 			}
+		}
+		// Un paiement encore en cours de remboursement : ce n'est pas (encore) un remboursement total.
+		if ( $refunding && ( ! $refunded || ! $kept ) ) {
+			return 'refunding';
 		}
 		if ( ! $refunded ) {
 			return 'none';

@@ -58,3 +58,7 @@ Contrôlé sur le test le 02/12/2026 (commandes 27 et 29, annulées) : achat ref
 Sur le test le 02/12/2026 ; essayé dans l'administration (événement 1 copié en 2, brouillon) : plan identique, seuls titre, date et statut diffèrent. Entrées et clôture : contrôlées hors WordPress seulement (l'original n'en a pas).
 
 En prod le 02/12/2026 (formulaire contrôlé, rien enregistré).
+
+## 2.13.1 – 02/12/2026
+
+« Vérifier les remboursements chez HelloAsso » : l'état `Refunding` affiche « Remboursement en cours », sans rien changer à la commande (avant : « Aucun remboursement »). Une commande à plusieurs paiements, l'un `Refunded` et l'autre `Refunding`, n'est plus prise pour un remboursement total.

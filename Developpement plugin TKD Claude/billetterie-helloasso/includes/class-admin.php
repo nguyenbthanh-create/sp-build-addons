@@ -665,6 +665,7 @@ class BHA_Admin {
 				$txt = array(
 					'full'    => 'Commande remboursée chez HelloAsso : places remises en vente.',
 					'partial' => 'Remboursement partiel constaté : annulez les billets concernés.',
+					'refunding' => 'Remboursement en cours chez HelloAsso : rien n\'est changé ici. Vérifiez de nouveau plus tard.',
 					'none'    => 'Aucun remboursement chez HelloAsso.',
 				);
 				self::back( $url, $txt[ $r ] );
