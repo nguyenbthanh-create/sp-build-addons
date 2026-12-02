@@ -803,4 +803,4 @@ Détails :
 - **En prod le 02/12/2026** : Claira 1.17.0 (11 poomsae Kukkiwon reconnus, 120 champs vidéo) et Billetterie 2.12.0 (place gardée 15 min après une annulation sans remboursement, base 8, aucune commande, événement en brouillon).
 - **Cahiers Baby retirés des pages publiques (Claira 1.17.1)** : test puis prod le 02/12/2026 (rien d'effacé ; 4 pages publiques contrôlées). Voir aussi sp_build (grille et application).
 - **Kibon : mode d'emploi (Claira 1.18.0)** le 02/12/2026, test puis prod.
-- **Page « Apprendre par grade » (3387, prod)** le 02/12/2026 : colonne « Baby (maternelle) » retirée dans Elementor ; chaque liste est maintenant sous son titre dans la même colonne, deux colonnes de 50 %. Site de test non modifié.
+- **Page « Apprendre par grade » (3387, prod)** le 02/12/2026 : colonne « Baby (maternelle) » retirée dans Elementor ; chaque liste est maintenant sous son titre dans la même colonne, deux colonnes de 50 %. Même changement sur le site de test le même jour.
