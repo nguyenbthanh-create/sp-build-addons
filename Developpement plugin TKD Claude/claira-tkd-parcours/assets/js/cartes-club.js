@@ -1,5 +1,5 @@
 /**
- * Claira TKD Parcours : cartes de révision des keups (jeu du club, 1.19.0).
+ * Claira TKD Parcours : cartes de révision des keups (jeu du club, 1.19.0 ; lien de l'application 1.19.1).
  * Le candidat choisit sa catégorie et son grade visé, puis tire ses cartes parmi les grades déjà acquis :
  * Débutant 1 carte (bras ou jambes) ; Milieu 1 bras, 1 jambes, 1 mixte, 1 poomsae ; Rouges 2 + 2 + 2 et 1 poomsae.
  * Shortcode [claira_cartes_club]. Données : data/cartes-club.js. Tout reste dans le navigateur : rien n'est envoyé au site.
@@ -131,6 +131,13 @@
 		var cat = memo.cat === 'a' ? 'a' : 'e';
 		var vise = memo.vise >= 1 && memo.vise <= D.vises[ cat ] ? memo.vise : D.vises[ cat ];
 		var etats = memo.etats || {};
+		// Arrivée depuis l'application du club (1.19.1) : #cartes=e (Enfant) ou #cartes=a (Ado, Adulte), grade visé
+		// facultatif (#cartes=e-7). Les grades de sp_build ne suivent pas la numérotation des cahiers : l'application
+		// n'envoie que la catégorie. Rien de personnel dans l'adresse.
+		var lien = /^#cartes=([ea])(?:-(\d{1,2}))?$/.exec( window.location.hash );
+		if ( lien && lien[ 1 ] !== cat ) { cat = lien[ 1 ]; vise = D.vises[ cat ]; }
+		if ( lien && +lien[ 2 ] >= 1 && +lien[ 2 ] <= D.vises[ cat ] ) { vise = +lien[ 2 ]; }
+		if ( lien ) { ecrire( { cat: cat, vise: vise, etats: etats } ); }
 		var minuteurs = [], videos = ( options.videos || {} ).poomsae || {};
 
 		var app = el( 'div', { class: 'claira-kibon claira-cartes-club' } );

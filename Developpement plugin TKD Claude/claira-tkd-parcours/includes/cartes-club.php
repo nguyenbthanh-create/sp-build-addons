@@ -11,6 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Page publique des cartes (lien de l'application du club, sp_build), vide si elle n'existe pas. */
+function claira_tkd_cartes_club_page_url() {
+	return claira_tkd_qcm_page_avec( 'claira_cartes_club' );
+}
+
 function claira_tkd_cartes_club_shortcode( $atts ) {
 	$atts = shortcode_atts( array(
 		'titre'      => __( 'Cartes de révision des keups', 'claira-tkd-parcours' ),
