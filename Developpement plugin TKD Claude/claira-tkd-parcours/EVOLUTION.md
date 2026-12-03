@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-03 — 16e keup Blanche côté Enfant (v1.19.4)
+## 2026-12-03 — 16e keup Blanche côté Enfant (v1.19.4, test puis prod le 03/12/2026)
 
 Demande de l'utilisateur : comme le 10e Ado-Adulte, le 16e keup Blanche est ajouté en tête de la liste Enfant ; il reprend le tirage du 15e keup (`reprend.e`).
 
