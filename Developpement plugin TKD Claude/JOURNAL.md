@@ -818,3 +818,5 @@ Détails :
 - **Claira 1.19.2** (couleur des ceintures dans la liste des grades des cartes) le 03/12/2026 : test OK (couleurs identiques à « Apprendre par grade »), sauvegarde `DEPLOIEMENT_2026-12-03_claira_1.19.2/test-avant`. **Prod le 03/12/2026** (feu vert de l'utilisateur) : prod-avant = exactement la 1.19.1, 4 fichiers relus identiques, couleurs vérifiées en ligne (Enfant et Ado-Adulte).
 
 - **Claira 1.19.3** (10e keup Blanche en tête de la liste Ado-Adulte, tirage du 9e keup) le 03/12/2026 : test OK, sauvegarde `DEPLOIEMENT_2026-12-03_claira_1.19.3/test-avant`. **Prod le 03/12/2026** (feu vert de l'utilisateur) : prod-avant = exactement la 1.19.2, 3 fichiers relus identiques, 10e keup Blanche vérifié en ligne.
+
+- **Claira 1.19.4** (16e keup Blanche en tête de la liste Enfant, tirage du 15e keup) le 03/12/2026 : test OK, sauvegarde `DEPLOIEMENT_2026-12-03_claira_1.19.4/test-avant`. Prod en attente du feu vert.
