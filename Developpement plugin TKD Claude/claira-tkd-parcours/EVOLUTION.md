@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-03 — Cartes de révision des keups (v1.19.0)
+## 2026-12-03 — Cartes de révision des keups (v1.19.0, test puis prod le 03/12/2026)
 
 Jeu de 58 cartes du club (proposition du 02/12/2026), validé par l'entraîneur principal le 03/12/2026. Page publique, shortcode `[claira_cartes_club]` :
 - catégorie (Enfant, Ado-Adulte) et grade visé ; palier d'après le keup acquis : Débutant 1 carte bras ou jambes ; Milieu 1 bras, 1 jambes, 1 mixte, 1 poomsae ; Rouges 2 + 2 + 2 et 1 poomsae ;
