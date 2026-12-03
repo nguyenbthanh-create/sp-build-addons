@@ -1,0 +1,7 @@
+/* Cartes de révision des keups (1.19.0) : complète kibon-dan.css. Poomsae en rouge club. */
+.g-p { --kb: #D4000F; --kb-encre: #fff; }
+.claira-cartes-vise { margin: 0 0 10px; }
+.claira-cartes-vise select { margin-left: 6px; }
+.claira-cartes-liste .claira-kibon-grande { width: 100%; }
+.claira-cartes-liste .claira-kibon-grande.is-sue { opacity: .7; }
+.claira-cartes-etat { margin: 4px 0 0; text-align: center; font-size: .85em; color: #6b6b6b; }

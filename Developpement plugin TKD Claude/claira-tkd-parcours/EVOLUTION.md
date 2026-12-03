@@ -1,5 +1,15 @@
 # Evolution log
 
+## 2026-12-03 — Cartes de révision des keups (v1.19.0)
+
+Jeu de 58 cartes du club (proposition du 02/12/2026), validé par l'entraîneur principal le 03/12/2026. Page publique, shortcode `[claira_cartes_club]` :
+- catégorie (Enfant, Ado-Adulte) et grade visé ; palier d'après le keup acquis : Débutant 1 carte bras ou jambes ; Milieu 1 bras, 1 jambes, 1 mixte, 1 poomsae ; Rouges 2 + 2 + 2 et 1 poomsae ;
+- une carte n'est tirable que si toutes ses techniques sont acquises ; poomsae parmi ceux acquis (partiel remplacé par l'entier) ;
+- tirage à la main (face cachée) ou automatique, passage carte par carte (2 allers-retours, 1 exécution pour le poomsae), « Je la sais » / « À revoir », liste des cartes possibles ;
+- vidéos des poomsae : vidéothèque du club (Kukkiwon) ;
+- rien n'est envoyé au site (localStorage `claira-cartes-club`). Hors notation : l'épreuve « Révision (cartes tirées) » de sp_build reste inactive.
+Fichiers : `includes/cartes-club.php`, `data/cartes-club.js`, `assets/js/cartes-club.js`, `assets/css/cartes-club.css`.
+
 ## 2026-12-02 — Kibon : mode d'emploi (v1.18.0, test puis prod le 02/12/2026)
 
 Bloc replié « Comment ça marche ? » sur l'accueil de l'onglet : tirage, passage, 4 ronds (allers-retours), « Je la sais » / « À revoir », résultats gardés sur l'appareil.
