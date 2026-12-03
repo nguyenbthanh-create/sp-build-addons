@@ -810,3 +810,5 @@ Détails :
 - **Billetterie 2.14.1** le 02/12/2026 : réponses du président (contrôleur limité à sa porte, orientation complétée). Test puis prod (fichiers relus identiques). Sauvegarde : DEPLOIEMENT_2026-12-02_billetterie_2.14.1.
 - **Billetterie 2.14.2** le 02/12/2026 : porte de l’invitation sur le billet et l’e-mail. Test puis prod (fichiers relus identiques). Sauvegarde : DEPLOIEMENT_2026-12-02_billetterie_2.14.2.
 - **Santa secret (sp_build)** le 02/12/2026 : essayé dans WordPress sur le test et corrigé (f639860), **en prod le 02/12/2026**. Sauvegarde : DEPLOIEMENT_2026-12-02_sp_build_santa. En prod, déposer `class-santa.php` avant `class-admin.php`.
+
+- **Cartes de révision des keups (Claira 1.19.0, `042309d`)** le 03/12/2026 : jeu de 58 cartes validé par l'entraîneur principal, page publique `[claira_cartes_club]`. Test : fichiers déposés et relus, page 5653 `/cartes-revision-keups/` créée, tirage Milieu et poomsae vérifiés, vidéos des Taegeuk trouvées. Sauvegarde `DEPLOIEMENT_2026-12-03_claira_cartes_1.19.0/test-avant`. Prod : en attente du feu vert.
