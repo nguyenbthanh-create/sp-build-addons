@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-03 — 10e keup Blanche dans les cartes de révision (v1.19.3)
+## 2026-12-03 — 10e keup Blanche dans les cartes de révision (v1.19.3, test puis prod le 03/12/2026)
 
 Demande de l'utilisateur : le passage à la ceinture blanche (10e keup, Adulte) est ajouté en tête de la liste Ado-Adulte. Sans grade acquis, il reprend le tirage du 9e keup (`reprend` dans data/cartes-club.js, fonction `base()`), avec le message « Premier passage : les cartes reprennent le tirage du 9e keup ». Ancienne note « Le 10e keup n'existe qu'en Adulte… » retirée du 9e.
 
