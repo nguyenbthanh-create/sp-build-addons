@@ -16,6 +16,42 @@ function claira_tkd_cartes_club_page_url() {
 	return claira_tkd_qcm_page_avec( 'claira_cartes_club' );
 }
 
+/**
+ * Couleur de chaque keup (1.19.2), lue dans les grades de TKD Parcours comme « Apprendre par grade » :
+ * array( 'e' => array( 15 => array( 'nom' => 'Jaune', 'couleurs' => array( 'jaune' ) ), … ), 'a' => … ).
+ * Enfant = groupe « Enfant » ; Ado-Adulte = « Adolescent » ou « Adulte ». Sans Baby, sans Poom ni Dan.
+ */
+function claira_tkd_cartes_club_couleurs() {
+	$out   = array( 'e' => array(), 'a' => array() );
+	$grades = get_posts( array( 'post_type' => 'tkd_grade', 'post_status' => 'publish', 'posts_per_page' => -1 ) );
+	foreach ( $grades as $g ) {
+		if ( claira_tkd_grade_est_baby( $g->ID ) ) {
+			continue;
+		}
+		if ( ! preg_match( '/^\s*(\d{1,2})\s*(e|er)\b(?!.*(dan|poom))/i', (string) get_post_meta( $g->ID, '_claira_tkd_keup_rank', true ), $m ) ) {
+			continue;
+		}
+		list( $nom, $etoiles ) = claira_tkd_split_grade_stars( get_the_title( $g ) );
+		$couleurs = array();
+		foreach ( preg_split( '~\s*/\s*~', strtolower( remove_accents( $nom ) ) ) as $mot ) {
+			foreach ( array( 'blanc', 'jaune', 'orange', 'vert', 'violet', 'bleu', 'rouge', 'noir' ) as $c ) {
+				if ( false !== strpos( $mot, $c ) ) {
+					$couleurs[] = $c;
+					break;
+				}
+			}
+		}
+		$v = array( 'nom' => trim( $nom . ' ' . $etoiles ), 'couleurs' => $couleurs );
+		if ( has_term( 'Enfant', 'tkd_age_group', $g->ID ) ) {
+			$out['e'][ (int) $m[1] ] = $v;
+		}
+		if ( has_term( array( 'Adolescent', 'Adulte' ), 'tkd_age_group', $g->ID ) ) {
+			$out['a'][ (int) $m[1] ] = $v;
+		}
+	}
+	return array( 'e' => (object) $out['e'], 'a' => (object) $out['a'] );
+}
+
 function claira_tkd_cartes_club_shortcode( $atts ) {
 	$atts = shortcode_atts( array(
 		'titre'      => __( 'Cartes de révision des keups', 'claira-tkd-parcours' ),
@@ -41,7 +77,7 @@ function claira_tkd_cartes_club_shortcode( $atts ) {
 				<p><?php echo esc_html( $atts['sous_titre'] ); ?></p>
 			<?php endif; ?>
 		</div>
-		<div class="claira-cartes-club-app" data-videos="<?php echo esc_attr( wp_json_encode( array( 'poomsae' => $videos['poomsae'] ) ) ); ?>">
+		<div class="claira-cartes-club-app" data-videos="<?php echo esc_attr( wp_json_encode( array( 'poomsae' => $videos['poomsae'] ) ) ); ?>" data-grades="<?php echo esc_attr( wp_json_encode( claira_tkd_cartes_club_couleurs() ) ); ?>">
 			<p class="claira-qcm-chargement"><?php esc_html_e( 'Chargement des cartes…', 'claira-tkd-parcours' ); ?></p>
 		</div>
 		<noscript><p><?php esc_html_e( 'Cet outil a besoin de JavaScript.', 'claira-tkd-parcours' ); ?></p></noscript>

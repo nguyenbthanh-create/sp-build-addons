@@ -5,3 +5,8 @@
 .claira-cartes-liste .claira-kibon-grande { width: 100%; }
 .claira-cartes-liste .claira-kibon-grande.is-sue { opacity: .7; }
 .claira-cartes-etat { margin: 4px 0 0; text-align: center; font-size: .85em; color: #6b6b6b; }
+/* Pastille de la ceinture du grade visé (1.19.2) */
+.claira-cartes-vise { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.claira-cartes-pastille { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #bbb; flex: none; }
+.claira-cartes-choix { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.claira-cartes-choix select { margin-left: 0; min-width: 0; }

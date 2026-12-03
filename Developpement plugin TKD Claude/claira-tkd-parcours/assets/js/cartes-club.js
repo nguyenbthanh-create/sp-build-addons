@@ -47,6 +47,9 @@
 	function vibrer( d ) { try { if ( navigator.vibrate ) { navigator.vibrate( d ); } } catch ( e ) { /* rien */ } }
 	function calme() { try { return window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches; } catch ( e ) { return false; } }
 	function nomKeup( k ) { return k === 1 ? '1er keup' : k + 'e keup'; }
+	/* Couleurs des ceintures (1.19.2) : pastille dans la liste (emoji) et à côté (rond dessiné). */
+	var TEINTE = { blanc: [ '⚪', '#ffffff' ], jaune: [ '🟡', '#f5c518' ], orange: [ '🟠', '#f28c28' ], vert: [ '🟢', '#2e9e44' ],
+		violet: [ '🟣', '#7b3fa0' ], bleu: [ '🔵', '#1f5fbf' ], rouge: [ '🔴', '#d4000f' ], noir: [ '⚫', '#111111' ] };
 
 	/* ---- Règles ---- */
 
@@ -138,7 +141,18 @@
 		if ( lien && lien[ 1 ] !== cat ) { cat = lien[ 1 ]; vise = D.vises[ cat ]; }
 		if ( lien && +lien[ 2 ] >= 1 && +lien[ 2 ] <= D.vises[ cat ] ) { vise = +lien[ 2 ]; }
 		if ( lien ) { ecrire( { cat: cat, vise: vise, etats: etats } ); }
-		var minuteurs = [], videos = ( options.videos || {} ).poomsae || {};
+		var minuteurs = [], videos = ( options.videos || {} ).poomsae || {}, grades = options.grades || {};
+		function ceinture( k ) { var g = ( grades[ cat ] || {} )[ k ]; return g && g.couleurs && g.couleurs.length ? g : null; }
+		function libelle( k ) {
+			var g = ceinture( k );
+			return nomKeup( k ) + ( g ? ' – ' + g.couleurs.map( function ( c ) { return TEINTE[ c ][ 0 ]; } ).join( '' ) + ' ' + g.nom : '' );
+		}
+		function pastille( k ) {
+			var g = ceinture( k );
+			if ( ! g ) { return null; }
+			var t = g.couleurs.map( function ( c ) { return TEINTE[ c ][ 1 ]; } );
+			return el( 'span', { class: 'claira-cartes-pastille', 'aria-hidden': 'true', style: 'background:' + ( t.length > 1 ? 'linear-gradient(90deg,' + t[ 0 ] + ' 50%,' + t[ 1 ] + ' 50%)' : t[ 0 ] ) } );
+		}
 
 		var app = el( 'div', { class: 'claira-kibon claira-cartes-club' } );
 		conteneur.innerHTML = '';
@@ -150,7 +164,7 @@
 		function bouton( texte, f, principal ) {
 			return el( 'button', { type: 'button', class: 'claira-qcm-btn ' + ( principal ? 'claira-qcm-btn-principal' : '' ), text: texte, onclick: f } );
 		}
-		function retour() { return el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← ' + D.categories[ cat ] + ', ' + nomKeup( vise ) + ' visé', accueil ) ] ); }
+		function retour() { return el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← ' + D.categories[ cat ] + ', ' + nomKeup( vise ) + ( ceinture( vise ) ? ' (' + ceinture( vise ).nom + ')' : '' ) + ' visé', accueil ) ] ); }
 		function enHaut() { app.scrollIntoView( { behavior: calme() ? 'auto' : 'smooth', block: 'start' } ); }
 		function nbTotal( prog ) { return prog.reduce( function ( s, x ) { return s + Math.min( x[ 1 ], x[ 2 ].length ); }, 0 ); }
 		function voirVideo( c ) {
@@ -187,14 +201,14 @@
 				} } ) );
 			} );
 			app.appendChild( choix );
-			var liste = el( 'select', { class: 'claira-qcm-select', 'aria-label': 'Grade visé', onchange: function () { vise = +liste.value; sauver(); accueil(); } } );
-			for ( var k = D.vises[ cat ]; k >= 1; k-- ) { liste.appendChild( el( 'option', { value: String( k ), selected: k === vise, text: nomKeup( k ) } ) ); }
-			app.appendChild( el( 'p', { class: 'claira-cartes-vise' }, [ el( 'label', {}, [ 'Grade que je passe : ', liste ] ) ] ) );
+			var liste = el( 'select', { class: 'claira-qcm-select', id: 'claira-cartes-grade', onchange: function () { vise = +liste.value; sauver(); accueil(); } } );
+			for ( var k = D.vises[ cat ]; k >= 1; k-- ) { liste.appendChild( el( 'option', { value: String( k ), selected: k === vise, text: libelle( k ) } ) ); }
+			app.appendChild( el( 'p', { class: 'claira-cartes-vise' }, [ el( 'label', { for: 'claira-cartes-grade' }, [ 'Grade que je passe :' ] ), el( 'span', { class: 'claira-cartes-choix' }, [ liste, pastille( vise ) ] ) ] ) );
 			if ( cat === 'a' && vise === 9 ) { app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Le 10e keup n’existe qu’en Adulte : ce tirage est pour un adulte qui a déjà le 10e.' } ) ); }
 
 			var prog = programme( cat, vise ), p = palierDe( cat, vise + 1 );
 			app.appendChild( el( 'p', {}, [ el( 'b', { text: 'Palier ' + D.paliers[ p ].nom + ' : ' } ),
-				prog.map( function ( x ) { return x[ 1 ] + ' ' + COURT[ x[ 0 ] ].toLowerCase(); } ).join( ', ' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
+				prog.map( function ( x ) { return x[ 1 ] + ' ' + COURT[ x[ 0 ] ].toLowerCase() + ( x[ 1 ] > 1 && x[ 0 ] === 'M' ? 's' : '' ); } ).join( ', ' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
 			app.appendChild( aide() );
 			var toutes = [];
 			prog.forEach( function ( x ) { toutes = toutes.concat( x[ 2 ] ); } );
@@ -378,7 +392,9 @@
 		document.querySelectorAll( '.claira-cartes-club-app' ).forEach( function ( n ) {
 			var v = {};
 			try { v = JSON.parse( n.getAttribute( 'data-videos' ) || '{}' ); } catch ( e ) { /* sans vidéo */ }
-			monter( n, { videos: v } );
+			var g = {};
+			try { g = JSON.parse( n.getAttribute( 'data-grades' ) || '{}' ); } catch ( e ) { /* sans couleurs */ }
+			monter( n, { videos: v, grades: g } );
 		} );
 	}
 	if ( document.readyState === 'loading' ) { document.addEventListener( 'DOMContentLoaded', init ); } else { init(); }

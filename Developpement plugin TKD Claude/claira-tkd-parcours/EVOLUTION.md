@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-03 — Couleur des ceintures dans la liste des grades (v1.19.2)
+
+Cartes de révision : chaque grade de la liste affiche sa couleur (pastille emoji + nom, étoiles comprises), lue dans les grades de TKD Parcours comme « Apprendre par grade » (`claira_tkd_cartes_club_couleurs()`, attribut `data-grades`). Rond de couleur à côté de la liste, couleur rappelée dans le bouton retour. « 2 mixtes » au pluriel. Lien depuis l'application (1.19.1) : `#cartes=e` / `#cartes=a`.
+
 ## 2026-12-03 — Cartes de révision des keups (v1.19.0, test puis prod le 03/12/2026)
 
 Jeu de 58 cartes du club (proposition du 02/12/2026), validé par l'entraîneur principal le 03/12/2026. Page publique, shortcode `[claira_cartes_club]` :
