@@ -9,8 +9,11 @@
 window.ClairaCartesClub = {
 	groupes: { B: 'Membres supérieurs', J: 'Membres inférieurs', M: 'Mixte' },
 	categories: { e: 'Enfant', a: 'Ado, Adulte' },
-	// Grades visés : Enfant 15e à 1er keup, Ado-Adulte 9e à 1er (le 10e n'existe qu'en Adulte).
-	vises: { e: 15, a: 9 },
+	// Grades visés : Enfant 15e à 1er keup, Ado-Adulte 10e à 1er (le 10e, ceinture blanche, n'existe qu'en Adulte).
+	vises: { e: 15, a: 10 },
+	// Premier passage sans grade acquis : on reprend le tirage d'un autre grade visé (03/12/2026, demande de l'utilisateur :
+	// 10e keup Blanche = programme du 9e keup).
+	reprend: { a: { 10: 9 } },
 	// Palier selon le keup ACQUIS (de, à) et cartes tirées par groupe (BJ = une seule carte, bras ou jambes).
 	paliers: {
 		D: { nom: 'Débutant', e: [ 16, 14 ], a: [ 10, 9 ], tirage: { BJ: 1 }, poomsae: 0 },

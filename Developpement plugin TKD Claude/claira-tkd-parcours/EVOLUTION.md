@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-03 — 10e keup Blanche dans les cartes de révision (v1.19.3)
+
+Demande de l'utilisateur : le passage à la ceinture blanche (10e keup, Adulte) est ajouté en tête de la liste Ado-Adulte. Sans grade acquis, il reprend le tirage du 9e keup (`reprend` dans data/cartes-club.js, fonction `base()`), avec le message « Premier passage : les cartes reprennent le tirage du 9e keup ». Ancienne note « Le 10e keup n'existe qu'en Adulte… » retirée du 9e.
+
 ## 2026-12-03 — Couleur des ceintures dans la liste des grades (v1.19.2, test puis prod le 03/12/2026)
 
 Cartes de révision : chaque grade de la liste affiche sa couleur (pastille emoji + nom, étoiles comprises), lue dans les grades de TKD Parcours comme « Apprendre par grade » (`claira_tkd_cartes_club_couleurs()`, attribut `data-grades`). Rond de couleur à côté de la liste, couleur rappelée dans le bouton retour. « 2 mixtes » au pluriel. Lien depuis l'application (1.19.1) : `#cartes=e` / `#cartes=a`.

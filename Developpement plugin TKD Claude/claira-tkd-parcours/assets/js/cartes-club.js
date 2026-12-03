@@ -88,8 +88,11 @@
 	}
 
 	/** Ce que le candidat tire : [ [ groupe, nombre, cartes possibles ] ]. */
+	/** Grade visé dont on reprend le tirage (D.reprend), sinon le grade lui-même. */
+	function base( cat, vise ) { return ( D.reprend && D.reprend[ cat ] && D.reprend[ cat ][ vise ] ) || vise; }
+
 	function programme( cat, vise ) {
-		var acquis = vise + 1, p = palierDe( cat, acquis ), l = [];
+		var acquis = base( cat, vise ) + 1, p = palierDe( cat, acquis ), l = [];
 		if ( ! p ) { return l; }
 		Object.keys( D.paliers[ p ].tirage ).forEach( function ( g ) { l.push( [ g, D.paliers[ p ].tirage[ g ], tirables( cat, acquis, g ) ] ); } );
 		if ( D.paliers[ p ].poomsae ) { l.push( [ 'P', D.paliers[ p ].poomsae, poomsaeAcquis( cat, acquis ) ] ); }
@@ -204,9 +207,9 @@
 			var liste = el( 'select', { class: 'claira-qcm-select', id: 'claira-cartes-grade', onchange: function () { vise = +liste.value; sauver(); accueil(); } } );
 			for ( var k = D.vises[ cat ]; k >= 1; k-- ) { liste.appendChild( el( 'option', { value: String( k ), selected: k === vise, text: libelle( k ) } ) ); }
 			app.appendChild( el( 'p', { class: 'claira-cartes-vise' }, [ el( 'label', { for: 'claira-cartes-grade' }, [ 'Grade que je passe :' ] ), el( 'span', { class: 'claira-cartes-choix' }, [ liste, pastille( vise ) ] ) ] ) );
-			if ( cat === 'a' && vise === 9 ) { app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Le 10e keup n’existe qu’en Adulte : ce tirage est pour un adulte qui a déjà le 10e.' } ) ); }
+			if ( base( cat, vise ) !== vise ) { app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Premier passage : les cartes reprennent le tirage du ' + nomKeup( base( cat, vise ) ) + '.' } ) ); }
 
-			var prog = programme( cat, vise ), p = palierDe( cat, vise + 1 );
+			var prog = programme( cat, vise ), p = palierDe( cat, base( cat, vise ) + 1 );
 			app.appendChild( el( 'p', {}, [ el( 'b', { text: 'Palier ' + D.paliers[ p ].nom + ' : ' } ),
 				prog.map( function ( x ) { return x[ 1 ] + ' ' + COURT[ x[ 0 ] ].toLowerCase() + ( x[ 1 ] > 1 && x[ 0 ] === 'M' ? 's' : '' ); } ).join( ', ' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
 			app.appendChild( aide() );
@@ -386,7 +389,7 @@
 		accueil();
 	}
 
-	window.ClairaCartesClub.outils = { palierDe: palierDe, tirables: tirables, poomsaeAcquis: poomsaeAcquis, programme: programme };
+	window.ClairaCartesClub.outils = { base: base, palierDe: palierDe, tirables: tirables, poomsaeAcquis: poomsaeAcquis, programme: programme };
 
 	function init() {
 		document.querySelectorAll( '.claira-cartes-club-app' ).forEach( function ( n ) {
