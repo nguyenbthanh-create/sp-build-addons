@@ -431,6 +431,11 @@ function claira_tkd_handle_frontend_admin_form() {
     $grade_id = isset( $_POST['claira_tkd_grade_id'] ) ? absint( wp_unslash( $_POST['claira_tkd_grade_id'] ) ) : 0;
 
     if ( 'bulk_import' === $action ) {
+        // 1.26.0 : le référentiel d'import date d'avant la grille FFTDA ; il écraserait les grades alignés.
+        $fftda = get_option( 'claira_tkd_grille_fftda' );
+        if ( $fftda && empty( $fftda['erreur'] ) ) {
+            return '<div class="notice notice-error"><p>' . esc_html__( 'Import désactivé depuis l’alignement sur la grille FFTDA (04/12/2026) : il remplacerait le contenu actuel des grades. Modifiez les grades un par un.', 'claira-tkd-parcours' ) . '</p></div>';
+        }
         if ( ! current_user_can( 'edit_others_posts' ) ) {
             return '<div class="notice notice-error"><p>' . esc_html__( "Vous n'avez pas les droits nécessaires pour lancer l'import.", 'claira-tkd-parcours' ) . '</p></div>';
         }
