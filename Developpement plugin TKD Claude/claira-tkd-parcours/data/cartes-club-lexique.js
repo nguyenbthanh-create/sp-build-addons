@@ -35,7 +35,7 @@ window.ClairaCartesLexique = {
     'Nare': 'ailes : deux coups de pied enchaînés en l’air',
     'Neryo': 'descendant, de haut en bas',
     'Olgoul': 'niveau visage',
-    'paldolegui': 'mouvement de jambe (terme à confirmer)',
+    'paldolegui': 'coup de pied marteau, jambe tendue',
     'Palkoup': 'coude',
     'Pyon Son Kkeut': 'bout des doigts, main à plat',
     'Seugui': 'position',
@@ -65,7 +65,7 @@ window.ClairaCartesLexique = {
     'Jebi Poom Mok Tchigui': 'Frappe de l’hirondelle : frappe au cou avec blocage haut',
     'Palkoup Tchigui': 'Frappe du coude',
     'Me Joomok Tchigui': 'Frappe en marteau de poing',
-    'Ap paldolegui': 'Mouvement de jambe vers l’avant (à faire préciser par l’entraîneur)',
+    'Ap paldolegui': 'Coup de pied marteau, jambe tendue (appelé aussi Neryo Tchagui)',
     'Ap Tchagui': 'Coup de pied de face',
     'Neryo Tchagui': 'Coup de pied descendant',
     'Yop Tchagui': 'Coup de pied de côté',
@@ -81,5 +81,5 @@ window.ClairaCartesLexique = {
     'Twi-o Dwit Tchagui': 'Coup de pied arrière sauté',
     'Twi-o Mondolyo Tchagui': 'Coup de pied retourné sauté'
   },
-  doutes: [ 'paldolegui', 'Nare' ]
+  doutes: [ 'Nare' ] // Ap paldolegui précisé par l’utilisateur le 04/12/2026 (1.21.1)
 };
