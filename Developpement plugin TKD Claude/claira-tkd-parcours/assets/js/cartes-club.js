@@ -254,7 +254,7 @@
 				[ 'Ton grade visé', 'son programme est toujours demandé en entier. Les cartes, elles, ne portent que sur les grades déjà acquis.' ],
 				[ 'Je tire mes cartes', 'les cartes sont mélangées face cachée, tu touches celles que tu veux, comme le jour du passage.' ],
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
-				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours. Les positions sont en bleu.' ],
+				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours (4 pour les cartes FFTDA, comme à l’examen Dan). Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
 				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. Ado, Adulte à partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae.' ],
 				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
@@ -387,7 +387,7 @@
 			var k = 0, bilan = [];
 			function montrer() {
 				vider();
-				var c = main[ k ], faits = 0, n = c.g === 'P' ? 1 : D.allersRetours;
+				var c = main[ k ], faits = 0, n = c.g === 'P' ? 1 : ( D.paliers[ c.p ] && D.paliers[ c.p ].allersRetours ) || D.allersRetours;
 				app.appendChild( retour() );
 				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Carte ' + ( k + 1 ) + ' / ' + main.length } ) );
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + COULEUR[ c.g ] }, [ recto( c, 'est-seule' ) ] );

@@ -1,5 +1,12 @@
 # Evolution log
 
+## 2026-12-04 — Cartes keup : Tchoumjoum Seugui et 4 allers-retours FFTDA (v1.23.0, test le 04/12/2026)
+
+Choix de l'utilisateur du 04/12/2026.
+- Tchoumjoum Seugui (cavalier) dès le départ pour tous (Baby exclus comme tout le jeu) : carte « Tchoumjoum Seugui, Montonn Jireugui » dans chaque palier (D-B6, M-B9, R-B9).
+- Dès le 3e keup acquis (Enfant seulement, l'Ado-Adulte a les cartes FFTDA) : R-B10 Montonn Yop Jireugui, R-B11 Palkoup Pyojok Tchigui, R-M9 mixte. Jeu du club : 64 cartes.
+- Cartes FFTDA inchangées, en 4 allers-retours comme à l'examen Dan.
+
 ## 2026-12-04 — Cartes keup : départ Tchoumbi Seugui et Kibon FFTDA dès le 3e keup (v1.22.0, test puis prod le 04/12/2026)
 
 Demande de l'utilisateur du 04/12/2026.

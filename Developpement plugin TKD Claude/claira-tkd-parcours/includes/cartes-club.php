@@ -1,6 +1,7 @@
 <?php
 /**
- * Cartes de révision des keups (1.19.0) : jeu de 58 cartes du club, validé par l'entraîneur principal le 03/12/2026.
+ * Cartes de révision des keups (1.19.0) : jeu de 58 cartes du club, validé par l'entraîneur principal le 03/12/2026 ;
+ * 64 cartes depuis la 1.23.0 (cartes Tchoumjoum Seugui, choix de l'utilisateur du 04/12/2026).
  *
  * Shortcode public [claira_cartes_club] : le candidat choisit sa catégorie (Enfant, Ado-Adulte) et son grade visé,
  * puis tire ses cartes parmi les techniques des grades déjà acquis. Aucune donnée personnelle : tout reste dans

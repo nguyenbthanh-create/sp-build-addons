@@ -38,11 +38,13 @@ window.ClairaCartesLexique = {
     'paldolegui': 'coup de pied marteau, jambe tendue',
     'Nare': 'double, enchaîné sans poser la jambe',
     'Palkoup': 'coude',
+    'Pyojok': 'cible (la paume de l’autre main)',
     'Pyon Son Kkeut': 'bout des doigts, main à plat',
     'Seugui': 'position',
     'Sonnal': 'tranchant de la main',
     'Tchagui': 'coup de pied',
     'Tchoumbi': 'préparation',
+    'Tchoumjoum': 'cavalier',
     'Tchigui': 'frappe',
     'Twi-o': 'sauté',
     'Yop': 'côté, de profil'
@@ -50,6 +52,9 @@ window.ClairaCartesLexique = {
   techniques: {
     'Tchoumbi Seugui': 'Position de préparation',
     'Kyorugui Tchoumbi Seugui': 'Position de garde de combat',
+    'Tchoumjoum Seugui': 'Position du cavalier',
+    'Montonn Yop Jireugui': 'Coup de poing de côté, niveau moyen',
+    'Palkoup Pyojok Tchigui': 'Frappe du coude dans la paume de l’autre main',
     'Ap Seugui': 'Position de marche',
     'Ap Koubi Seugui': 'Position longue, jambe avant fléchie',
     'Dwitt Koubi Seugui': 'Position arrière, jambe arrière fléchie',
