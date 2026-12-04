@@ -19,12 +19,20 @@ de keup change) ; le **programme de chaque keup est repris de la FFTDA**.
 | 6e | Bleue ★ | **Bleue** |
 | 5e | Bleue ★★ | **Bleue ★** |
 | 4e | Rouge | **Bleue ★★** |
-| 3e | Rouge ★ | **Rouge** |
-| 2e | Rouge ★★ | **Rouge ★** |
-| 1er | Rouge ★★★ | **Rouge ★★** |
+| 3e | Rouge ★ | **Rouge (3e keup)** |
+| 2e | Rouge ★★ | **Rouge (2e keup)** |
+| 1er | Rouge ★★★ | **Rouge (1er keup)** |
 
 Les étoiles ne figurent pas sur l'affiche : on garde la règle du club (une étoile de plus à chaque
 grade d'une même couleur).
+
+## Décision du 04/12/2026 : plus d'étoiles à partir de la rouge
+
+À partir de la ceinture rouge (3e keup), on ne parle plus d'étoiles mais du **numéro de keup**,
+**Enfants comme Ado-Adultes** : les étoiles sont une façon ludique de parler aux enfants débutants ;
+au niveau rouge on dit le keup pour habituer les élèves au circuit FFTDA. **Poom** : plus d'étoiles
+non plus, seulement Il, Y et Sam Poom. Grille rouge : « Rouge – 3e keup », « Rouge – 2e keup »,
+« Rouge – 1er keup » (le cas du « Rouge ★★★ » disparaît : c'est le 1er keup).
 
 ## 2. Adhérents déjà enregistrés (« garder leur ceinture »)
 
