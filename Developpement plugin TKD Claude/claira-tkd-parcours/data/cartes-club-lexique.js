@@ -25,6 +25,7 @@ window.ClairaCartesLexique = {
     'Jireugui': 'coup de poing',
     'Kawi': 'ciseaux',
     'Koubi': 'jambe fléchie',
+    'Kyorugui': 'combat',
     'Makki': 'blocage',
     'Me Joomok': 'marteau de poing',
     'Mok': 'cou',
@@ -41,11 +42,14 @@ window.ClairaCartesLexique = {
     'Seugui': 'position',
     'Sonnal': 'tranchant de la main',
     'Tchagui': 'coup de pied',
+    'Tchoumbi': 'préparation',
     'Tchigui': 'frappe',
     'Twi-o': 'sauté',
     'Yop': 'côté, de profil'
   },
   techniques: {
+    'Tchoumbi Seugui': 'Position de préparation',
+    'Kyorugui Tchoumbi Seugui': 'Position de garde de combat',
     'Ap Seugui': 'Position de marche',
     'Ap Koubi Seugui': 'Position longue, jambe avant fléchie',
     'Dwitt Koubi Seugui': 'Position arrière, jambe arrière fléchie',

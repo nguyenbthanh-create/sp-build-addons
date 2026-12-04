@@ -2,6 +2,8 @@
  * Claira TKD Parcours : cartes de révision des keups (jeu du club, 1.19.0 ; lien de l'application 1.19.1).
  * Le candidat choisit sa catégorie et son grade visé, puis tire ses cartes parmi les grades déjà acquis :
  * Débutant 1 carte (bras ou jambes) ; Milieu 1 bras, 1 jambes, 1 mixte, 1 poomsae ; Rouges 2 + 2 + 2 et 1 poomsae.
+ * Ado-Adulte dès le 3e keup acquis (1.22.0) : cartes de Kibon FFTDA du 1er Dan, 2 + 2 + 2, et 1 poomsae du club.
+ * Chaque carte part de Tchoumbi Seugui (Kyorugui Tchoumbi Seugui pour les jambes), comme les cartes FFTDA.
  * Shortcode [claira_cartes_club]. Données : data/cartes-club.js. Tout reste dans le navigateur : rien n'est envoyé au site.
  */
 ( function () {
@@ -18,43 +20,48 @@
 	/* ---- Lexique : traduction d'une technique touchée (même rendu que le Kibon Dan) ---- */
 
 	function cleMot( m ) { return m.toLowerCase(); }
-	var MOTS = {};
-	if ( L ) { Object.keys( L.mots ).forEach( function ( k ) { MOTS[ cleMot( k ) ] = [ k, L.mots[ k ] ]; } ); }
-	/** Expressions connues d'une technique, la plus longue d'abord : [ [ 'Pyon Son Kkeut', 'bout des doigts…' ], … ]. */
-	function decouper( technique ) {
-		var r = technique.split( ' ' ), out = [], n, e;
-		while ( r.length ) {
-			for ( n = r.length; n > 1 && ! MOTS[ cleMot( r.slice( 0, n ).join( ' ' ) ) ]; n-- ) { /* plus court */ }
-			e = MOTS[ cleMot( r.slice( 0, n ).join( ' ' ) ) ];
-			out.push( [ r.slice( 0, n ).join( ' ' ), e ? e[ 1 ] : '' ] );
-			r = r.slice( n );
+	/** Lexique (club ou Kibon FFTDA) : { techniques, fiche( technique ) }, ou null s'il n'est pas chargé. */
+	function lexique( src ) {
+		if ( ! src || ! src.mots || ! src.techniques ) { return null; }
+		var mots = {}, doutes = ( src.doutes || [] ).map( cleMot );
+		Object.keys( src.mots ).forEach( function ( k ) { mots[ cleMot( k ) ] = [ k, src.mots[ k ] ]; } );
+		/** Expressions connues d'une technique, la plus longue d'abord : [ [ 'Pyon Son Kkeut', 'bout des doigts…' ], … ]. */
+		function decouper( technique ) {
+			var r = technique.split( ' ' ), out = [], n, e;
+			while ( r.length ) {
+				for ( n = r.length; n > 1 && ! mots[ cleMot( r.slice( 0, n ).join( ' ' ) ) ]; n-- ) { /* plus court */ }
+				e = mots[ cleMot( r.slice( 0, n ).join( ' ' ) ) ];
+				out.push( [ r.slice( 0, n ).join( ' ' ), e ? e[ 1 ] : '' ] );
+				r = r.slice( n );
+			}
+			return out;
 		}
-		return out;
+		function incertain( technique ) {
+			return decouper( technique ).some( function ( m ) { return doutes.indexOf( cleMot( m[ 0 ] ) ) !== -1; } );
+		}
+		return { techniques: src.techniques, fiche: function ( technique ) {
+			return el( 'div', { class: 'claira-kibon-fiche' }, [
+				el( 'p', { class: 'claira-kibon-fiche-titre' }, [ el( 'b', { text: technique } ), incertain( technique ) ? el( 'em', { class: 'claira-kibon-doute', text: 'à confirmer' } ) : null ] ),
+				el( 'p', { text: src.techniques[ technique ] || '' } ),
+				el( 'ul', {}, decouper( technique ).map( function ( m ) { return el( 'li', {}, [ el( 'b', { text: m[ 0 ] } ), ' : ' + ( m[ 1 ] || '—' ) ] ); } ) )
+			] );
+		} };
 	}
-	function incertain( technique ) {
-		var doutes = ( L.doutes || [] ).map( cleMot );
-		return decouper( technique ).some( function ( m ) { return doutes.indexOf( cleMot( m[ 0 ] ) ) !== -1; } );
-	}
-	function fiche( technique ) {
-		return el( 'div', { class: 'claira-kibon-fiche' }, [
-			el( 'p', { class: 'claira-kibon-fiche-titre' }, [ el( 'b', { text: technique } ), incertain( technique ) ? el( 'em', { class: 'claira-kibon-doute', text: 'à confirmer' } ) : null ] ),
-			el( 'p', { text: L.techniques[ technique ] || '' } ),
-			el( 'ul', {}, decouper( technique ).map( function ( m ) { return el( 'li', {}, [ el( 'b', { text: m[ 0 ] } ), ' : ' + ( m[ 1 ] || '—' ) ] ); } ) )
-		] );
-	}
-	/** Passage : toucher une technique de la grande carte ouvre sa traduction dessous (pas les poomsae). */
+	var LEX_CLUB = lexique( L ), LEX_FFTDA = lexique( window.ClairaKibonLexique );
+	/** Passage : toucher une technique (ou la position de départ) de la grande carte ouvre sa traduction dessous (pas les poomsae). */
 	function rendreTouchable( grande, c ) {
-		if ( ! L || c.g === 'P' ) { return; }
-		var noeuds = Array.prototype.slice.call( grande.querySelectorAll( '.claira-kibon-etapes > span' ) );
+		var lex = c.p === 'F' ? LEX_FFTDA : LEX_CLUB;
+		if ( ! lex || c.g === 'P' ) { return; }
+		var noeuds = [ grande.querySelector( '.claira-kibon-depart' ) ].concat( Array.prototype.slice.call( grande.querySelectorAll( '.claira-kibon-etapes > span' ) ) );
 		var zone = el( 'div', { class: 'claira-kibon-sens', 'aria-live': 'polite' }, [ el( 'p', { class: 'claira-kibon-consigne', text: 'Touche une technique pour voir sa traduction.' } ) ] );
 		grande.parentNode.insertBefore( zone, grande.nextSibling );
-		c.etapes.forEach( function ( e, i ) {
+		[ [ c.depart, 1 ] ].concat( c.etapes ).forEach( function ( e, i ) {
 			var t = e[ 0 ], n = noeuds[ i ];
-			if ( ! n || ! L.techniques[ t ] ) { return; }
+			if ( ! n || ! t || e[ 1 ] === 2 || ! lex.techniques[ t ] ) { return; }
 			function ouvrir() {
 				noeuds.forEach( function ( x ) { x.classList.toggle( 'is-ouvert', x === n ); } );
 				zone.innerHTML = '';
-				zone.appendChild( fiche( t ) );
+				zone.appendChild( lex.fiche( t ) );
 			}
 			n.setAttribute( 'role', 'button' );
 			n.setAttribute( 'tabindex', '0' );
@@ -108,15 +115,25 @@
 		var r = null;
 		Object.keys( D.paliers ).forEach( function ( p ) {
 			var b = D.paliers[ p ][ cat ];
-			if ( acquis <= b[ 0 ] && acquis >= b[ 1 ] ) { r = p; }
+			if ( b && acquis <= b[ 0 ] && acquis >= b[ 1 ] ) { r = p; }
 		} );
 		return r;
 	}
 
-	/** Cartes du jeu : { id: 'M-B3', p, g, n, e, a, etapes }. */
+	/** Cartes du jeu : { id: 'M-B3', p, g, n, e, a, depart, etapes: [ [ texte, 1 position / 2 consigne / 0 ] ] }. */
 	var CARTES = D.cartes.map( function ( c ) {
-		return { id: c.p + '-' + c.g + c.n, p: c.p, g: c.g, n: c.n, e: c.e, a: c.a, etapes: c.et };
+		return { id: c.p + '-' + c.g + c.n, p: c.p, g: c.g, n: c.n, e: c.e, a: c.a, depart: ( D.depart || {} )[ c.g ] || '', etapes: c.et };
 	} );
+	/* Palier F (1.22.0) : les 24 cartes de Kibon FFTDA du 1er Dan, telles quelles (data/kibon-dan.js), Ado-Adulte dès le 3e keup acquis. */
+	var KIBON = window.ClairaKibonDonnees, VERS = { s: 'B', i: 'J', m: 'M' };
+	if ( D.paliers.F && KIBON && KIBON.cartes && KIBON.cartes[ 1 ] ) {
+		Object.keys( VERS ).forEach( function ( k ) {
+			( KIBON.cartes[ 1 ][ k ] || [] ).forEach( function ( s, i ) {
+				CARTES.push( { id: 'F-' + VERS[ k ] + ( i + 1 ), p: 'F', g: VERS[ k ], n: i + 1, e: 0, a: D.paliers.F.a[ 0 ], depart: KIBON.depart[ k ],
+					etapes: s.split( '|' ).map( function ( t ) { return [ t, t.charAt( 0 ) === '(' ? 2 : ( /SEUGUI$/.test( t ) ? 1 : 0 ) ]; } ) } );
+			} );
+		} );
+	}
 
 	/** Cartes tirables : palier du candidat, toutes les techniques acquises. */
 	function tirables( cat, acquis, g ) {
@@ -160,16 +177,16 @@
 			];
 		}
 		return [
-			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: 'Carte du club – ' + D.paliers[ c.p ].nom } ), el( 'span', { text: D.groupes[ c.g ] } ) ] ),
-			el( 'span', { class: 'claira-kibon-depart', text: c.g + c.n } ),
+			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: c.p === 'F' ? 'Carte FFTDA – Kibon 1er Dan' : 'Carte du club – ' + D.paliers[ c.p ].nom } ), el( 'span', { text: D.groupes[ c.g ] } ) ] ),
+			el( 'span', { class: 'claira-kibon-depart', text: c.g + c.n + ( c.depart ? '. ' + c.depart : '' ) } ),
 			el( 'span', { class: 'claira-kibon-etapes' }, c.etapes.map( function ( e ) {
-				return el( 'span', { class: e[ 1 ] ? 'est-position' : '', text: e[ 0 ] } );
+				return el( 'span', { class: e[ 1 ] === 1 ? 'est-position' : ( e[ 1 ] === 2 ? 'est-consigne' : '' ), text: e[ 0 ] } );
 			} ) )
 		];
 	}
 	function recto( c, plus ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-recto ' + ( plus || '' ) }, contenu( c ) ); }
 	function lecture( c ) {
-		return c.g === 'P' ? 'Poomsae : ' + c.nom + ( c.partie ? ', ' + c.partie : '' ) : D.groupes[ c.g ] + ', carte ' + c.g + c.n + ' : ' + c.etapes.map( function ( e ) { return e[ 0 ]; } ).join( ', ' );
+		return c.g === 'P' ? 'Poomsae : ' + c.nom + ( c.partie ? ', ' + c.partie : '' ) : D.groupes[ c.g ] + ', carte ' + c.g + c.n + ' : ' + ( c.depart ? c.depart + ', ' : '' ) + c.etapes.map( function ( e ) { return e[ 0 ]; } ).join( ', ' );
 	}
 	function carteRetournable( c, texte, label ) {
 		return el( 'button', { type: 'button', class: 'claira-kibon-carte g-' + COULEUR[ c.g ], 'aria-label': label || ( COURT[ c.g ] + ', carte face cachée' ) }, [
@@ -239,7 +256,8 @@
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours. Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
-				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae.' ],
+				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. Ado, Adulte à partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae.' ],
+				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];
 			return el( 'details', { class: 'claira-kibon-aide' }, [ el( 'summary', { text: '💡 Comment ça marche ?' } ),
@@ -278,7 +296,9 @@
 				el( 'span', { class: 'claira-kibon-jauge' }, [ el( 'span', { style: 'width:' + Math.round( 100 * sues / Math.max( 1, toutes.length ) ) + '%' } ) ] ),
 				el( 'span', { text: sues + ' carte' + ( sues > 1 ? 's' : '' ) + ' sue' + ( sues > 1 ? 's' : '' ) + ' sur ' + toutes.length } )
 			] ) );
-			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: 'Cartes du club, composées avec les techniques des cahiers techniques et les positions des Taegeuk, sur le modèle des cartes de Kibon de la FFTDA. Entraînement libre : ce n’est pas le tirage officiel du passage.' } ) );
+			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: p === 'F'
+				? 'Cartes de Kibon du 1er Dan de la FFTDA (fftda.fr, Réglementation), pour préparer la ceinture noire ; poomsae du club. Traductions écrites par le club. Entraînement libre : ce n’est pas le tirage officiel du passage.'
+				: 'Cartes du club, composées avec les techniques des cahiers techniques et les positions des Taegeuk, sur le modèle des cartes de Kibon de la FFTDA. Entraînement libre : ce n’est pas le tirage officiel du passage.' } ) );
 		}
 
 		/* Tirage d'un coup. */

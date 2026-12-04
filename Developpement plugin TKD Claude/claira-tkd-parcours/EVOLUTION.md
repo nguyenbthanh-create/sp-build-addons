@@ -1,5 +1,12 @@
 # Evolution log
 
+## 2026-12-04 — Cartes keup : départ Tchoumbi Seugui et Kibon FFTDA dès le 3e keup (v1.22.0, test le 04/12/2026)
+
+Demande de l'utilisateur du 04/12/2026.
+- Chaque carte du club commence par Tchoumbi Seugui (Kyorugui Tchoumbi Seugui pour les jambes), comme les cartes FFTDA ; la position de départ se touche pour sa traduction.
+- Ado-Adulte, 3e keup acquis (2e et 1er keup visés) : nouveau palier « Kibon FFTDA (1er Dan) », les 24 cartes FFTDA du 1er Dan (data/kibon-dan.js) à la place de celles du club, 2 + 2 + 2 et 1 poomsae du club ; traduction par le lexique du Kibon. Rouges Ado-Adulte : 5e et 4e keup acquis. Enfants inchangés.
+- Pas encore : cartes avec Tchoumjoum Seugui (proposition à valider).
+
 ## 2026-12-04 — Traduction au toucher sur les cartes keup (v1.21.0, test puis prod le 04/12/2026)
 
 Demande de l'utilisateur (constat sur tablette) : les cartes keup n'avaient aucune traduction. Nouveau lexique `data/cartes-club-lexique.js` (34 techniques des cartes, orthographe des cahiers du club, mêmes sens que le Kibon), rédigé pour le club, à relire par un entraîneur ; « à confirmer » : Ap paldolegui, Nare. Pendant le passage (carte en grand), toucher une ligne affiche la traduction et le mot à mot dessous, comme sur les cartes Dan. Mode d'emploi complété.

@@ -14,11 +14,16 @@ window.ClairaCartesClub = {
 	// Premier passage sans grade acquis : on reprend le tirage d'un autre grade visé (03/12/2026, demande de l'utilisateur :
 	// 10e keup Blanche = tirage du 9e keup ; Enfant : 16e keup Blanche = tirage du 15e keup).
 	reprend: { e: { 16: 15 }, a: { 10: 9 } },
+	// Position de départ de chaque carte (1.22.0), comme les cartes de Kibon de la FFTDA : garde de combat pour les jambes.
+	depart: { B: 'Tchoumbi Seugui', J: 'Kyorugui Tchoumbi Seugui', M: 'Tchoumbi Seugui' },
 	// Palier selon le keup ACQUIS (de, à) et cartes tirées par groupe (BJ = une seule carte, bras ou jambes).
+	// F (1.22.0, choix de l'utilisateur du 04/12/2026) : Ado-Adulte à partir du 3e keup acquis, futurs candidats au
+	// 1er Dan : les cartes de Kibon FFTDA du 1er Dan (data/kibon-dan.js) remplacent celles du club ; pas pour les Enfants.
 	paliers: {
 		D: { nom: 'Débutant', e: [ 16, 14 ], a: [ 10, 9 ], tirage: { BJ: 1 }, poomsae: 0 },
 		M: { nom: 'Milieu', e: [ 13, 8 ], a: [ 8, 6 ], tirage: { B: 1, J: 1, M: 1 }, poomsae: 1 },
-		R: { nom: 'Rouges', e: [ 7, 2 ], a: [ 5, 2 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1 }
+		R: { nom: 'Rouges', e: [ 7, 2 ], a: [ 5, 4 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1 },
+		F: { nom: 'Kibon FFTDA (1er Dan)', e: null, a: [ 3, 2 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1 }
 	},
 	allersRetours: 2,
 	// Poomsae d'après les cahiers : [ keup où il est acquis, n° du Taegeuk, partie ('' = entier) ].
