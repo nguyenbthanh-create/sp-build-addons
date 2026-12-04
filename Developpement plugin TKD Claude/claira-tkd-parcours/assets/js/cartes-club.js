@@ -450,7 +450,7 @@
 				app.appendChild( el( 'h4', { class: 'claira-kibon-titre g-' + COULEUR[ g ], text: D.groupes[ g ] || 'Poomsae' } ) );
 				app.appendChild( el( 'div', { class: 'claira-kibon-main claira-cartes-liste' }, l.map( function ( c ) {
 					var etat = etats[ c.id ];
-					return el( 'div', { class: 'claira-kibon-grande g-' + COULEUR[ c.g ] + ( etat === 1 ? ' is-sue' : '' ) }, [ recto( c, 'est-seule' ),
+					return el( 'div', { class: 'claira-cartes-tuile g-' + COULEUR[ c.g ] + ( etat === 1 ? ' is-sue' : '' ) }, [ recto( c, 'est-seule' ),
 						etat === undefined ? null : el( 'p', { class: 'claira-cartes-etat', text: etat ? '✔ sue' : '↻ à revoir' } ) ] );
 				} ) ) );
 			} );

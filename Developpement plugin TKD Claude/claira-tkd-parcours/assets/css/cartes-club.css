@@ -2,8 +2,10 @@
 .g-p { --kb: #D4000F; --kb-encre: #fff; }
 .claira-cartes-vise { margin: 0 0 10px; }
 .claira-cartes-vise select { margin-left: 6px; }
-.claira-cartes-liste .claira-kibon-grande { width: 100%; }
-.claira-cartes-liste .claira-kibon-grande.is-sue { opacity: .7; }
+/* Liste des cartes possibles (1.23.2) : petites cartes de la même taille que « Toutes les cartes » de l'onglet Dan. */
+.claira-cartes-tuile { display: flex; flex-direction: column; min-height: 290px; border-radius: 10px; }
+.claira-cartes-tuile .claira-kibon-recto.est-seule { flex: 1; }
+.claira-cartes-tuile.is-sue { opacity: .7; }
 .claira-cartes-etat { margin: 4px 0 0; text-align: center; font-size: .85em; color: #6b6b6b; }
 /* Pastille de la ceinture du grade visé (1.19.2) */
 .claira-cartes-vise { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
