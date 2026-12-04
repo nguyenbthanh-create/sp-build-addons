@@ -26,8 +26,14 @@ window.ClairaCartesClub = {
 		D: { nom: 'Débutant', e: [ 16, 14 ], a: [ 10, 9 ], tirage: { BJ: 1 }, poomsae: 0 },
 		M: { nom: 'Milieu', e: [ 13, 8 ], a: [ 8, 6 ], tirage: { B: 1, J: 1, M: 1 }, poomsae: 1 },
 		R: { nom: 'Rouges', e: [ 7, 2 ], a: [ 5, 4 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1 },
-		F: { nom: 'Kibon FFTDA (1er Dan)', e: null, a: [ 3, 2 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1, allersRetours: 4 } // comme l'examen Dan (1.23.0)
+		F: { nom: 'Kibon FFTDA (1er Dan)', e: null, a: [ 3, 2 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1, allersRetours: 4 }, // comme l'examen Dan (1.23.0)
+		// K (1.24.0) : Poom visé (Enfant), palier choisi par le grade visé et non par le keup acquis (voir poom).
+		K: { nom: 'Kibon FFTDA (Poom)', e: null, a: null, tirage: {}, poomsae: 0, allersRetours: 4 }
 	},
+	// Enfant, grades visés après le 1er keup (1.24.0, choix de l'utilisateur du 04/12/2026) : valeurs 0, -1, -2 dans la liste.
+	// Les 24 cartes FFTDA du 1er Dan pour les trois, titre « Kibon – Il Poom »… ; poomsae de l'examen du Dan correspondant
+	// (Il Poom = 1er Dan, Y Poom = 2e Dan, Sam Poom = 3e Dan), comme l'onglet « Ceintures noires ».
+	poom: [ 'Il Poom', 'Y Poom', 'Sam Poom' ],
 	allersRetours: 2,
 	// Poomsae d'après les cahiers : [ keup où il est acquis, n° du Taegeuk, partie ('' = entier) ].
 	// Un poomsae partiel est remplacé par le poomsae entier dès qu'il est acquis.

@@ -103,7 +103,9 @@
 	function ecrire( v ) { try { window.localStorage.setItem( CLE, JSON.stringify( v ) ); } catch ( e ) { /* stockage indisponible */ } }
 	function vibrer( d ) { try { if ( navigator.vibrate ) { navigator.vibrate( d ); } } catch ( e ) { /* rien */ } }
 	function calme() { try { return window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches; } catch ( e ) { return false; } }
-	function nomKeup( k ) { return k === 1 ? '1er keup' : k + 'e keup'; }
+	function nomKeup( k ) { return k <= 0 ? ( D.poom || [] )[ -k ] : ( k === 1 ? '1er keup' : k + 'e keup' ); }
+	/** Plus petit grade visé de la liste : 1er keup, ou Sam Poom (-2) chez les Enfants (1.24.0). */
+	function viseMin( cat ) { return cat === 'e' && D.poom ? 1 - D.poom.length : 1; }
 	/* Couleurs des ceintures (1.19.2) : pastille dans la liste (emoji) et à côté (rond dessiné). */
 	var TEINTE = { blanc: [ '⚪', '#ffffff' ], jaune: [ '🟡', '#f5c518' ], orange: [ '🟠', '#f28c28' ], vert: [ '🟢', '#2e9e44' ],
 		violet: [ '🟣', '#7b3fa0' ], bleu: [ '🔵', '#1f5fbf' ], rouge: [ '🔴', '#d4000f' ], noir: [ '⚫', '#111111' ] };
@@ -159,10 +161,34 @@
 	function base( cat, vise ) { return ( D.reprend && D.reprend[ cat ] && D.reprend[ cat ][ vise ] ) || vise; }
 
 	function programme( cat, vise ) {
+		if ( vise <= 0 ) { return programmePoom( -vise ); }
 		var acquis = base( cat, vise ) + 1, p = palierDe( cat, acquis ), l = [];
 		if ( ! p ) { return l; }
 		Object.keys( D.paliers[ p ].tirage ).forEach( function ( g ) { l.push( [ g, D.paliers[ p ].tirage[ g ], tirables( cat, acquis, g ) ] ); } );
 		if ( D.paliers[ p ].poomsae ) { l.push( [ 'P', D.paliers[ p ].poomsae, poomsaeAcquis( cat, acquis ) ] ); }
+		return l;
+	}
+	/** Poom visé (1.24.0) : 2 + 2 + 2 cartes FFTDA du 1er Dan sous le titre du Poom, puis les poomsae de l'examen du Dan
+	    correspondant (Il Poom = 1er Dan…), un éventail par poomsae : [ 'P', 1, possibles, 'Poomsae – Imposé' ]. */
+	function programmePoom( i ) {
+		var titre = 'Kibon – ' + D.poom[ i ], l = [];
+		[ 'B', 'J', 'M' ].forEach( function ( g ) {
+			l.push( [ g, 2, CARTES.filter( function ( c ) { return c.p === 'F' && c.g === g; } ).map( function ( c ) {
+				var x = {};
+				Object.keys( c ).forEach( function ( k ) { x[ k ] = c[ k ]; } );
+				x.titre = titre;
+				return x;
+			} ) ] );
+		} );
+		if ( window.ClairaKibon && window.ClairaKibon.tirerPoomsae ) {
+			window.ClairaKibon.tirerPoomsae( i + 1 ).forEach( function ( e ) {
+				l.push( [ 'P', 1, e.parmi.map( function ( k ) {
+					var t = /^t(\d)$/.exec( k );
+					return { id: 'PD-' + k, p: 'P', g: 'P', n: t ? +t[ 1 ] : 0, cle: k, partie: e.role, titre: 'Examen – ' + D.poom[ i ],
+						nom: t ? 'Taegeuk ' + t[ 1 ] + ' Jang (' + JANG[ +t[ 1 ] ] + ' Jang)' : k.charAt( 0 ).toUpperCase() + k.slice( 1 ) };
+				} ), 'Poomsae – ' + e.role ] );
+			} );
+		}
 		return l;
 	}
 
@@ -171,14 +197,15 @@
 	function contenu( c ) {
 		if ( c.g === 'P' ) {
 			return [
-				el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: 'Carte du club' } ), el( 'span', { text: 'Poomsae' } ) ] ),
-				el( 'span', { class: 'claira-kibon-depart', text: 'Poomsae tiré' } ),
-				el( 'span', { class: 'claira-kibon-etapes' }, [ el( 'span', { text: c.nom } ), c.partie ? el( 'span', { class: 'est-consigne', text: c.partie } ) : null ] )
+				// Poomsae de l'examen d'un Poom (1.24.0) : titre du Poom, rôle (Imposé, Tiré au sort) en tête.
+				el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: c.titre || 'Carte du club' } ), el( 'span', { text: 'Poomsae' } ) ] ),
+				el( 'span', { class: 'claira-kibon-depart', text: c.titre ? 'Poomsae ' + c.partie.toLowerCase() : 'Poomsae tiré' } ),
+				el( 'span', { class: 'claira-kibon-etapes' }, [ el( 'span', { text: c.nom } ), c.partie && ! c.titre ? el( 'span', { class: 'est-consigne', text: c.partie } ) : null ] )
 			];
 		}
 		return [
 			// Cartes FFTDA (1.23.1) : écrites exactement comme dans l'onglet Dan (kibon-dan.js), sans la lettre du groupe.
-			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: c.p === 'F' ? 'Kibon – 1er Dan' : 'Carte du club – ' + D.paliers[ c.p ].nom } ), el( 'span', { text: c.groupe || D.groupes[ c.g ] } ) ] ),
+			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: c.titre || ( c.p === 'F' ? 'Kibon – 1er Dan' : 'Carte du club – ' + D.paliers[ c.p ].nom ) } ), el( 'span', { text: c.groupe || D.groupes[ c.g ] } ) ] ),
 			el( 'span', { class: 'claira-kibon-depart', text: ( c.p === 'F' ? '' : c.g ) + c.n + ( c.depart ? '. ' + c.depart : '' ) } ),
 			el( 'span', { class: 'claira-kibon-etapes' }, c.etapes.map( function ( e ) {
 				return el( 'span', { class: e[ 1 ] === 1 ? 'est-position' : ( e[ 1 ] === 2 ? 'est-consigne' : '' ), text: e[ 0 ] } );
@@ -203,7 +230,7 @@
 	function monter( conteneur, options ) {
 		var memo = lire();
 		var cat = memo.cat === 'a' ? 'a' : 'e';
-		var vise = memo.vise >= 1 && memo.vise <= D.vises[ cat ] ? memo.vise : D.vises[ cat ];
+		var vise = memo.vise >= viseMin( cat ) && memo.vise <= D.vises[ cat ] ? memo.vise : D.vises[ cat ];
 		var etats = memo.etats || {};
 		// Arrivée depuis l'application du club (1.19.1) : #cartes=e (Enfant) ou #cartes=a (Ado, Adulte), grade visé
 		// facultatif (#cartes=e-7). Les grades de sp_build ne suivent pas la numérotation des cahiers : l'application
@@ -257,7 +284,7 @@
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours (4 pour les cartes FFTDA, comme à l’examen Dan). Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
-				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. Ado, Adulte à partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae.' ],
+				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. Ado, Adulte à partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
 				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];
@@ -270,18 +297,19 @@
 			var choix = el( 'div', { class: 'claira-kibon-dans', role: 'group', 'aria-label': 'Catégorie' } );
 			Object.keys( D.categories ).forEach( function ( k ) {
 				choix.appendChild( el( 'button', { type: 'button', class: k === cat ? 'is-actif' : '', 'aria-pressed': k === cat ? 'true' : 'false', text: D.categories[ k ], onclick: function () {
-					cat = k; if ( vise > D.vises[ cat ] ) { vise = D.vises[ cat ]; } sauver(); accueil();
+					cat = k; if ( vise > D.vises[ cat ] || vise < viseMin( cat ) ) { vise = D.vises[ cat ]; } sauver(); accueil();
 				} } ) );
 			} );
 			app.appendChild( choix );
 			var liste = el( 'select', { class: 'claira-qcm-select', id: 'claira-cartes-grade', onchange: function () { vise = +liste.value; sauver(); accueil(); } } );
-			for ( var k = D.vises[ cat ]; k >= 1; k-- ) { liste.appendChild( el( 'option', { value: String( k ), selected: k === vise, text: libelle( k ) } ) ); }
+			for ( var k = D.vises[ cat ]; k >= viseMin( cat ); k-- ) { liste.appendChild( el( 'option', { value: String( k ), selected: k === vise, text: libelle( k ) } ) ); }
 			app.appendChild( el( 'p', { class: 'claira-cartes-vise' }, [ el( 'label', { for: 'claira-cartes-grade' }, [ 'Grade que je passe :' ] ), el( 'span', { class: 'claira-cartes-choix' }, [ liste, pastille( vise ) ] ) ] ) );
 			if ( base( cat, vise ) !== vise ) { app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Premier passage : les cartes reprennent le tirage du ' + nomKeup( base( cat, vise ) ) + '.' } ) ); }
 
-			var prog = programme( cat, vise ), p = palierDe( cat, base( cat, vise ) + 1 );
+			var prog = programme( cat, vise ), p = vise <= 0 ? 'K' : palierDe( cat, base( cat, vise ) + 1 ), nb = {};
+			prog.forEach( function ( x ) { nb[ x[ 0 ] ] = ( nb[ x[ 0 ] ] || 0 ) + x[ 1 ]; } );
 			app.appendChild( el( 'p', {}, [ el( 'b', { text: 'Palier ' + D.paliers[ p ].nom + ' : ' } ),
-				prog.map( function ( x ) { return x[ 1 ] + ' ' + COURT[ x[ 0 ] ].toLowerCase() + ( x[ 1 ] > 1 && x[ 0 ] === 'M' ? 's' : '' ); } ).join( ', ' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
+				Object.keys( nb ).map( function ( g ) { return nb[ g ] + ' ' + COURT[ g ].toLowerCase() + ( nb[ g ] > 1 && g === 'M' ? 's' : '' ); } ).join( ', ' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
 			app.appendChild( aide() );
 			var toutes = [];
 			prog.forEach( function ( x ) { toutes = toutes.concat( x[ 2 ] ); } );
@@ -297,7 +325,9 @@
 				el( 'span', { class: 'claira-kibon-jauge' }, [ el( 'span', { style: 'width:' + Math.round( 100 * sues / Math.max( 1, toutes.length ) ) + '%' } ) ] ),
 				el( 'span', { text: sues + ' carte' + ( sues > 1 ? 's' : '' ) + ' sue' + ( sues > 1 ? 's' : '' ) + ' sur ' + toutes.length } )
 			] ) );
-			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: p === 'F'
+			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: p === 'K'
+				? 'Cartes de Kibon du 1er Dan de la FFTDA (fftda.fr, Réglementation) et poomsae de l’examen Dan correspondant, comme l’onglet « Ceintures noires ». Traductions écrites par le club. Entraînement libre : ce n’est pas le tirage officiel du passage.'
+				: p === 'F'
 				? 'Cartes de Kibon du 1er Dan de la FFTDA (fftda.fr, Réglementation), pour préparer la ceinture noire ; poomsae du club. Traductions écrites par le club. Entraînement libre : ce n’est pas le tirage officiel du passage.'
 				: 'Cartes du club, composées avec les techniques des cahiers techniques et les positions des Taegeuk, sur le modèle des cartes de Kibon de la FFTDA. Entraînement libre : ce n’est pas le tirage officiel du passage.' } ) );
 		}
@@ -326,7 +356,7 @@
 			prog.forEach( function ( x ) {
 				var g = x[ 0 ], besoin = Math.min( x[ 1 ], x[ 2 ].length ), pris = 0;
 				var zone = el( 'div', { class: 'claira-kibon-eventail is-melange' } );
-				var titre = el( 'h4', { class: 'claira-kibon-titre g-' + COULEUR[ g === 'BJ' ? 'B' : g ] }, [ g === 'BJ' ? 'Bras ou jambes' : ( D.groupes[ g ] || 'Poomsae' ), el( 'span', { text: ' 0 / ' + besoin } ) ] );
+				var titre = el( 'h4', { class: 'claira-kibon-titre g-' + COULEUR[ g === 'BJ' ? 'B' : g ] }, [ x[ 3 ] || ( g === 'BJ' ? 'Bras ou jambes' : ( D.groupes[ g ] || 'Poomsae' ) ), el( 'span', { text: ' 0 / ' + besoin } ) ] );
 				melanger( x[ 2 ] ).forEach( function ( c, rang ) {
 					var b = carteRetournable( c, '?', COURT[ g ] + ', carte cachée ' + ( rang + 1 ) );
 					b.style.setProperty( '--rang', rang );

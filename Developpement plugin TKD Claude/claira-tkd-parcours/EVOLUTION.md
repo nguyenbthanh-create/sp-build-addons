@@ -1,5 +1,12 @@
 # Evolution log
 
+## 2026-12-04 — Cartes keup : Il, Y et Sam Poom chez les Enfants (v1.24.0, test le 04/12/2026)
+
+Choix de l'utilisateur du 04/12/2026.
+- La liste des grades Enfant continue après le 1er keup : Il Poom, Y Poom, Sam Poom.
+- Poom visé : les 24 cartes FFTDA du 1er Dan pour les trois (2 + 2 + 2, 4 allers-retours), titre « Kibon – Il Poom », « Kibon – Y Poom », « Kibon – Sam Poom ».
+- Poomsae comme l'onglet Dan, examen du Dan correspondant : Il Poom = Taegeuk 8 imposé + 1 tiré (1 à 7) ; Y Poom = Koryo + 1 tiré (1 à 8) ; Sam Poom = Koryo, Keumgang + 1 tiré (1 à 8). Cartes « Examen – … Poom ».
+
 ## 2026-12-04 — Cartes keup : Tchoumjoum Seugui et 4 allers-retours FFTDA (v1.23.0, test puis prod le 04/12/2026)
 
 Choix de l'utilisateur du 04/12/2026.
