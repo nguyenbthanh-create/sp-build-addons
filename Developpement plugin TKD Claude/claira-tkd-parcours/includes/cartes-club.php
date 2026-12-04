@@ -29,10 +29,22 @@ function claira_tkd_cartes_club_couleurs() {
 		if ( claira_tkd_grade_est_baby( $g->ID ) ) {
 			continue;
 		}
-		if ( ! preg_match( '/^\s*(\d{1,2})\s*(e|er)\b(?!.*(dan|poom))/i', (string) get_post_meta( $g->ID, '_claira_tkd_keup_rank', true ), $m ) ) {
+		$rang = (string) get_post_meta( $g->ID, '_claira_tkd_keup_rank', true );
+		// Poom (1.24.1, Enfant seulement) : clés 0, -1, -2 comme la liste de l'écran (Il, Y ou Yi, Sam Poom). Les grades
+		// s'appellent tous « Rouge / Noire » : étoiles ajoutées comme pour les ceintures rouges (Y Poom ★, Sam Poom ★★).
+		$poom = preg_match( '/^\s*(il|yi|y|sam)\s*-?\s*poom\b/i', $rang, $p ) ? array( 'il' => 0, 'yi' => 1, 'y' => 1, 'sam' => 2 )[ strtolower( $p[1] ) ] : null;
+		if ( null !== $poom ) {
+			if ( ! has_term( 'Enfant', 'tkd_age_group', $g->ID ) ) {
+				continue;
+			}
+			$m = array( 1 => -$poom );
+		} elseif ( ! preg_match( '/^\s*(\d{1,2})\s*(e|er)\b(?!.*(dan|poom))/i', $rang, $m ) ) {
 			continue;
 		}
 		list( $nom, $etoiles ) = claira_tkd_split_grade_stars( get_the_title( $g ) );
+		if ( null !== $poom && '' === $etoiles ) {
+			$etoiles = str_repeat( '★', $poom );
+		}
 		$couleurs = array();
 		foreach ( preg_split( '~\s*/\s*~', strtolower( remove_accents( $nom ) ) ) as $mot ) {
 			foreach ( array( 'blanc', 'jaune', 'orange', 'vert', 'violet', 'bleu', 'rouge', 'noir' ) as $c ) {
@@ -46,7 +58,7 @@ function claira_tkd_cartes_club_couleurs() {
 		if ( has_term( 'Enfant', 'tkd_age_group', $g->ID ) ) {
 			$out['e'][ (int) $m[1] ] = $v;
 		}
-		if ( has_term( array( 'Adolescent', 'Adulte' ), 'tkd_age_group', $g->ID ) ) {
+		if ( null === $poom && has_term( array( 'Adolescent', 'Adulte' ), 'tkd_age_group', $g->ID ) ) {
 			$out['a'][ (int) $m[1] ] = $v;
 		}
 	}
