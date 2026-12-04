@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-04 — Cartes Dan (Kibon) publiques (v1.20.0, test le 04/12/2026)
+## 2026-12-04 — Cartes Dan (Kibon) publiques (v1.20.0, test puis prod le 04/12/2026)
 
 Demande de l'utilisateur : le tirage des cartes Dan n'a rien de réservé, il peut servir aux adhérents d'autres clubs. Le Kibon (tirage, lexique, quiz, poomsae de l'examen) devient l'onglet « Ceintures noires (Dan) » de la page publique `[claira_cartes_club]`, à côté de « Grades keup ». Titre par défaut du shortcode : « Cartes de révision ». La page du QCM garde son onglet « Kibon et poomsae », qui renvoie vers la page publique ; un ancien lien de tirage `#kibon=…` y est redirigé. Le lien « Copier le lien du tirage » de l'admin pointe vers la page publique. Le QCM (module B) reste réservé.
 
