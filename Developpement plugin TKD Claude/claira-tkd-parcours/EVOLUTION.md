@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-04 — Traduction au toucher sur les cartes keup (v1.21.0, test le 04/12/2026)
+
+Demande de l'utilisateur (constat sur tablette) : les cartes keup n'avaient aucune traduction. Nouveau lexique `data/cartes-club-lexique.js` (34 techniques des cartes, orthographe des cahiers du club, mêmes sens que le Kibon), rédigé pour le club, à relire par un entraîneur ; « à confirmer » : Ap paldolegui, Nare. Pendant le passage (carte en grand), toucher une ligne affiche la traduction et le mot à mot dessous, comme sur les cartes Dan. Mode d'emploi complété.
+
 ## 2026-12-04 — Cartes Dan (Kibon) publiques (v1.20.0, test puis prod le 04/12/2026)
 
 Demande de l'utilisateur : le tirage des cartes Dan n'a rien de réservé, il peut servir aux adhérents d'autres clubs. Le Kibon (tirage, lexique, quiz, poomsae de l'examen) devient l'onglet « Ceintures noires (Dan) » de la page publique `[claira_cartes_club]`, à côté de « Grades keup ». Titre par défaut du shortcode : « Cartes de révision ». La page du QCM garde son onglet « Kibon et poomsae », qui renvoie vers la page publique ; un ancien lien de tirage `#kibon=…` y est redirigé. Le lien « Copier le lien du tirage » de l'admin pointe vers la page publique. Le QCM (module B) reste réservé.
