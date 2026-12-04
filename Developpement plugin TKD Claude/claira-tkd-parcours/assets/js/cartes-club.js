@@ -398,7 +398,34 @@
 			var g = {};
 			try { g = JSON.parse( n.getAttribute( 'data-grades' ) || '{}' ); } catch ( e ) { /* sans couleurs */ }
 			monter( n, { videos: v, grades: g } );
+			onglets( n );
 		} );
+	}
+
+	/* Kibon de l'examen Dan (1.20.0) : onglet « Ceintures noires » à côté des keups, monté par kibon-dan.js.
+	   Lien partagé #kibon=… (tirage) : on arrive sur cet onglet. */
+	function onglets( keup ) {
+		var dan = keup.parentNode.querySelector( '.claira-cartes-dan-app' );
+		if ( ! dan || ! window.ClairaKibon ) { return; }
+		var v = {};
+		try { v = JSON.parse( dan.getAttribute( 'data-videos' ) || '{}' ); } catch ( e ) { /* sans vidéo */ }
+		var liste = [ [ 'keup', 'Grades keup', keup ], [ 'dan', 'Ceintures noires (Dan)', dan ] ];
+		var barre = el( 'div', { class: 'claira-qcm-onglets', role: 'tablist' } );
+		function ouvrir( id ) {
+			liste.forEach( function ( o, i ) {
+				var oui = o[ 0 ] === id;
+				barre.children[ i ].classList.toggle( 'is-actif', oui );
+				barre.children[ i ].setAttribute( 'aria-selected', oui ? 'true' : 'false' );
+				o[ 2 ].hidden = ! oui;
+			} );
+		}
+		liste.forEach( function ( o ) {
+			o[ 2 ].setAttribute( 'role', 'tabpanel' );
+			barre.appendChild( el( 'button', { type: 'button', role: 'tab', text: o[ 1 ], onclick: function () { ouvrir( o[ 0 ] ); } } ) );
+		} );
+		keup.parentNode.insertBefore( barre, keup );
+		window.ClairaKibon.monter( dan, { videos: v } );
+		ouvrir( window.ClairaKibon.demande() ? 'dan' : 'keup' );
 	}
 	if ( document.readyState === 'loading' ) { document.addEventListener( 'DOMContentLoaded', init ); } else { init(); }
 }() );

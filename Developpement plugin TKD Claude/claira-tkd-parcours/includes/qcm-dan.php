@@ -284,6 +284,8 @@ function claira_tkd_qcm_shortcode( $atts ) {
 		'restNonce' => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 		// Vidéos du Kibon et des poomsae (includes/kibon-dan.php).
 		'videos'    => claira_tkd_kibon_videos(),
+		// Kibon public depuis 1.20.0 : l'onglet renvoie à la page des cartes de révision (vide = Kibon ici, comme avant).
+		'cartesUrl' => function_exists( 'claira_tkd_cartes_club_page_url' ) ? claira_tkd_cartes_club_page_url() : '',
 	);
 
 	$code = isset( $_GET['examen'] ) ? sanitize_key( wp_unslash( $_GET['examen'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lecture seule d'un lien partagé.
@@ -435,7 +437,7 @@ function claira_tkd_qcm_render_admin_page() {
 
 		<h2 id="claira-kibon"><?php esc_html_e( 'Kibon et poomsae (module A)', 'claira-tkd-parcours' ); ?></h2>
 		<p class="description"><?php esc_html_e( "Cartes de Kibon du 1er au 5e Dan : tirage au sort à projeter, à envoyer par lien ou à faire passer, et cartes à imprimer. Le lien ouvre l'onglet Kibon de la page du site.", 'claira-tkd-parcours' ); ?></p>
-		<div class="claira-kibon-admin claira-qcm" data-page="<?php echo esc_url( $page_url ); ?>" data-videos="<?php echo esc_attr( wp_json_encode( claira_tkd_kibon_videos() ) ); ?>"></div>
+		<div class="claira-kibon-admin claira-qcm" data-page="<?php echo esc_url( claira_tkd_cartes_club_page_url() ?: $page_url ); ?>" data-videos="<?php echo esc_attr( wp_json_encode( claira_tkd_kibon_videos() ) ); ?>"></div>
 		<?php claira_tkd_kibon_formulaire(); ?>
 
 		<form id="claira-qcm-form-enregistrer" method="post" action="<?php echo esc_url( claira_tkd_qcm_admin_url() ); ?>" hidden>

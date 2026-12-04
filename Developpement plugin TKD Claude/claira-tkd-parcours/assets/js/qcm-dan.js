@@ -1151,7 +1151,15 @@
 		}
 		accueilExamen();
 		revision( moteur, panneaux.theme );
-		if ( panneaux.kibon ) { window.ClairaKibon.monter( panneaux.kibon, { videos: cfg.videos } ); }
+		// Kibon public depuis 1.20.0 : il vit sur la page des cartes de révision ; ici, un lien vers elle,
+		// et un ancien lien de tirage partagé (#kibon=…) y est renvoyé.
+		if ( panneaux.kibon && cfg.cartesUrl ) {
+			if ( window.ClairaKibon.demande() ) { window.location.replace( cfg.cartesUrl.split( '#' )[ 0 ] + window.location.hash ); return; }
+			panneaux.kibon.appendChild( el( 'div', { class: 'claira-qcm-accueil' }, [
+				el( 'p', { text: 'Le tirage des cartes de Kibon, le lexique, le quiz et les poomsae de l’examen sont maintenant sur la page publique des cartes de révision, onglet « Ceintures noires (Dan) ».' } ),
+				el( 'p', {}, [ el( 'a', { class: 'claira-qcm-btn claira-qcm-btn-principal', href: cfg.cartesUrl.split( '#' )[ 0 ] + '#kibon', text: '🎴 Ouvrir les cartes Dan' } ) ] )
+			] ) );
+		} else if ( panneaux.kibon ) { window.ClairaKibon.monter( panneaux.kibon, { videos: cfg.videos } ); }
 
 		function ouvrir( id ) {
 			Array.prototype.forEach.call( barre.children, function ( b ) {

@@ -54,8 +54,8 @@ function claira_tkd_cartes_club_couleurs() {
 
 function claira_tkd_cartes_club_shortcode( $atts ) {
 	$atts = shortcode_atts( array(
-		'titre'      => __( 'Cartes de révision des keups', 'claira-tkd-parcours' ),
-		'sous_titre' => __( 'Tire tes cartes comme au passage de grade et entraîne-toi', 'claira-tkd-parcours' ),
+		'titre'      => __( 'Cartes de révision', 'claira-tkd-parcours' ),
+		'sous_titre' => __( 'Keups et ceintures noires : tire tes cartes comme à l’examen et entraîne-toi', 'claira-tkd-parcours' ),
 	), $atts, 'claira_cartes_club' );
 
 	$v = CLAIRA_TKD_PLUGIN_VERSION;
@@ -63,7 +63,12 @@ function claira_tkd_cartes_club_shortcode( $atts ) {
 	wp_enqueue_style( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/css/kibon-dan.css', array( 'claira-tkd-qcm' ), $v );
 	wp_enqueue_style( 'claira-tkd-cartes-club', CLAIRA_TKD_PLUGIN_URL . 'assets/css/cartes-club.css', array( 'claira-tkd-kibon' ), $v );
 	wp_enqueue_script( 'claira-tkd-cartes-club-donnees', CLAIRA_TKD_PLUGIN_URL . 'data/cartes-club.js', array(), $v, true );
-	wp_enqueue_script( 'claira-tkd-cartes-club', CLAIRA_TKD_PLUGIN_URL . 'assets/js/cartes-club.js', array( 'claira-tkd-cartes-club-donnees' ), $v, true );
+	// Kibon de l'examen Dan (1.20.0) : public ici, comme les keups (choix de l'utilisateur du 04/12/2026, rien de
+	// réservé dans un outil de révision). Mêmes fichiers et mêmes noms que la page du QCM (includes/qcm-dan.php).
+	wp_enqueue_script( 'claira-tkd-kibon-donnees', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-dan.js', array(), $v, true );
+	wp_enqueue_script( 'claira-tkd-kibon-lexique', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-lexique.js', array(), $v, true );
+	wp_enqueue_script( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/js/kibon-dan.js', array( 'claira-tkd-kibon-donnees', 'claira-tkd-kibon-lexique' ), $v, true );
+	wp_enqueue_script( 'claira-tkd-cartes-club', CLAIRA_TKD_PLUGIN_URL . 'assets/js/cartes-club.js', array( 'claira-tkd-cartes-club-donnees', 'claira-tkd-kibon' ), $v, true );
 
 	// Vidéos des poomsae : celles de la vidéothèque du club (Kukkiwon), comme pour le Kibon.
 	$videos = claira_tkd_kibon_videos();
@@ -80,6 +85,7 @@ function claira_tkd_cartes_club_shortcode( $atts ) {
 		<div class="claira-cartes-club-app" data-videos="<?php echo esc_attr( wp_json_encode( array( 'poomsae' => $videos['poomsae'] ) ) ); ?>" data-grades="<?php echo esc_attr( wp_json_encode( claira_tkd_cartes_club_couleurs() ) ); ?>">
 			<p class="claira-qcm-chargement"><?php esc_html_e( 'Chargement des cartes…', 'claira-tkd-parcours' ); ?></p>
 		</div>
+		<div class="claira-cartes-dan-app" hidden data-videos="<?php echo esc_attr( wp_json_encode( $videos ) ); ?>"></div>
 		<noscript><p><?php esc_html_e( 'Cet outil a besoin de JavaScript.', 'claira-tkd-parcours' ); ?></p></noscript>
 	</div>
 	<?php
