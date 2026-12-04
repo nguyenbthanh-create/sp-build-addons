@@ -34,6 +34,42 @@ au niveau rouge on dit le keup pour habituer les élèves au circuit FFTDA. **Po
 non plus, seulement Il, Y et Sam Poom. Grille rouge : « Rouge – 3e keup », « Rouge – 2e keup »,
 « Rouge – 1er keup » (le cas du « Rouge ★★★ » disparaît : c'est le 1er keup).
 
+## Décisions du 04/12/2026 (soir) : périmètre revu
+
+- **Couleurs** : grille FFTDA pour les **Ado-Adultes** (tableau ci-dessus).
+- **Contenu technique et pédagogique** repris de la FFTDA **à partir de la rouge (3e keup)**, pour les
+  **Enfants et les Ado-Adultes** : mêmes techniques et mêmes poomsae, y compris pour les Enfants
+  (Taegeuk 6 pour le 3e keup, 7 pour le 2e, 8 pour le 1er). Chez l'Enfant, le Taegeuk 6 est déjà fait
+  pour la 4e keup Bleue ★★ : il revient au 3e keup (choix de l'utilisateur, plutôt que garder
+  l'avance du club).
+- **Enfants avant la rouge** : rien ne change (couleurs, programme, poomsae).
+- **Ado-Adultes avant la rouge** (proposition) : le contenu suit la ceinture (le programme de la Bleue
+  reste celui de la Bleue même si son numéro change). Seul grade nouveau : 7e keup Jaune ★★, à remplir
+  (par exemple consolidation du Taegeuk 2).
+- Les Ado-Adultes rouges qui gardent leur ceinture tombent juste : 4e Rouge (Taegeuk 6 acquis) → 3e
+  keup FFTDA, 3e Rouge ★ (Taegeuk 7) → 2e, 2e Rouge ★★ (Taegeuk 8) → 1er.
+
+### Techniques FFTDA d'avant la rouge absentes du programme du club
+
+Relevé fait sur les données de départ de TKD Parcours (une technique bras et une jambes par grade)
+et sur le jeu de cartes du club : **à confirmer avec le contenu réel des grades sur le site**.
+L'affiche FFTDA les demande entre le 9e et le 4e keup ; elles ne figurent nulle part avant la rouge
+chez nous :
+
+- **Positions** : Dwitt koa seugui, Oren / Owen seugui, Tchariot seugui, Narani tchoumbi seugui.
+- **Membres supérieurs** : Moureup tchigui (genou), Hetcho maki (3 formes), Deung joumok, Bakat
+  joumok, Kodoro maki (bakat et are), Sonnal are maki, Palkoup tolyo / yop / olio (le club a un seul
+  « Palkoup Tchigui »), Batangson nelyo maki (le club a Batangson au 3e keup).
+- **Membres inférieurs** : Mireu tchagui, An tchagui, Bakat tchagui, techniques « pied avant »
+  (ap bal bandal, ap bal ap tchagui), versions « koro » et « 360 » (bandal, tolyo, nelyo), retrait
+  bandal.
+
+À l'inverse, le club enseigne avant la rouge des techniques que l'affiche ne cite pas (sautés :
+Twi-o ap, yop, dollyo ; Pyon son kkeut ; Eotgoreo maki ; Nare tchagui).
+
+À décider : ajouter ces techniques au dernier grade avant la rouge (Enfant 4e keup Bleue ★★,
+Ado 4e keup Bleue ★★), les répartir sur les grades d'avant, ou les voir en début de rouge.
+
 ## 2. Adhérents déjà enregistrés (« garder leur ceinture »)
 
 | Grade aujourd'hui | Devient |
@@ -45,7 +81,7 @@ non plus, seulement Il, Y et Sam Poom. Grille rouge : « Rouge – 3e keup », �
 | 4e Rouge | 3e Rouge |
 | 3e Rouge ★ | 2e Rouge ★ |
 | 2e Rouge ★★ | 1er Rouge ★★ |
-| 1er Rouge ★★★ | **à décider** : la nouvelle grille n'a pas de Rouge ★★★ |
+| 1er Rouge ★★★ | **à décider** : la nouvelle grille n'a pas de Rouge ★★★ ; proposition : 1er keup, prêt pour le 1er Dan |
 
 Conséquences à connaître :
 - Tous les Ado-Adultes ceinture bleue ou rouge **gagnent un keup** sur le papier. Un 2e keup devient
