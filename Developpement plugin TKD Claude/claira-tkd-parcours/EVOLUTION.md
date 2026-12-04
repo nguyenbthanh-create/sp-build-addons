@@ -1,5 +1,13 @@
 # Evolution log
 
+## 2026-12-04 — Plus d’étoiles à partir de la rouge, Enfant et Poom (v1.25.0, test puis prod le 04/12/2026)
+
+Décision de l’utilisateur du 04/12/2026 : à partir de la ceinture rouge on dit le numéro de keup, plus les étoiles.
+- Grades Enfant 2e et 1er keup « Rouge (*) », « Rouge (**) » → « Rouge » (migration unique `claira_tkd_migrate_rouge_sans_etoiles`).
+- Cartes : plus d’étoiles ajoutées aux Y et Sam Poom.
+- sp_build convertit en même temps les fiches « 2e rouge* », « 1e rouge** » → « 2e rouge », « 1e rouge ».
+- Ado-Adulte inchangé (attend l’alignement sur la grille FFTDA).
+
 ## 2026-12-04 — Cartes keup : Il, Y et Sam Poom chez les Enfants (v1.24.0, test puis prod le 04/12/2026)
 
 Choix de l'utilisateur du 04/12/2026.
