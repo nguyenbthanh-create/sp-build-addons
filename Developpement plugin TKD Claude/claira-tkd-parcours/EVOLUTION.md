@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-04 — Traduction au toucher sur les cartes keup (v1.21.0, test le 04/12/2026)
+## 2026-12-04 — Traduction au toucher sur les cartes keup (v1.21.0, test puis prod le 04/12/2026)
 
 Demande de l'utilisateur (constat sur tablette) : les cartes keup n'avaient aucune traduction. Nouveau lexique `data/cartes-club-lexique.js` (34 techniques des cartes, orthographe des cahiers du club, mêmes sens que le Kibon), rédigé pour le club, à relire par un entraîneur ; « à confirmer » : Ap paldolegui, Nare. Pendant le passage (carte en grand), toucher une ligne affiche la traduction et le mot à mot dessous, comme sur les cartes Dan. Mode d'emploi complété.
 
