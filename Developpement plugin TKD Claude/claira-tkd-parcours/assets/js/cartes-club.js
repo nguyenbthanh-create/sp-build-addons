@@ -126,12 +126,12 @@
 	var CARTES = D.cartes.map( function ( c ) {
 		return { id: c.p + '-' + c.g + c.n, p: c.p, g: c.g, n: c.n, e: c.e, a: c.a, depart: ( D.depart || {} )[ c.g ] || '', etapes: c.et };
 	} );
-	/* Palier F (1.22.0) : les 24 cartes de Kibon FFTDA du 1er Dan, telles quelles (data/kibon-dan.js), Ado-Adulte dès le 3e keup acquis. */
+	/* Palier F (1.22.0) : les 24 cartes de Kibon FFTDA du 1er Dan, telles quelles (data/kibon-dan.js), dès le 3e keup acquis (Enfant aussi depuis la 1.26.1). */
 	var KIBON = window.ClairaKibonDonnees, VERS = { s: 'B', i: 'J', m: 'M' };
 	if ( D.paliers.F && KIBON && KIBON.cartes && KIBON.cartes[ 1 ] ) {
 		Object.keys( VERS ).forEach( function ( k ) {
 			( KIBON.cartes[ 1 ][ k ] || [] ).forEach( function ( s, i ) {
-				CARTES.push( { id: 'F-' + VERS[ k ] + ( i + 1 ), p: 'F', g: VERS[ k ], n: i + 1, groupe: KIBON.groupes[ k ], e: 0, a: D.paliers.F.a[ 0 ], depart: KIBON.depart[ k ],
+				CARTES.push( { id: 'F-' + VERS[ k ] + ( i + 1 ), p: 'F', g: VERS[ k ], n: i + 1, groupe: KIBON.groupes[ k ], e: D.paliers.F.e ? D.paliers.F.e[ 0 ] : 0, a: D.paliers.F.a[ 0 ], depart: KIBON.depart[ k ],
 					etapes: s.split( '|' ).map( function ( t ) { return [ t, t.charAt( 0 ) === '(' ? 2 : ( /SEUGUI$/.test( t ) ? 1 : 0 ) ]; } ) } );
 			} );
 		} );
@@ -284,7 +284,7 @@
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours (4 pour les cartes FFTDA, comme à l’examen Dan). Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
-				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. Ado, Adulte à partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
+				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
 				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];

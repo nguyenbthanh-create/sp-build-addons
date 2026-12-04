@@ -190,3 +190,116 @@ function claira_tkd_migrate_grille_fftda() {
 	wp_cache_flush();
 	update_option( 'claira_tkd_grille_fftda', array( 'date' => current_time( 'mysql' ), 'nouveau_7e' => $new ) );
 }
+
+/**
+ * 1.26.1 — Correction de la 1.26.0 (04/12/2026). Règle donnée par l'utilisateur : le programme d'un grade est ce qu'on
+ * apprend en le portant, pour passer le suivant (Ado-Adulte : poomsae à savoir = 10 − grade actuel, Il Jang au 10e et au
+ * 9e). Le club était donc déjà aligné sur la FFTDA pour les poomsae : le programme reste attaché au NUMÉRO de keup, seules
+ * les couleurs changent (les adhérents, eux, gardent leur ceinture : conversion sp_build inchangée).
+ * - Ado-Adulte : grades remis à leur numéro, titres FFTDA (7e Jaune (**), 6e Bleue, 5e Bleue (*), 4e Bleue (**), 3e/2e/1er
+ *   Rouge) ; l'ancien 1er keup (révision) republié ; le 7e créé par la 1.26.0 passe en brouillon.
+ * - Programme FFTDA d'un keup K = grade K+1 (on l'apprend avant de passer K) : rouge 3e → grade 4e, 2e → 3e, 1er → 2e ;
+ *   ajouts d'avant la rouge déplacés d'un grade (Ado) ou au grade du même poomsae (Enfant : 14e, 7e, 6e).
+ * - Enfant : poomsae d'origine (Chil-Jang au 3e, Pal Jang au 2e, déjà ceux de la FFTDA), vidéo du 2e remise.
+ */
+function claira_tkd_fftda_retirer( $id, $champ, $texte ) {
+	if ( '' === $texte ) {
+		return;
+	}
+	$cle    = '_claira_tkd_' . $champ;
+	$actuel = (string) get_post_meta( $id, $cle, true );
+	$sans   = str_replace( array( "\n" . $texte, "\r\n" . str_replace( "\n", "\r\n", $texte ), $texte ), '', $actuel );
+	if ( $sans !== $actuel ) {
+		update_post_meta( $id, $cle, trim( $sans ) );
+	}
+}
+
+function claira_tkd_migrate_grille_fftda_corr() {
+	if ( get_option( 'claira_tkd_grille_fftda_corr' ) ) {
+		return;
+	}
+	$avant = get_option( 'claira_tkd_grille_fftda' );
+	if ( ! is_array( $avant ) || ! empty( $avant['erreur'] ) || empty( $avant['nouveau_7e'] ) ) {
+		return; // 1.26.0 pas passée : rien à corriger.
+	}
+	$t   = claira_tkd_fftda_textes();
+	$ado = claira_tkd_fftda_grades( true );
+	$enf = claira_tkd_fftda_grades( false );
+	$neuf = (int) $avant['nouveau_7e'];
+	$anc  = get_posts( array( 'post_type' => 'tkd_grade', 'post_status' => 'draft', 'posts_per_page' => 1, 'meta_key' => '_claira_tkd_keup_rank', 'meta_value' => 'ancien 1e (Rouge ***)' ) );
+
+	// État attendu (celui laissé par la 1.26.0).
+	$ecarts = array();
+	if ( ! $anc ) {
+		$ecarts[] = 'ancien 1er keup introuvable';
+	}
+	if ( ! isset( $ado['7e'] ) || (int) $ado['7e']->ID !== $neuf ) {
+		$ecarts[] = 'Ado 7e : pas le grade créé par la 1.26.0';
+	}
+	foreach ( array( '6e' => 'Bleue', '5e' => 'Bleue (*)', '4e' => 'Bleue (**)', '3e' => 'Rouge', '2e' => 'Rouge', '1e' => 'Rouge', '8e' => 'Jaune (*)', '9e' => 'Jaune', '10e' => 'Blanche' ) as $r => $titre ) {
+		if ( ! isset( $ado[ $r ] ) || trim( $ado[ $r ]->post_title ) !== $titre ) {
+			$ecarts[] = 'Ado ' . $r;
+		}
+	}
+	foreach ( array( '15e', '14e', '13e', '11e', '9e', '7e', '6e', '5e', '4e', '3e', '2e', '1e' ) as $r ) {
+		if ( ! isset( $enf[ $r ] ) ) {
+			$ecarts[] = 'Enfant ' . $r;
+		}
+	}
+	if ( $ecarts ) {
+		update_option( 'claira_tkd_grille_fftda_corr', array( 'date' => current_time( 'mysql' ), 'erreur' => $ecarts ) );
+		return;
+	}
+
+	// 1. Retirer les ajouts posés au mauvais grade par la 1.26.0.
+	$mal = array( 9 => array( $ado['9e'] ), 8 => array( $ado['8e'], $enf['13e'] ), 6 => array( $ado['6e'], $enf['9e'] ),
+		5 => array( $ado['5e'], $enf['7e'] ), 4 => array( $ado['4e'] ) );
+	foreach ( $mal as $k => $posts ) {
+		foreach ( $posts as $p ) {
+			claira_tkd_fftda_retirer( $p->ID, 'tech_bras', $t[ $k ]['bras'] );
+			claira_tkd_fftda_retirer( $p->ID, 'tech_jambes', $t[ $k ]['jambes'] );
+		}
+	}
+
+	// 2. Ado-Adulte : chaque grade revient à son numéro d'origine, avec le titre FFTDA de ce numéro.
+	$p7 = $ado['6e']; $p6 = $ado['5e']; $p5 = $ado['4e']; $p4 = $ado['3e']; $p3 = $ado['2e']; $p2 = $ado['1e']; $p1 = $anc[0];
+	foreach ( array( array( $p7, '7e', 'Jaune (**)' ), array( $p6, '6e', 'Bleue' ), array( $p5, '5e', 'Bleue (*)' ), array( $p4, '4e', 'Bleue (**)' ),
+		array( $p3, '3e', 'Rouge' ), array( $p2, '2e', 'Rouge' ), array( $p1, '1e', 'Rouge' ) ) as $x ) {
+		update_post_meta( $x[0]->ID, '_claira_tkd_keup_rank', $x[1] );
+		wp_update_post( array( 'ID' => $x[0]->ID, 'post_title' => $x[2], 'post_status' => 'publish' ) );
+	}
+	wp_update_post( array( 'ID' => $neuf, 'post_status' => 'draft' ) );
+	update_post_meta( $neuf, '_claira_tkd_keup_rank', 'annulé (1.26.0)' );
+
+	// 3. Ajouts d'avant la rouge au bon grade (on les apprend avant de passer le keup FFTDA).
+	$bon = array(
+		9 => array( $ado['10e'] ),           // Enfant 15e : déjà en place
+		8 => array( $ado['9e'], $enf['14e'] ),
+		7 => array( $ado['8e'] ),            // Enfant 11e : déjà en place
+		6 => array( $p7, $enf['7e'] ),
+		5 => array( $p6, $enf['6e'] ),
+		4 => array( $p5 ),                   // Enfant 5e : déjà en place
+	);
+	foreach ( $bon as $k => $posts ) {
+		foreach ( $posts as $p ) {
+			claira_tkd_fftda_ajouter( $p->ID, 'tech_bras', $t[ $k ]['bras'] );
+			claira_tkd_fftda_ajouter( $p->ID, 'tech_jambes', $t[ $k ]['jambes'] );
+		}
+	}
+
+	// 4. Programme FFTDA des rouges, un grade plus haut. Ado : déjà sur le bon grade (le contenu est revenu avec le numéro).
+	$rouges = array( 3 => $enf['4e'], 2 => $enf['3e'], 1 => $enf['2e'] );
+	foreach ( $rouges as $k => $p ) {
+		update_post_meta( $p->ID, '_claira_tkd_tech_bras', $t[ $k ]['bras'] );
+		update_post_meta( $p->ID, '_claira_tkd_tech_jambes', $t[ $k ]['jambes'] );
+	}
+	update_post_meta( $enf['1e']->ID, '_claira_tkd_tech_bras', 'Kibon - Tout le programme' );
+	update_post_meta( $enf['1e']->ID, '_claira_tkd_tech_jambes', 'Kibon - Tout le programme' );
+	// Enfant : poomsae d'origine (déjà ceux de la FFTDA), vidéo du Pal Jang remise au 2e keup.
+	update_post_meta( $enf['3e']->ID, '_claira_tkd_poomsae', 'Chil-Jang' );
+	update_post_meta( $enf['2e']->ID, '_claira_tkd_poomsae', 'Pal Jang' );
+	update_post_meta( $enf['2e']->ID, '_claira_tkd_video_url', get_post_meta( $enf['1e']->ID, '_claira_tkd_video_url', true ) );
+
+	wp_cache_flush();
+	update_option( 'claira_tkd_grille_fftda_corr', array( 'date' => current_time( 'mysql' ) ) );
+}
