@@ -32,10 +32,10 @@ window.ClairaCartesLexique = {
     'Mondolyo': 'en tournant le corps (retourné)',
     'Montonn': 'niveau moyen (tronc)',
     'Momtong': 'niveau moyen (tronc)',
-    'Nare': 'ailes : deux coups de pied enchaînés en l’air',
     'Neryo': 'descendant, de haut en bas',
     'Olgoul': 'niveau visage',
     'paldolegui': 'coup de pied marteau, jambe tendue',
+    'Palkeup Dolyo Tchagui': 'coup de coude latéral circulaire, avec soutien de la main',
     'Palkoup': 'coude',
     'Pyon Son Kkeut': 'bout des doigts, main à plat',
     'Seugui': 'position',
@@ -74,12 +74,12 @@ window.ClairaCartesLexique = {
     'Dwit Tchagui': 'Coup de pied arrière',
     'Furyot Tchagui': 'Coup de pied fouetté en crochet',
     'Momdolyo Tchagui': 'Coup de pied retourné, en tournant le corps',
-    'Nare Tchagui': 'Double coup de pied sauté (en ciseaux)',
+    'Palkeup Dolyo Tchagui': 'Coup de coude latéral circulaire avec soutien de la main',
     'Twi-o Ap Tchagui': 'Coup de pied de face sauté',
     'Twi-o Yop Tchagui': 'Coup de pied de côté sauté',
     'Twi-o Dollyo Tchagui': 'Coup de pied circulaire sauté',
     'Twi-o Dwit Tchagui': 'Coup de pied arrière sauté',
     'Twi-o Mondolyo Tchagui': 'Coup de pied retourné sauté'
   },
-  doutes: [ 'Nare' ] // Ap paldolegui précisé par l’utilisateur le 04/12/2026 (1.21.1)
+  doutes: [] // Ap paldolegui précisé (1.21.1) ; Nare Tchagui remplacé par Palkeup Dolyo Tchagui sur la carte R J6 (1.21.2), choix de l’utilisateur du 04/12/2026
 };
