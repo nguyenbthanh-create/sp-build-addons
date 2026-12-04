@@ -1,5 +1,10 @@
 # Evolution log
 
+## 2026-12-04 — Poomsae imposé, règles des cartes du club (v1.27.0, test puis prod)
+
+- Le poomsae du grade visé est imposé au tirage, débutants compris.
+- Cartes du club : changement de position avant chaque technique de bras ; au moins trois coups de pied enchaînés ; mixtes finis par une technique de bras. Cartes FFTDA inchangées.
+
 ## 2026-12-04 — Correction de la grille FFTDA, cartes FFTDA pour les Enfants rouges (v1.26.1, test puis prod)
 
 - Le programme d’un grade est ce qu’on apprend en le portant (poomsae = 10 − grade actuel) : programmes remis à leur numéro de keup, seules les couleurs Ado-Adulte changent.
