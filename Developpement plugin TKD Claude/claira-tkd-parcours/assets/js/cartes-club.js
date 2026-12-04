@@ -165,7 +165,12 @@
 		var acquis = base( cat, vise ) + 1, p = palierDe( cat, acquis ), l = [];
 		if ( ! p ) { return l; }
 		Object.keys( D.paliers[ p ].tirage ).forEach( function ( g ) { l.push( [ g, D.paliers[ p ].tirage[ g ], tirables( cat, acquis, g ) ] ); } );
-		if ( D.paliers[ p ].poomsae ) { l.push( [ 'P', D.paliers[ p ].poomsae, poomsaeAcquis( cat, acquis ) ] ); }
+		// 1.27.0 (demande de l'utilisateur) : le poomsae du grade visé est imposé (le plus avancé de ceux qu'on doit savoir en
+		// portant le grade actuel ; Ado-Adulte : 10 − grade actuel), plus de tirage parmi les anciens.
+		if ( D.paliers[ p ].poomsae ) {
+			var imp = poomsaeAcquis( cat, acquis ).reduce( function ( m, x ) { return ! m || x.n > m.n ? x : m; }, null );
+			l.push( [ 'P', 1, imp ? [ imp ] : [], 'Poomsae du grade (imposé)' ] );
+		}
 		return l;
 	}
 	/** Poom visé (1.24.0) : 2 + 2 + 2 cartes FFTDA du 1er Dan sous le titre du Poom, puis les poomsae de l'examen du Dan
@@ -284,7 +289,7 @@
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours (4 pour les cartes FFTDA, comme à l’examen Dan). Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
-				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae. À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et 1 poomsae. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
+				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et le poomsae du grade visé (imposé). Rouges : 2 bras, 2 jambes, 2 mixtes et le poomsae imposé. À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et le poomsae imposé. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
 				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];
