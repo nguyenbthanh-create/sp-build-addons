@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-04 — Cartes keup : Il, Y et Sam Poom chez les Enfants (v1.24.0, test le 04/12/2026)
+## 2026-12-04 — Cartes keup : Il, Y et Sam Poom chez les Enfants (v1.24.0, test puis prod le 04/12/2026)
 
 Choix de l'utilisateur du 04/12/2026.
 - La liste des grades Enfant continue après le 1er keup : Il Poom, Y Poom, Sam Poom.
