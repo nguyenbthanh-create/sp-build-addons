@@ -13,6 +13,56 @@
 	var COULEUR = { B: 's', J: 'i', M: 'm', P: 'p' }; // couleurs du Kibon (kibon-dan.css) + poomsae (cartes-club.css)
 	var COURT = { B: 'Bras', J: 'Jambes', M: 'Mixte', P: 'Poomsae', BJ: 'Bras ou jambes' };
 	var JANG = [ '', 'Il', 'Y', 'Sam', 'Sa', 'Oh', 'Yuk', 'Tchil', 'Pal' ];
+	var L = window.ClairaCartesLexique || null; // lexique des keups (1.21.0, data/cartes-club-lexique.js) : facultatif
+
+	/* ---- Lexique : traduction d'une technique touchée (même rendu que le Kibon Dan) ---- */
+
+	function cleMot( m ) { return m.toLowerCase(); }
+	var MOTS = {};
+	if ( L ) { Object.keys( L.mots ).forEach( function ( k ) { MOTS[ cleMot( k ) ] = [ k, L.mots[ k ] ]; } ); }
+	/** Expressions connues d'une technique, la plus longue d'abord : [ [ 'Pyon Son Kkeut', 'bout des doigts…' ], … ]. */
+	function decouper( technique ) {
+		var r = technique.split( ' ' ), out = [], n, e;
+		while ( r.length ) {
+			for ( n = r.length; n > 1 && ! MOTS[ cleMot( r.slice( 0, n ).join( ' ' ) ) ]; n-- ) { /* plus court */ }
+			e = MOTS[ cleMot( r.slice( 0, n ).join( ' ' ) ) ];
+			out.push( [ r.slice( 0, n ).join( ' ' ), e ? e[ 1 ] : '' ] );
+			r = r.slice( n );
+		}
+		return out;
+	}
+	function incertain( technique ) {
+		var doutes = ( L.doutes || [] ).map( cleMot );
+		return decouper( technique ).some( function ( m ) { return doutes.indexOf( cleMot( m[ 0 ] ) ) !== -1; } );
+	}
+	function fiche( technique ) {
+		return el( 'div', { class: 'claira-kibon-fiche' }, [
+			el( 'p', { class: 'claira-kibon-fiche-titre' }, [ el( 'b', { text: technique } ), incertain( technique ) ? el( 'em', { class: 'claira-kibon-doute', text: 'à confirmer' } ) : null ] ),
+			el( 'p', { text: L.techniques[ technique ] || '' } ),
+			el( 'ul', {}, decouper( technique ).map( function ( m ) { return el( 'li', {}, [ el( 'b', { text: m[ 0 ] } ), ' : ' + ( m[ 1 ] || '—' ) ] ); } ) )
+		] );
+	}
+	/** Passage : toucher une technique de la grande carte ouvre sa traduction dessous (pas les poomsae). */
+	function rendreTouchable( grande, c ) {
+		if ( ! L || c.g === 'P' ) { return; }
+		var noeuds = Array.prototype.slice.call( grande.querySelectorAll( '.claira-kibon-etapes > span' ) );
+		var zone = el( 'div', { class: 'claira-kibon-sens', 'aria-live': 'polite' }, [ el( 'p', { class: 'claira-kibon-consigne', text: 'Touche une technique pour voir sa traduction.' } ) ] );
+		grande.parentNode.insertBefore( zone, grande.nextSibling );
+		c.etapes.forEach( function ( e, i ) {
+			var t = e[ 0 ], n = noeuds[ i ];
+			if ( ! n || ! L.techniques[ t ] ) { return; }
+			function ouvrir() {
+				noeuds.forEach( function ( x ) { x.classList.toggle( 'is-ouvert', x === n ); } );
+				zone.innerHTML = '';
+				zone.appendChild( fiche( t ) );
+			}
+			n.setAttribute( 'role', 'button' );
+			n.setAttribute( 'tabindex', '0' );
+			n.classList.add( 'est-touchable' );
+			n.addEventListener( 'click', ouvrir );
+			n.addEventListener( 'keydown', function ( ev ) { if ( ev.key === 'Enter' || ev.key === ' ' ) { ev.preventDefault(); ouvrir(); } } );
+		} );
+	}
 
 	function el( tag, attrs, enfants ) {
 		var n = document.createElement( tag );
@@ -188,11 +238,12 @@
 				[ 'Je tire mes cartes', 'les cartes sont mélangées face cachée, tu touches celles que tu veux, comme le jour du passage.' ],
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours. Les positions sont en bleu.' ],
+				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
 				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et 1 poomsae. Rouges : 2 bras, 2 jambes, 2 mixtes et 1 poomsae.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];
 			return el( 'details', { class: 'claira-kibon-aide' }, [ el( 'summary', { text: '💡 Comment ça marche ?' } ),
-				el( 'ul', {}, l.map( function ( x ) { return el( 'li', {}, [ el( 'b', { text: x[ 0 ] } ), ' : ' + x[ 1 ] ] ); } ) ) ] );
+				el( 'ul', {}, l.filter( Boolean ).map( function ( x ) { return el( 'li', {}, [ el( 'b', { text: x[ 0 ] } ), ' : ' + x[ 1 ] ] ); } ) ) ] );
 		}
 
 		function accueil() {
@@ -319,7 +370,9 @@
 				var c = main[ k ], faits = 0, n = c.g === 'P' ? 1 : D.allersRetours;
 				app.appendChild( retour() );
 				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Carte ' + ( k + 1 ) + ' / ' + main.length } ) );
-				app.appendChild( el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + COULEUR[ c.g ] }, [ recto( c, 'est-seule' ) ] ) );
+				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + COULEUR[ c.g ] }, [ recto( c, 'est-seule' ) ] );
+				app.appendChild( grande );
+				rendreTouchable( grande, c );
 				if ( c.g === 'P' ) { app.appendChild( voirVideo( c ) ); }
 				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': c.g === 'P' ? 'Exécution faite' : 'Allers-retours faits' } );
 				for ( var i = 1; i <= n; i++ ) { points.appendChild( point( i ) ); }

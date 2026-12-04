@@ -68,7 +68,8 @@ function claira_tkd_cartes_club_shortcode( $atts ) {
 	wp_enqueue_script( 'claira-tkd-kibon-donnees', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-dan.js', array(), $v, true );
 	wp_enqueue_script( 'claira-tkd-kibon-lexique', CLAIRA_TKD_PLUGIN_URL . 'data/kibon-lexique.js', array(), $v, true );
 	wp_enqueue_script( 'claira-tkd-kibon', CLAIRA_TKD_PLUGIN_URL . 'assets/js/kibon-dan.js', array( 'claira-tkd-kibon-donnees', 'claira-tkd-kibon-lexique' ), $v, true );
-	wp_enqueue_script( 'claira-tkd-cartes-club', CLAIRA_TKD_PLUGIN_URL . 'assets/js/cartes-club.js', array( 'claira-tkd-cartes-club-donnees', 'claira-tkd-kibon' ), $v, true );
+	wp_enqueue_script( 'claira-tkd-cartes-club-lexique', CLAIRA_TKD_PLUGIN_URL . 'data/cartes-club-lexique.js', array(), $v, true ); // traduction au toucher (1.21.0)
+	wp_enqueue_script( 'claira-tkd-cartes-club', CLAIRA_TKD_PLUGIN_URL . 'assets/js/cartes-club.js', array( 'claira-tkd-cartes-club-donnees', 'claira-tkd-cartes-club-lexique', 'claira-tkd-kibon' ), $v, true );
 
 	// Vidéos des poomsae : celles de la vidéothèque du club (Kukkiwon), comme pour le Kibon.
 	$videos = claira_tkd_kibon_videos();
