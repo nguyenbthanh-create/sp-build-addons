@@ -67,8 +67,26 @@ chez nous :
 À l'inverse, le club enseigne avant la rouge des techniques que l'affiche ne cite pas (sautés :
 Twi-o ap, yop, dollyo ; Pyon son kkeut ; Eotgoreo maki ; Nare tchagui).
 
-À décider : ajouter ces techniques au dernier grade avant la rouge (Enfant 4e keup Bleue ★★,
-Ado 4e keup Bleue ★★), les répartir sur les grades d'avant, ou les voir en début de rouge.
+**Choix de l'utilisateur (04/12/2026) : les répartir sur les grades d'avant la rouge.** Proposition :
+chaque technique entre au grade où la FFTDA l'introduit. On **ajoute** seulement : rien n'est retiré
+ni déplacé du programme actuel, couleurs et poomsae Enfant restent les mêmes.
+
+- **Ado-Adulte** : même numéro de keup que la FFTDA (nouvelle grille).
+- **Enfant** : grade de même niveau de poomsae (la FFTDA fait le Taegeuk 1 pour le 8e keup, l'Enfant
+  pour le 13e keup Orange, etc.).
+
+| FFTDA | Ado-Adulte | Enfant | Techniques ajoutées |
+|---|---|---|---|
+| 9e | 9e Jaune | 15e Jaune | Tchariot seugui, Narani tchoumbi seugui ; Mireu tchagui, An tchagui |
+| 8e (Taegeuk 1) | 8e Jaune ★ | 13e Orange | Bakat tchagui, Ap bal bandal, Ap bal ap tchagui |
+| 7e (Taegeuk 2) | 7e Jaune ★★ | 11e Orange / Verte | Han sonnal bakat tchigui, Han sonnal are maki ; Koro bandal, 360 bandal, retrait bandal |
+| 6e (Taegeuk 3) | 6e Bleue | 9e Verte ★ | Moureup tchigui ; Hetcho are maki, Hetcho momtong bakat maki, Hetcho an palmok momtong maki |
+| 5e (Taegeuk 4) | 5e Bleue ★ | 7e Violette ★ | Deung joumok, Bakat joumok ; Sonnal are maki, Kodoro bakat maki, Kodoro are maki |
+| 4e (Taegeuk 5) | 4e Bleue ★★ | 5e Bleue ★ | Oren seugui, Dwitt koa seugui ; Palkoup tolyo / yop / olio, Batangson nelyo maki ; Koro tolyo / fouryeu, 360 tolyo, Koro nelyo, 360 nelyo |
+
+Le 7e keup Jaune ★★ (nouveau en Ado) reçoit ainsi un vrai programme. L'Enfant 5e keup Bleue ★ porte
+beaucoup d'ajouts : on peut en glisser une partie vers le 6e keup Bleue ou le 4e keup Bleue ★★.
+Orthographe à harmoniser avec le lexique du club ; noms relevés sur l'affiche (texte en partie illisible).
 
 ## 2. Adhérents déjà enregistrés (« garder leur ceinture »)
 
