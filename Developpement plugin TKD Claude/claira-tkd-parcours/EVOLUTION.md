@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-04 — Cartes keup : Tchoumjoum Seugui et 4 allers-retours FFTDA (v1.23.0, test le 04/12/2026)
+## 2026-12-04 — Cartes keup : Tchoumjoum Seugui et 4 allers-retours FFTDA (v1.23.0, test puis prod le 04/12/2026)
 
 Choix de l'utilisateur du 04/12/2026.
 - Tchoumjoum Seugui (cavalier) dès le départ pour tous (Baby exclus comme tout le jeu) : carte « Tchoumjoum Seugui, Montonn Jireugui » dans chaque palier (D-B6, M-B9, R-B9).
