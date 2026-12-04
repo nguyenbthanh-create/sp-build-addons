@@ -129,7 +129,7 @@
 	if ( D.paliers.F && KIBON && KIBON.cartes && KIBON.cartes[ 1 ] ) {
 		Object.keys( VERS ).forEach( function ( k ) {
 			( KIBON.cartes[ 1 ][ k ] || [] ).forEach( function ( s, i ) {
-				CARTES.push( { id: 'F-' + VERS[ k ] + ( i + 1 ), p: 'F', g: VERS[ k ], n: i + 1, e: 0, a: D.paliers.F.a[ 0 ], depart: KIBON.depart[ k ],
+				CARTES.push( { id: 'F-' + VERS[ k ] + ( i + 1 ), p: 'F', g: VERS[ k ], n: i + 1, groupe: KIBON.groupes[ k ], e: 0, a: D.paliers.F.a[ 0 ], depart: KIBON.depart[ k ],
 					etapes: s.split( '|' ).map( function ( t ) { return [ t, t.charAt( 0 ) === '(' ? 2 : ( /SEUGUI$/.test( t ) ? 1 : 0 ) ]; } ) } );
 			} );
 		} );
@@ -177,8 +177,9 @@
 			];
 		}
 		return [
-			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: c.p === 'F' ? 'Carte FFTDA – Kibon 1er Dan' : 'Carte du club – ' + D.paliers[ c.p ].nom } ), el( 'span', { text: D.groupes[ c.g ] } ) ] ),
-			el( 'span', { class: 'claira-kibon-depart', text: c.g + c.n + ( c.depart ? '. ' + c.depart : '' ) } ),
+			// Cartes FFTDA (1.23.1) : écrites exactement comme dans l'onglet Dan (kibon-dan.js), sans la lettre du groupe.
+			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: c.p === 'F' ? 'Kibon – 1er Dan' : 'Carte du club – ' + D.paliers[ c.p ].nom } ), el( 'span', { text: c.groupe || D.groupes[ c.g ] } ) ] ),
+			el( 'span', { class: 'claira-kibon-depart', text: ( c.p === 'F' ? '' : c.g ) + c.n + ( c.depart ? '. ' + c.depart : '' ) } ),
 			el( 'span', { class: 'claira-kibon-etapes' }, c.etapes.map( function ( e ) {
 				return el( 'span', { class: e[ 1 ] === 1 ? 'est-position' : ( e[ 1 ] === 2 ? 'est-consigne' : '' ), text: e[ 0 ] } );
 			} ) )
@@ -186,7 +187,7 @@
 	}
 	function recto( c, plus ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-recto ' + ( plus || '' ) }, contenu( c ) ); }
 	function lecture( c ) {
-		return c.g === 'P' ? 'Poomsae : ' + c.nom + ( c.partie ? ', ' + c.partie : '' ) : D.groupes[ c.g ] + ', carte ' + c.g + c.n + ' : ' + ( c.depart ? c.depart + ', ' : '' ) + c.etapes.map( function ( e ) { return e[ 0 ]; } ).join( ', ' );
+		return c.g === 'P' ? 'Poomsae : ' + c.nom + ( c.partie ? ', ' + c.partie : '' ) : ( c.groupe || D.groupes[ c.g ] ) + ', carte ' + ( c.p === 'F' ? '' : c.g ) + c.n + ' : ' + ( c.depart ? c.depart + ', ' : '' ) + c.etapes.map( function ( e ) { return e[ 0 ]; } ).join( ', ' );
 	}
 	function carteRetournable( c, texte, label ) {
 		return el( 'button', { type: 'button', class: 'claira-kibon-carte g-' + COULEUR[ c.g ], 'aria-label': label || ( COURT[ c.g ] + ', carte face cachée' ) }, [
