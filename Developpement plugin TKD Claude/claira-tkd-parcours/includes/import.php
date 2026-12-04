@@ -259,7 +259,7 @@ function claira_tkd_get_import_data() {
             'age_groups'  => array( 'Enfant' ),
             'keup_rank'   => '2e',
             'min_age'     => '11',
-            'title'       => 'Rouge (*)',
+            'title'       => 'Rouge', // plus d'étoiles à partir de la rouge (1.25.0)
             'tech_bras'   => 'Kawi Makki - Blocage en ciseaux',
             'tech_jambes' => 'Twi-o Mondolyo Tchagui - Sauté retourné',
             'poomsae'     => 'Taegeuk 8 complet (Pal Jang)',
@@ -268,7 +268,7 @@ function claira_tkd_get_import_data() {
             'age_groups'  => array( 'Enfant' ),
             'keup_rank'   => '1e',
             'min_age'     => '11',
-            'title'       => 'Rouge (**)',
+            'title'       => 'Rouge', // plus d'étoiles à partir de la rouge (1.25.0)
             'tech_bras'   => 'Maîtrise des enchaînements cibles et combinaisons',
             'tech_jambes' => '',
             'poomsae'     => 'Révision Globale (1 à 8)',
@@ -537,4 +537,33 @@ function claira_tkd_migrate_poom_labels() {
     wp_cache_flush();
 
     update_option( 'claira_tkd_poom_labels_migrated', 1 );
+}
+
+/**
+ * 1.25.0 (décision du 04/12/2026) : à partir de la ceinture rouge, on ne parle plus d'étoiles mais du numéro
+ * de keup. Enfant : « Rouge (*) » (2e keup) et « Rouge (**) » (1er keup) deviennent « Rouge ». Une seule fois.
+ * Les grades Ado-Adulte ne changent pas ici (alignement FFTDA en attente).
+ */
+function claira_tkd_migrate_rouge_sans_etoiles() {
+    if ( get_option( 'claira_tkd_rouge_sans_etoiles' ) ) {
+        return;
+    }
+    $faits = 0;
+    $grades = get_posts( array(
+        'post_type'      => 'tkd_grade',
+        'post_status'    => 'any',
+        'posts_per_page' => -1,
+        'tax_query'      => array( array( 'taxonomy' => 'tkd_age_group', 'field' => 'name', 'terms' => 'Enfant' ) ),
+    ) );
+    foreach ( $grades as $g ) {
+        if ( has_term( array( 'Adolescent', 'Adulte' ), 'tkd_age_group', $g->ID ) ) {
+            continue;
+        }
+        $rang = trim( (string) get_post_meta( $g->ID, '_claira_tkd_keup_rank', true ) );
+        if ( preg_match( '/^[12]\s*(e|er)\b/i', $rang ) && preg_match( '/^\s*rouge\s*\(\*+\)\s*$/i', $g->post_title ) ) {
+            wp_update_post( array( 'ID' => $g->ID, 'post_title' => 'Rouge' ) );
+            $faits++;
+        }
+    }
+    update_option( 'claira_tkd_rouge_sans_etoiles', array( 'date' => current_time( 'mysql' ), 'grades' => $faits ) );
 }

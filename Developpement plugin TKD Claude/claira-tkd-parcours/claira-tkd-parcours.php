@@ -3,7 +3,7 @@
  * Plugin Name: Claira TKD Parcours
  * Plugin URI:  https://example.com/
  * Description: Interface ludique de suivi des grades TKD avec contenu texte, ressources téléchargeables et vidéos URL.
- * Version:     1.24.1
+ * Version:     1.25.0
  * Author:      Claira
  * Text Domain: claira-tkd-parcours
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'CLAIRA_TKD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CLAIRA_TKD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'CLAIRA_TKD_PLUGIN_VERSION', '1.24.1' );
+define( 'CLAIRA_TKD_PLUGIN_VERSION', '1.25.0' );
 
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/post-types.php';
 require_once CLAIRA_TKD_PLUGIN_DIR . 'includes/shortcodes.php';
@@ -34,6 +34,7 @@ add_action( 'init', 'claira_tkd_register_post_types' );
 add_action( 'init', 'claira_tkd_register_taxonomies' );
 add_action( 'init', 'claira_tkd_vt_register_post_type' );
 add_action( 'init', 'claira_tkd_migrate_poom_labels', 20 );
+add_action( 'init', 'claira_tkd_migrate_rouge_sans_etoiles', 21 );
 add_action( 'wp_enqueue_scripts', 'claira_tkd_enqueue_assets' );
 add_action( 'admin_enqueue_scripts', 'claira_tkd_admin_assets' );
 add_action( 'admin_menu', 'claira_tkd_register_admin_menu' );

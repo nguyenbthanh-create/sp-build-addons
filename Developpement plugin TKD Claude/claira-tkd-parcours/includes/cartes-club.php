@@ -30,8 +30,8 @@ function claira_tkd_cartes_club_couleurs() {
 			continue;
 		}
 		$rang = (string) get_post_meta( $g->ID, '_claira_tkd_keup_rank', true );
-		// Poom (1.24.1, Enfant seulement) : clés 0, -1, -2 comme la liste de l'écran (Il, Y ou Yi, Sam Poom). Les grades
-		// s'appellent tous « Rouge / Noire » : étoiles ajoutées comme pour les ceintures rouges (Y Poom ★, Sam Poom ★★).
+		// Poom (1.24.1, Enfant seulement) : clés 0, -1, -2 comme la liste de l'écran (Il, Y ou Yi, Sam Poom). Pas d'étoiles
+		// (1.25.0, décision du 04/12/2026) : le nom du Poom suffit.
 		$poom = preg_match( '/^\s*(il|yi|y|sam)\s*-?\s*poom\b/i', $rang, $p ) ? array( 'il' => 0, 'yi' => 1, 'y' => 1, 'sam' => 2 )[ strtolower( $p[1] ) ] : null;
 		if ( null !== $poom ) {
 			if ( ! has_term( 'Enfant', 'tkd_age_group', $g->ID ) ) {
@@ -42,9 +42,6 @@ function claira_tkd_cartes_club_couleurs() {
 			continue;
 		}
 		list( $nom, $etoiles ) = claira_tkd_split_grade_stars( get_the_title( $g ) );
-		if ( null !== $poom && '' === $etoiles ) {
-			$etoiles = str_repeat( '★', $poom );
-		}
 		$couleurs = array();
 		foreach ( preg_split( '~\s*/\s*~', strtolower( remove_accents( $nom ) ) ) as $mot ) {
 			foreach ( array( 'blanc', 'jaune', 'orange', 'vert', 'violet', 'bleu', 'rouge', 'noir' ) as $c ) {
