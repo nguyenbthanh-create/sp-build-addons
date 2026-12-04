@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-04 — Cartes keup : départ Tchoumbi Seugui et Kibon FFTDA dès le 3e keup (v1.22.0, test le 04/12/2026)
+## 2026-12-04 — Cartes keup : départ Tchoumbi Seugui et Kibon FFTDA dès le 3e keup (v1.22.0, test puis prod le 04/12/2026)
 
 Demande de l'utilisateur du 04/12/2026.
 - Chaque carte du club commence par Tchoumbi Seugui (Kyorugui Tchoumbi Seugui pour les jambes), comme les cartes FFTDA ; la position de départ se touche pour sa traduction.
