@@ -289,7 +289,7 @@
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours (4 pour les cartes FFTDA, comme à l’examen Dan). Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
-				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes. Milieu : 1 bras, 1 jambes, 1 mixte et le poomsae du grade visé (imposé). Rouges : 2 bras, 2 jambes, 2 mixtes et le poomsae imposé. À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et le poomsae imposé. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
+				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes, et le poomsae du grade visé (imposé). Milieu : 1 bras, 1 jambes, 1 mixte et le poomsae du grade visé (imposé). Rouges : 2 bras, 2 jambes, 2 mixtes et le poomsae imposé. À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et le poomsae imposé. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
 				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];

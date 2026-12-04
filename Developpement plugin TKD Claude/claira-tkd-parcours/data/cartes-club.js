@@ -28,7 +28,7 @@ window.ClairaCartesClub = {
 	// F (1.22.0, choix de l'utilisateur du 04/12/2026) : Ado-Adulte à partir du 3e keup acquis, futurs candidats au
 	// 1er Dan : les cartes de Kibon FFTDA du 1er Dan (data/kibon-dan.js) remplacent celles du club ; Enfants aussi depuis la 1.26.1.
 	paliers: {
-		D: { nom: 'Débutant', e: [ 16, 14 ], a: [ 10, 9 ], tirage: { BJ: 1 }, poomsae: 0 },
+		D: { nom: 'Débutant', e: [ 16, 14 ], a: [ 10, 9 ], tirage: { BJ: 1 }, poomsae: 1 }, // poomsae imposé dès le début (1.27.0)
 		M: { nom: 'Milieu', e: [ 13, 8 ], a: [ 8, 6 ], tirage: { B: 1, J: 1, M: 1 }, poomsae: 1 },
 		R: { nom: 'Rouges', e: [ 7, 4 ], a: [ 5, 4 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1 },
 		F: { nom: 'Kibon FFTDA (1er Dan)', e: [ 3, 2 ], a: [ 3, 2 ], tirage: { B: 2, J: 2, M: 2 }, poomsae: 1, allersRetours: 4 }, // comme l'examen Dan (1.23.0)
