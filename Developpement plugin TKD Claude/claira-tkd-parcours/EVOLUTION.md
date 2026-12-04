@@ -1,5 +1,14 @@
 # Evolution log
 
+## 2026-12-04 — Grille FFTDA (v1.26.0, test puis prod le 04/12/2026)
+
+Proposition validée par l’entraîneur principal.
+- Ado-Adulte : couleurs FFTDA, ceinture gardée, nouveau 7e keup Jaune (**), ancien 1er Rouge (***) en brouillon.
+- À partir de la rouge, Enfant et Ado-Adulte : techniques et poomsae de l’affiche FFTDA.
+- Avant la rouge : techniques FFTDA ajoutées (Ado au keup de l’affiche, Enfant au grade de même poomsae).
+- Cartes : seuils Ado décalés d’un keup à partir de la Bleue ; import du référentiel désactivé.
+- sp_build convertit les fiches Ado-Adulte (historique non réécrit).
+
 ## 2026-12-04 — Plus d’étoiles à partir de la rouge, Enfant et Poom (v1.25.0, test puis prod le 04/12/2026)
 
 Décision de l’utilisateur du 04/12/2026 : à partir de la ceinture rouge on dit le numéro de keup, plus les étoiles.

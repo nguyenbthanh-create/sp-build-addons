@@ -1,6 +1,6 @@
 # Proposition : grille Ado-Adulte alignée sur la FFTDA (04/12/2026)
 
-À valider par le président et l'entraîneur principal **avant toute modification** du site.
+**Validée et appliquée le 04/12/2026** (Claira 1.26.0, test puis prod), accord de l’entraîneur principal confirmé par l’utilisateur.
 Source : affiche officielle FFTDA « Programme technique – Passages de grades Taekwondo » (2020),
 <https://www.fftda.fr/files/file/DS_DANS/2020/18-012_AfficheA2_v1.pdf>. Le texte de l'affiche a été
 extrait automatiquement : certaines lettres accentuées étaient illisibles, l'orthographe est à relire.
