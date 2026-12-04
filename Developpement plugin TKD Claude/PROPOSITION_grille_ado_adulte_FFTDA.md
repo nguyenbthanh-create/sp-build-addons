@@ -1,0 +1,86 @@
+# Proposition : grille Ado-Adulte alignée sur la FFTDA (04/12/2026)
+
+À valider par le président et l'entraîneur principal **avant toute modification** du site.
+Source : affiche officielle FFTDA « Programme technique – Passages de grades Taekwondo » (2020),
+<https://www.fftda.fr/files/file/DS_DANS/2020/18-012_AfficheA2_v1.pdf>. Le texte de l'affiche a été
+extrait automatiquement : certaines lettres accentuées étaient illisibles, l'orthographe est à relire.
+
+Choix déjà faits par l'utilisateur (04/12/2026) : les adhérents **gardent leur ceinture** (leur numéro
+de keup change) ; le **programme de chaque keup est repris de la FFTDA**.
+
+## 1. Nouvelle grille des couleurs (Ado-Adulte)
+
+| Keup | Aujourd'hui | FFTDA (proposé) |
+|---|---|---|
+| 10e | Blanche | Blanche |
+| 9e | Jaune | Jaune |
+| 8e | Jaune ★ | Jaune ★ |
+| 7e | Bleue | **Jaune ★★** |
+| 6e | Bleue ★ | **Bleue** |
+| 5e | Bleue ★★ | **Bleue ★** |
+| 4e | Rouge | **Bleue ★★** |
+| 3e | Rouge ★ | **Rouge** |
+| 2e | Rouge ★★ | **Rouge ★** |
+| 1er | Rouge ★★★ | **Rouge ★★** |
+
+Les étoiles ne figurent pas sur l'affiche : on garde la règle du club (une étoile de plus à chaque
+grade d'une même couleur).
+
+## 2. Adhérents déjà enregistrés (« garder leur ceinture »)
+
+| Grade aujourd'hui | Devient |
+|---|---|
+| 10e Blanche, 9e Jaune, 8e Jaune ★ | inchangés |
+| 7e Bleue | 6e Bleue |
+| 6e Bleue ★ | 5e Bleue ★ |
+| 5e Bleue ★★ | 4e Bleue ★★ |
+| 4e Rouge | 3e Rouge |
+| 3e Rouge ★ | 2e Rouge ★ |
+| 2e Rouge ★★ | 1er Rouge ★★ |
+| 1er Rouge ★★★ | **à décider** : la nouvelle grille n'a pas de Rouge ★★★ |
+
+Conséquences à connaître :
+- Tous les Ado-Adultes ceinture bleue ou rouge **gagnent un keup** sur le papier. Un 2e keup devient
+  1er keup, donc candidat au 1er Dan plus tôt (éligibilité Dan de l'application à revoir).
+- Les grades enregistrés ailleurs (licences FFTDA, IzziDan) ne seront pas modifiés par le site.
+- L'historique des passages déjà faits n'est pas réécrit (il garde ce qui a été obtenu ce jour-là) ;
+  seuls le grade actuel des fiches et le « grade suivant » sont convertis.
+- Conversion faite une seule fois, d'abord sur le site de test avec un comptage par grade, puis en prod.
+
+## 3. Programme par keup d'après l'affiche (techniques nouvelles pour obtenir ce keup)
+
+| Keup obtenu | Positions | Membres supérieurs (poings, frappes, blocages) | Membres inférieurs | Poomsae |
+|---|---|---|---|---|
+| 9e | Ap seugui, Ap koubi seugui, Joutchoum seugui, Narani tchoumbi seugui, Tchariot seugui | Momtong / Eulgoul jireugui, Bandé / Baro jireugui, Doubon jireugui ; Are maki, Eulgoul maki, Momtong maki, Momtong an maki | Ap tchagui, Bandal tchagui, Mireu tchagui, An tchagui | (non lisible sur l'affiche) |
+| 8e | — | Momtong bakat maki, Eulgoul bakat maki | Bakat tchagui, Nelyo tchagui, Ap bal bandal, Ap bal ap tchagui | Taegeuk Il Jang |
+| 7e | — | Han sonnal mok tchigui, Han sonnal jebipoum mok tchigui, Han sonnal bakat tchigui, Jebipoum mok tchigui ; Han sonnal are maki, Han sonnal momtong bakat maki, Han sonnal eulgoul maki | Koro bandal, 360 bandal, retrait bandal, Yop tchagui | Taegeuk Yi Jang |
+| 6e | Dwitt koubi seugui | Moureup tchigui ; Hetcho are maki, Hetcho momtong bakat maki, Hetcho an palmok momtong maki | Tolyo tchagui, Dwitt tchagui | Taegeuk Sam Jang |
+| 5e | — | Deung joumok, Me joumok, Bakat joumok ; Sonnal momtong bakat maki, Sonnal are maki, Kodoro bakat maki, Kodoro are maki | Double bandal / ap tchagui, Fouryeu tchagui | Taegeuk Sa Jang |
+| 4e | Oren / Owen seugui, Dwitt koa seugui | Palkoup tolyo, Palkoup yop, Palkoup olio ; Batangson nelyo maki, Batangson momtong maki | Koro tolyo / fouryeu, 360 tolyo, Koro nelyo, 360 nelyo | Taegeuk Oh Jang |
+| 3e | — | — | Dwiro dora fouryeu tchagui, Dwiro dora yop tchagui, Momdolyo fouryeu tchagui | Taegeuk Yuk Jang |
+| 2e | Beum seugui | Je tcho jireugui, Deung joumok je tcho jireugui (et une 3e attaque poing en remontant, mal lisible) ; Kodoro batangson momtong maki, Eut keuro are maki | — | Taegeuk Tchil Jang |
+| 1er | — | Kawi maki, Owe san teul maki | Tuyeu momdolyo fouryeu, Tuyeu yop tchagui, Tuyeu tolyo tchagui | Taegeuk Pal Jang |
+
+L'affiche demande aussi, à chaque grade : combat (kyorugui), hanbon kyorugui, self-défense
+(ho shin soul) et connaissances (règles, arbitrage, fonctionnement de la FFTDA). Le site n'a pas de
+case pour ça aujourd'hui : à ajouter en texte dans le programme si vous le souhaitez.
+
+Remarque : l'affiche décale les poomsae d'un grade par rapport au club (FFTDA : Taegeuk 1 pour
+obtenir le 8e keup ; club aujourd'hui : Taegeuk 1 au 10e keup).
+
+## 4. Ce qui suivra automatiquement, et ce qui sera à refaire
+
+Suivent tout seuls une fois les grades modifiés dans TKD Parcours : schéma des grades, cahiers de
+révision, « Apprendre par grade », vidéothèque (vidéos rattachées au grade), pastilles des cartes.
+
+À refaire :
+- **Cartes de révision du club (Ado-Adulte, 10e au 4e keup)** : le moment où chaque technique est
+  acquise change, donc le seuil de chaque carte aussi (jeu validé par l'entraîneur le 03/12/2026).
+- **Poomsae des cartes** (même décalage d'un grade).
+- **Application du club** : liste des grades, conversion des fiches, éligibilité Dan.
+
+## 5. Ordre proposé
+
+1. Validation de cette page (couleurs, programme, cas du 1er Rouge ★★★).
+2. Site de test : grades TKD Parcours, conversion des fiches avec comptage, cartes.
+3. Vérification avec vous, puis prod.
