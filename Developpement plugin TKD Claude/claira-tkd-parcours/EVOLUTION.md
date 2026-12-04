@@ -1,5 +1,11 @@
 # Evolution log
 
+## 2026-12-04 — Correction de la grille FFTDA, cartes FFTDA pour les Enfants rouges (v1.26.1, test puis prod)
+
+- Le programme d’un grade est ce qu’on apprend en le portant (poomsae = 10 − grade actuel) : programmes remis à leur numéro de keup, seules les couleurs Ado-Adulte changent.
+- Programme FFTDA d’un keup posé sur le grade d’avant ; poomsae Enfant d’origine (déjà FFTDA).
+- Cartes : seuils d’origine ; Enfants dès le 3e keup acquis sur les cartes FFTDA.
+
 ## 2026-12-04 — Grille FFTDA (v1.26.0, test puis prod le 04/12/2026)
 
 Proposition validée par l’entraîneur principal.
