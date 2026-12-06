@@ -70,6 +70,10 @@ function claira_tkd_kibon_videos() {
 			$out['techniques'][ $tech ] = claira_tkd_kibon_lecteur( $v ) + array( 'auteur' => $v['auteur'] );
 		}
 	}
+	// 1.29.0 : vidéos envoyées sur le site (TKD Parcours → Vidéos des techniques), prioritaires sur YouTube.
+	if ( function_exists( 'claira_tkd_vtech_pour_cartes' ) ) {
+		$out['techniques'] = array_merge( $out['techniques'], claira_tkd_vtech_pour_cartes() );
+	}
 	// Objets JSON même vides.
 	$out['kibon']   = (object) $out['kibon'];
 	$out['poomsae'] = (object) $out['poomsae'];

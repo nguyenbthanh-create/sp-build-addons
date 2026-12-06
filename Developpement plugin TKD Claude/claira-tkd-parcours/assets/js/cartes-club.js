@@ -58,8 +58,10 @@
 		var zone = el( 'div', { class: 'claira-kibon-video' } );
 		zone.appendChild( el( 'button', { type: 'button', class: 'claira-qcm-btn', text: '▶ Voir la vidéo', onclick: function () {
 			zone.innerHTML = '';
-			zone.appendChild( el( 'iframe', { src: v.lecteur, title: t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' } ) );
-			zone.appendChild( el( 'p', { class: 'claira-qcm-source' }, [ el( 'a', { href: v.lien, target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir la vidéo à part' } ), v.auteur ? ' – ' + v.auteur : null ] ) );
+			zone.appendChild( v.fichier
+				? el( 'video', { src: v.fichier, controls: true, playsinline: true, muted: true, autoplay: true, loop: true, preload: 'auto', title: t } )
+				: el( 'iframe', { src: v.lecteur, title: t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' } ) );
+			zone.appendChild( el( 'p', { class: 'claira-qcm-source' }, [ el( 'a', { href: v.lien || v.fichier, target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir la vidéo à part' } ), v.auteur ? ' – ' + v.auteur : null ] ) );
 		} } ) );
 		return zone;
 	}

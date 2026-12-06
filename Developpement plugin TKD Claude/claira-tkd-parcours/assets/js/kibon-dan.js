@@ -207,8 +207,11 @@
 			var zone = el( 'div', { class: 'claira-kibon-video' } );
 			zone.appendChild( bouton( '▶ Voir la vidéo', function () {
 				zone.innerHTML = '';
-				zone.appendChild( el( 'iframe', { src: v.lecteur, title: titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' } ) );
-				zone.appendChild( el( 'p', { class: 'claira-qcm-source' }, [ el( 'a', { href: v.lien, target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir la vidéo à part' } ), v.auteur ? ' – ' + v.auteur : null ] ) );
+				// 1.29.0 : fichier du club (MP4, lu en boucle sans le son) ou lecteur YouTube / Vimeo.
+				zone.appendChild( v.fichier
+				? el( 'video', { src: v.fichier, controls: true, playsinline: true, muted: true, autoplay: true, loop: true, preload: 'auto', title: titre } )
+				: el( 'iframe', { src: v.lecteur, title: titre, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' } ) );
+				zone.appendChild( el( 'p', { class: 'claira-qcm-source' }, [ el( 'a', { href: v.lien || v.fichier, target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir la vidéo à part' } ), v.auteur ? ' – ' + v.auteur : null ] ) );
 			} ) );
 			return zone;
 		}
