@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-06 — Orthographe FFTDA des techniques, vidéo au toucher (v1.28.0, test)
+## 2026-12-06 — Orthographe FFTDA des techniques, vidéo au toucher (v1.28.0, test puis prod)
 
 - Cartes du club, leur lexique et cahiers techniques des grades : noms écrits comme sur les cartes de Kibon FFTDA (Momtong, Jileugui, Maki, Eulgoul, Dolyeu, Foulyeu, Tuyeu…). Règles : includes/orthographe-fftda.php ; cahiers réécrits une fois (option claira_tkd_orthographe_fftda). Cartes FFTDA inchangées.
 - Toucher une technique (cartes du club et Kibon Dan) : bouton « Voir la vidéo » si la vidéothèque a une vidéo du thème « Techniques » titrée du nom de la technique.
