@@ -1,5 +1,10 @@
 # Evolution log
 
+## 2026-12-06 — Vidéos des techniques envoyées sur le site (v1.29.0, test)
+
+- TKD Parcours → Vidéos des techniques : la vidéo choisie est réduite par le navigateur (720p, 30 images/s, sans le son, 30 s au plus ; WebCodecs + assemblage MP4 maison, aucune bibliothèque externe), aperçu, puis envoi. Serveur : MP4, 10 Mo, 31 s, 1280 px au plus ; médiathèque ; remplacement et suppression.
+- Toucher la technique sur les cartes (club et Kibon FFTDA) lit le fichier en boucle ; il passe avant un lien YouTube de la vidéothèque.
+
 ## 2026-12-06 — Orthographe FFTDA des techniques, vidéo au toucher (v1.28.0, test puis prod)
 
 - Cartes du club, leur lexique et cahiers techniques des grades : noms écrits comme sur les cartes de Kibon FFTDA (Momtong, Jileugui, Maki, Eulgoul, Dolyeu, Foulyeu, Tuyeu…). Règles : includes/orthographe-fftda.php ; cahiers réécrits une fois (option claira_tkd_orthographe_fftda). Cartes FFTDA inchangées.
