@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-06 — Vidéos des techniques envoyées sur le site (v1.29.0, test)
+## 2026-12-06 — Vidéos des techniques envoyées sur le site (v1.29.0, test puis prod)
 
 - TKD Parcours → Vidéos des techniques : la vidéo choisie est réduite par le navigateur (720p, 30 images/s, sans le son, 30 s au plus ; WebCodecs + assemblage MP4 maison, aucune bibliothèque externe), aperçu, puis envoi. Serveur : MP4, 10 Mo, 31 s, 1280 px au plus ; médiathèque ; remplacement et suppression.
 - Toucher la technique sur les cartes (club et Kibon FFTDA) lit le fichier en boucle ; il passe avant un lien YouTube de la vidéothèque.
