@@ -61,6 +61,25 @@ final class SantaTest extends TestCase {
 		$this->assertNull( SP_Cal_Santa::remplacer( [ 1 => 2, 2 => 1 ], 1, [] ) );
 	}
 
+	public function test_inscription_apres_envoi_change_un_seul_tirage(): void {
+		$int = SP_Cal_Santa::interdits( [ [ 't' => 'bloc', 'p' => [ 9, 2 ] ] ] ); // 9 = nouveau, même famille que 2
+		for ( $n = 0; $n < 200; $n++ ) {
+			$t = SP_Cal_Santa::tirer( [ 1, 2, 3, 4, 5 ], [] );
+			$c = SP_Cal_Santa::inserer( $t, 9, $int );
+			$this->assertNotNull( $c );
+			$this->assertSame( 2, count( $c ) );
+			$this->assertSame( 9, array_values( $c )[0] );          // A offre au nouveau
+			$this->assertArrayHasKey( 9, $c );                      // le nouveau offre à l'ancien destinataire de A
+			$apres = array_replace( $t, $c );
+			$this->assertTrue( SP_Cal_Santa::tirage_coherent( $apres, [ 1, 2, 3, 4, 5, 9 ] ) );
+			$this->assertSame( 1, count( array_diff_assoc( array_diff_key( $apres, [ 9 => 0 ] ), $t ) ) ); // un seul ancien tirage change
+			$this->assertNotSame( 2, array_key_first( $c ) );
+			$this->assertNotSame( 2, $c[9] );
+		}
+		$this->assertNull( SP_Cal_Santa::inserer( [ 1 => 2, 2 => 1 ], 1, [] ) ); // déjà dedans
+		$this->assertNull( SP_Cal_Santa::inserer( [ 1 => 2, 2 => 1 ], 9, SP_Cal_Santa::interdits( [ [ 't' => 'bloc', 'p' => [ 9, 1, 2 ] ] ] ) ) );
+	}
+
 	public function test_familles_et_age(): void {
 		$this->assertSame( [ [ 1, 3 ] ], SP_Cal_Santa::familles( [ 1 => 'a@x.fr', 2 => 'b@x.fr', 3 => 'a@x.fr', 4 => '', 5 => '' ] ) );
 		$this->assertSame( 17, SP_Cal_Santa::age( (object) [ 'annee_naissance' => 2008, 'date_naissance' => '03/12' ], '2026-12-02' ) );
