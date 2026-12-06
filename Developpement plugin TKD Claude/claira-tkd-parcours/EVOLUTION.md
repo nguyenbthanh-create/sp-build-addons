@@ -1,5 +1,11 @@
 # Evolution log
 
+## 2026-12-06 — Passage dans l'ordre choisi, poomsae dans le tirage Dan, vidéo par carte (v1.30.0, test)
+
+- Passage (cartes du club et Kibon Dan) : tableau des épreuves, le candidat les fait dans l'ordre qu'il veut, comme à un passage fédéral ; chaque épreuve marquée « Sue » / « À revoir ».
+- Tirage Kibon Dan : les poomsae de l'examen (règlement CSDGE, annexe 1) s'ajoutent aux 6 cartes, imposés et tirés au sort (deux tirages au 4e Dan, un proposé par le candidat au 5e Dan).
+- Vidéos : une vidéo par carte (enchaînement), cartes du club et Kibon FFTDA 1er au 5e Dan ; pour une carte comme pour une technique, fichier réduit par le navigateur ou lien YouTube / Vimeo. Bouton « ▶ Voir l'enchaînement » sous la carte.
+
 ## 2026-12-06 — Vidéos des techniques envoyées sur le site (v1.29.0, test puis prod)
 
 - TKD Parcours → Vidéos des techniques : la vidéo choisie est réduite par le navigateur (720p, 30 images/s, sans le son, 30 s au plus ; WebCodecs + assemblage MP4 maison, aucune bibliothèque externe), aperçu, puis envoi. Serveur : MP4, 10 Mo, 31 s, 1280 px au plus ; médiathèque ; remplacement et suppression.
