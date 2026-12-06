@@ -10,7 +10,7 @@
 	var D = window.ClairaKibonDonnees;
 	var L = window.ClairaKibonLexique || null; // lexique (1.16.0) : facultatif
 	var ORDRE = [ 's', 'i', 'm' ];
-	var COURT = { s: 'Membres supérieurs', i: 'Membres inférieurs', m: 'Mixte' };
+	var COURT = { s: 'Membres supérieurs', i: 'Membres inférieurs', m: 'Mixte', p: 'Poomsae' };
 	var PAR_GROUPE = 2, ALLERS_RETOURS = 4;
 	var CLE = 'claira-kibon';
 
@@ -59,6 +59,15 @@
 	}
 
 	function contenu( c ) {
+		// 1.30.0 : épreuve de poomsae du tirage (imposé, tiré au sort ou proposé par le candidat).
+		if ( c.g === 'p' ) {
+			var p = c.poomsae;
+			return [
+				el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: 'Poomsae – ' + nomDan( c.dan ) } ), el( 'span', { text: p.role } ) ] ),
+				el( 'span', { class: 'claira-kibon-depart', text: 'Poomsae ' + p.role.toLowerCase() } ),
+				el( 'span', { class: 'claira-kibon-etapes' }, [ el( 'span', { text: p.cle ? POOMSAE[ p.cle ] : 'Au choix : ' + p.parmi.map( function ( x ) { return POOMSAE[ x ]; } ).join( ', ' ) } ) ] )
+			];
+		}
 		return [
 			el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: 'Kibon – ' + nomDan( c.dan ) } ), el( 'span', { text: D.groupes[ c.g ] } ) ] ),
 			el( 'span', { class: 'claira-kibon-depart', text: c.n + '. ' + D.depart[ c.g ] } ),
@@ -70,7 +79,10 @@
 	}
 	function recto( c, plus ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-recto ' + ( plus || '' ) }, contenu( c ) ); }
 	function dos( c, texte ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-dos' }, [ el( 'b', { text: texte } ), el( 'small', { text: COURT[ c.g ] } ) ] ); }
-	function lecture( c ) { return D.groupes[ c.g ] + ', carte ' + c.n + ' : ' + c.etapes.join( ', ' ); }
+	function lecture( c ) {
+		if ( c.g === 'p' ) { return 'Poomsae ' + c.poomsae.role.toLowerCase() + ' : ' + ( c.poomsae.cle ? POOMSAE[ c.poomsae.cle ] : 'au choix' ); }
+		return D.groupes[ c.g ] + ', carte ' + c.n + ' : ' + c.etapes.join( ', ' );
+	}
 
 	/* ---- Lexique ---- */
 
@@ -173,6 +185,10 @@
 		4: [ { role: 'Imposé', parmi: [ 'taebaek' ] }, { role: 'Tiré au sort', parmi: [ 'keumgang', 'koryo' ] }, { role: 'Tiré au sort', parmi: taegeuk( 1, 8 ) } ],
 		5: [ { role: 'Imposé', parmi: [ 'pyongwon' ] }, { role: 'Proposé par le candidat', parmi: [ 'koryo', 'keumgang', 'taebaek' ], choix: true }, { role: 'Tiré au sort', parmi: taegeuk( 4, 8 ) } ]
 	};
+	/** Épreuves de poomsae ajoutées au tirage du Dan (1.30.0) : celles de l'examen, imposés et tirés au sort. */
+	function poomsaeDuTirage( dan ) {
+		return tirerPoomsae( dan ).map( function ( p, i ) { return { id: 'P' + dan + '-' + i, dan: dan, g: 'p', poomsae: p }; } );
+	}
 	function tirerPoomsae( dan ) {
 		return EXAMEN[ dan ].map( function ( e ) {
 			return { role: e.role, parmi: e.parmi, choix: !! e.choix, cle: e.choix ? '' : e.parmi[ hasard( e.parmi.length ) ], tire: ! e.choix && e.parmi.length > 1 };
@@ -203,9 +219,9 @@
 		}
 		/* Vidéo : le lecteur (youtube-nocookie) n'est chargé qu'au clic. */
 		var videos = options.videos || {};
-		function voirVideo( v, titre ) {
+		function voirVideo( v, titre, texte ) {
 			var zone = el( 'div', { class: 'claira-kibon-video' } );
-			zone.appendChild( bouton( '▶ Voir la vidéo', function () {
+			zone.appendChild( bouton( texte || '▶ Voir la vidéo', function () {
 				zone.innerHTML = '';
 				// 1.29.0 : fichier du club (MP4, lu en boucle sans le son) ou lecteur YouTube / Vimeo.
 				zone.appendChild( v.fichier
@@ -304,11 +320,16 @@
 			app.appendChild( compte );
 			var main = { s: [], i: [], m: [] };
 			var suite = el( 'div', { class: 'claira-kibon-actions', hidden: true } );
+			var pm = poomsaeDuTirage( dan );
+			var zonePoomsae = el( 'div', { hidden: true }, [ el( 'h4', { class: 'claira-kibon-titre g-p', text: 'Poomsae' } ), el( 'div', { class: 'claira-kibon-main' }, pm.map( function ( c ) {
+				var b = carteRetournable( c, '?', { label: lecture( c ) } ); b.classList.add( 'is-retournee' ); return b;
+			} ) ) ] );
 			function total() { return main.s.length + main.i.length + main.m.length; }
 			function maj() {
 				var reste = 6 - total();
-				compte.textContent = reste ? 'Touche 2 cartes dans chaque groupe : encore ' + reste + ' à tirer.' : 'Tes 6 cartes sont tirées !';
+				compte.textContent = reste ? 'Touche 2 cartes dans chaque groupe : encore ' + reste + ' à tirer.' : 'Tes 6 cartes sont tirées, et voici tes poomsae !';
 				suite.hidden = reste > 0;
+				zonePoomsae.hidden = reste > 0;
 				if ( ! reste ) { apres( 700, function () { suite.scrollIntoView( { behavior: calme() ? 'auto' : 'smooth', block: 'center' } ); } ); }
 			}
 			ORDRE.forEach( function ( g ) {
@@ -333,8 +354,9 @@
 				app.appendChild( titre );
 				app.appendChild( zone );
 			} );
-			suite.appendChild( bouton( '▶ C’est à moi', function () { passage( main.s.concat( main.i, main.m ) ); }, true ) );
+			suite.appendChild( bouton( '▶ C’est à moi', function () { passage( main.s.concat( main.i, main.m, pm ) ); }, true ) );
 			suite.appendChild( bouton( '🔀 Remélanger', tirage ) );
+			app.appendChild( zonePoomsae );
 			app.appendChild( suite );
 			maj();
 			enHaut();
@@ -351,7 +373,8 @@
 			var suite = el( 'div', { class: 'claira-kibon-actions', hidden: roulette } );
 			app.appendChild( compte );
 			app.appendChild( zone );
-			main.forEach( function ( c, k ) {
+			var tout = main.concat( poomsaeDuTirage( main[ 0 ].dan ) );
+			tout.forEach( function ( c, k ) {
 				var b = carteRetournable( c, '?' );
 				zone.appendChild( b );
 				var num = b.querySelector( '.claira-kibon-dos b' );
@@ -364,16 +387,16 @@
 				}
 				if ( ! roulette ) { b.addEventListener( 'click', ouvrir ); return; }
 				b.classList.add( 'is-roulette' );
-				var tic = calme() ? null : setInterval( function () { num.textContent = String( 1 + hasard( 8 ) ); }, 80 );
+				var tic = calme() || c.g === 'p' ? null : setInterval( function () { num.textContent = String( 1 + hasard( 8 ) ); }, 80 );
 				minuteurs.push( tic ); // clearTimeout arrête aussi un setInterval
 				apres( 900 + 450 * k, function () {
 					clearInterval( tic );
-					num.textContent = String( c.n );
+					if ( c.g !== 'p' ) { num.textContent = String( c.n ); }
 					apres( 180, ouvrir );
-					if ( k === main.length - 1 ) { apres( 900, function () { compte.textContent = 'Tes 6 cartes sont tirées !'; suite.hidden = false; } ); }
+					if ( k === tout.length - 1 ) { apres( 900, function () { compte.textContent = 'Tes cartes et tes poomsae sont tirés !'; suite.hidden = false; } ); }
 				} );
 			} );
-			suite.appendChild( bouton( '▶ C’est à moi', function () { passage( main ); }, true ) );
+			suite.appendChild( bouton( '▶ C’est à moi', function () { passage( tout ); }, true ) );
 			suite.appendChild( bouton( '🎲 Nouveau tirage', tirageAuto ) );
 			if ( options.admin ) { suite.appendChild( bouton( '📽 Projeter ce tirage', function () { projeter( main ); } ) ); }
 			suite.appendChild( boutonLien( main ) );
@@ -392,63 +415,95 @@
 			return b;
 		}
 
-		/* Passage : une carte à la fois, 4 allers-retours à cocher, puis « je sais » ou « à revoir ». */
+		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
+		   qu'il veut. Tableau des épreuves → une épreuve (4 allers-retours ; 1 exécution pour un poomsae) → retour au tableau. */
 		function passage( main ) {
-			var k = 0, bilan = [], debut = Date.now();
-			function montrer() {
+			var res = main.map( function () { return null; } ), debut = Date.now();
+			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
+			function tableau() {
 				vider();
-				var c = main[ k ], faits = 0;
 				app.appendChild( retour() );
-				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Carte ' + ( k + 1 ) + ' / ' + main.length } ) );
+				var f = faites();
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: f ? f + ' / ' + main.length + ' épreuves faites : choisis la suivante.' : 'Fais tes épreuves dans l’ordre que tu veux : touche celle par laquelle tu commences.' } ) );
+				var zone = el( 'div', { class: 'claira-kibon-main' } );
+				main.forEach( function ( c, j ) {
+					var etat = res[ j ] === 1 ? '✔ Sue' : ( res[ j ] === 0 ? '↻ À revoir' : 'À faire' );
+					var b = carteRetournable( c, '?', { label: lecture( c ) + ', ' + etat } );
+					b.classList.add( 'is-retournee' );
+					if ( res[ j ] !== null ) { b.classList.add( res[ j ] ? 'is-sue' : 'is-a-revoir' ); }
+					b.appendChild( el( 'span', { class: 'claira-kibon-statut', text: etat } ) );
+					b.addEventListener( 'click', function () { montrer( j ); } );
+					zone.appendChild( b );
+				} );
+				app.appendChild( zone );
+				if ( f ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( 'Terminer le passage', fin ) ] ) ); }
+				enHaut();
+			}
+			function montrer( j ) {
+				vider();
+				var c = main[ j ], faits = 0, n = c.g === 'p' ? 1 : ALLERS_RETOURS, i;
+				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← Toutes les épreuves', tableau ) ] ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + c.g }, [ recto( c, 'est-seule' ) ] );
 				app.appendChild( grande );
-				if ( L ) { rendreTouchable( grande, c ); }
-				if ( ( videos.kibon || {} )[ c.id ] ) { app.appendChild( voirVideo( videos.kibon[ c.id ], 'Kibon ' + nomDan( c.dan ) + ', ' + D.groupes[ c.g ] + ', carte ' + c.n ) ); }
-				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': 'Allers-retours faits' } );
-				var i;
-				for ( i = 1; i <= ALLERS_RETOURS; i++ ) { points.appendChild( point( i ) ); }
-				function point( n ) {
-					return el( 'button', { type: 'button', text: String( n ), 'aria-label': 'Aller-retour ' + n, onclick: function () {
-						faits = faits === n ? n - 1 : n;
-						vibrer( faits === ALLERS_RETOURS ? 60 : 15 );
-						Array.prototype.forEach.call( points.children, function ( p, j ) { p.classList.toggle( 'is-fait', j < faits ); p.setAttribute( 'aria-pressed', j < faits ? 'true' : 'false' ); } );
+				if ( c.g === 'p' ) {
+					var p = c.poomsae;
+					if ( p.choix ) {
+						app.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: 'Choisis le poomsae que tu proposes au jury :' } ) );
+						app.appendChild( el( 'p', { class: 'claira-kibon-dans' }, p.parmi.map( function ( x ) {
+							return el( 'button', { type: 'button', class: x === p.cle ? 'is-actif' : '', text: POOMSAE[ x ], onclick: function () { p.cle = x; montrer( j ); } } );
+						} ) ) );
+					}
+					if ( p.cle ) {
+						var vp = ( videos.poomsae || {} )[ p.cle ];
+						app.appendChild( vp ? voirVideo( vp, POOMSAE[ p.cle ] ) : el( 'p', { class: 'claira-qcm-info', text: 'Pas encore de vidéo de ce poomsae dans la vidéothèque.' } ) );
+					}
+				} else {
+					if ( L ) { rendreTouchable( grande, c ); }
+					if ( ( videos.kibon || {} )[ c.id ] ) { app.appendChild( voirVideo( videos.kibon[ c.id ], 'Kibon ' + nomDan( c.dan ) + ', ' + D.groupes[ c.g ] + ', carte ' + c.n, '▶ Voir l’enchaînement' ) ); }
+				}
+				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': c.g === 'p' ? 'Exécution faite' : 'Allers-retours faits' } );
+				for ( i = 1; i <= n; i++ ) { points.appendChild( point( i ) ); }
+				function point( m ) {
+					return el( 'button', { type: 'button', text: String( m ), 'aria-label': ( c.g === 'p' ? 'Exécution ' : 'Aller-retour ' ) + m, onclick: function () {
+						faits = faits === m ? m - 1 : m;
+						vibrer( faits === n ? 60 : 15 );
+						Array.prototype.forEach.call( points.children, function ( x, k ) { x.classList.toggle( 'is-fait', k < faits ); x.setAttribute( 'aria-pressed', k < faits ? 'true' : 'false' ); } );
 					} } );
 				}
-				app.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: 'Allers-retours : touche un rond à chaque fois.' } ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: c.g === 'p' ? 'Fais le poomsae, puis touche le rond.' : 'Allers-retours : touche un rond à chaque fois.' } ) );
 				app.appendChild( points );
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions is-verdict' }, [
-					bouton( '✔ Je la sais', function () { noter( 1 ); }, true ),
-					bouton( '↻ À revoir', function () { noter( 0 ); } )
+					bouton( c.g === 'p' ? '✔ Je le sais' : '✔ Je la sais', function () { noter( j, 1 ); }, true ),
+					bouton( '↻ À revoir', function () { noter( j, 0 ); } )
 				] ) );
 				enHaut();
 			}
-			function noter( v ) {
-				etats[ main[ k ].id ] = v;
-				bilan.push( v );
-				sauver();
-				k++;
-				if ( k < main.length ) { montrer(); } else { fin(); }
+			function noter( j, v ) {
+				res[ j ] = v;
+				if ( main[ j ].g !== 'p' ) { etats[ main[ j ].id ] = v; sauver(); }
+				if ( faites() === main.length ) { fin(); } else { tableau(); }
 			}
 			function fin() {
 				vider();
-				var bons = bilan.filter( Boolean ).length, s = Math.round( ( Date.now() - debut ) / 1000 );
+				var bons = res.filter( function ( r ) { return r === 1; } ).length, s = Math.round( ( Date.now() - debut ) / 1000 );
 				var tout = bons === main.length;
 				app.appendChild( retour() );
 				app.appendChild( el( 'div', { class: 'claira-qcm-bilan ' + ( bons >= main.length / 2 ? 'is-reussi' : 'is-echec' ) }, [
 					el( 'p', { class: 'claira-kibon-etoiles', 'aria-hidden': 'true', text: '★'.repeat( bons ) + '☆'.repeat( main.length - bons ) } ),
 					el( 'p', { class: 'claira-qcm-score', text: bons + ' / ' + main.length } ),
-					el( 'p', { text: ( tout ? 'Bravo, tirage complet !' : 'Cartes sues dans ce tirage.' ) + ' ' + Math.floor( s / 60 ) + ' min ' + ( s % 60 ) + ' s' } )
+					el( 'p', { text: ( tout ? 'Bravo, passage complet !' : 'Épreuves sues dans ce tirage.' ) + ' ' + Math.floor( s / 60 ) + ' min ' + ( s % 60 ) + ' s' } )
 				] ) );
 				if ( tout && ! calme() ) { fete(); }
-				var rates = main.filter( function ( c, j ) { return ! bilan[ j ]; } );
+				var rates = main.filter( function ( c, j ) { return res[ j ] !== 1; } );
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
-					rates.length ? bouton( '🔁 Refaire les cartes à revoir', function () { passage( rates ); }, true ) : null,
+					rates.length ? bouton( '🔁 Refaire les épreuves à revoir', function () { passage( rates ); }, true ) : null,
 					bouton( '🎴 Nouveau tirage', function () { tirage(); }, ! rates.length ),
 					bouton( '🎲 Tirage automatique', tirageAuto )
 				] ) );
 				enHaut();
 			}
-			montrer();
+			tableau();
 		}
 
 		/* Passage : toucher une technique ouvre sa traduction sous la carte. */

@@ -1,5 +1,5 @@
 /*
- * 1.29.0 — Vidéos des techniques : réduction dans le navigateur puis envoi (TKD Parcours → Vidéos des techniques).
+ * 1.29.0 — Vidéos des techniques (1.30.0 : et des cartes, fichier ou lien YouTube) : réduction dans le navigateur puis envoi (TKD Parcours → Vidéos des techniques).
  *
  * La vidéo choisie est lue par le navigateur (élément <video>), chaque image est réduite (720p au plus, 30 images/s)
  * puis réencodée en H.264 par l'encodeur du navigateur (WebCodecs) ; le fichier MP4 est assemblé ici (sans le son,
@@ -159,19 +159,63 @@
 
 	/* ---------- Écran ---------- */
 
+	function nomDan( d ) { return d === 1 ? '1er Dan' : d + 'e Dan'; }
+
+	/** Cartes proposées (1.30.0) : [ groupe d'options, [ [ clé, libellé ], … ] ]. */
+	function listeCartes() {
+		var l = [], C = window.ClairaCartesClub, K = window.ClairaKibonDonnees;
+		if ( C && C.cartes ) {
+			[ 'D', 'M', 'R' ].forEach( function ( p ) {
+				var opts = C.cartes.filter( function ( c ) { return c.p === p; } ).map( function ( c ) {
+					var depart = ( C.depart || {} )[ c.g ] || '';
+					return [ c.p + '-' + c.g + c.n, 'Club ' + C.paliers[ p ].nom + ' – ' + C.groupes[ c.g ] + ' ' + c.g + c.n + ' : ' + [ depart ].concat( c.et.map( function ( e ) { return e[ 0 ]; } ) ).filter( Boolean ).join( ', ' ) ];
+				} );
+				if ( opts.length ) { l.push( [ 'Cartes du club – ' + C.paliers[ p ].nom, opts ] ); }
+			} );
+		}
+		if ( K && K.cartes ) {
+			[ 1, 2, 3, 4, 5 ].forEach( function ( d ) {
+				var opts = [];
+				[ 's', 'i', 'm' ].forEach( function ( g ) {
+					( ( K.cartes[ d ] || {} )[ g ] || [] ).forEach( function ( s, i ) {
+						opts.push( [ d + g + ( i + 1 ), 'Kibon ' + nomDan( d ) + ' – ' + K.groupes[ g ] + ', carte ' + ( i + 1 ) + ' : ' + [ K.depart[ g ] ].concat( s.split( '|' ) ).join( ', ' ) ] );
+					} );
+				} );
+				if ( opts.length ) { l.push( [ 'Kibon FFTDA – ' + nomDan( d ) + ( d === 1 ? ' (aussi dans les cartes du club, dès le 3e keup)' : '' ), opts ] ); }
+			} );
+		}
+		return l;
+	}
+
 	function monter( racine ) {
-		var existantes = {};
-		Object.keys( CFG.existantes || {} ).forEach( function ( k ) { existantes[ k ] = CFG.existantes[ k ]; } );
+		var existantes = CFG.existantes || {}, cartesFaites = CFG.cartes || {};
 		var noms = [], vus = {};
 		[ window.ClairaCartesLexique, window.ClairaKibonLexique ].forEach( function ( lx ) {
 			Object.keys( ( lx && lx.techniques ) || {} ).forEach( function ( t ) { if ( ! vus[ cle( t ) ] ) { vus[ cle( t ) ] = 1; noms.push( t ); } } );
 		} );
 		noms.sort( function ( a, b ) { return a.localeCompare( b, 'fr', { sensitivity: 'base' } ); } );
+		var libelles = {};
 
 		racine.innerHTML = '';
+		function radio( nom, valeur, texte, coche ) {
+			return el( 'label', { style: 'margin-right:16px;' }, [ el( 'input', { type: 'radio', name: nom, value: valeur, checked: coche } ), ' ' + texte ] );
+		}
+		var zoneQuoi = el( 'p', {}, [ el( 'strong', { text: 'Vidéo pour' } ), el( 'br' ),
+			radio( 'claira-vtech-quoi', 'technique', 'une technique', true ), radio( 'claira-vtech-quoi', 'carte', 'une carte (enchaînement)', false ) ] );
 		var liste = el( 'datalist', { id: 'claira-vtech-noms' }, noms.map( function ( t ) { return el( 'option', { value: t } ); } ) );
 		var champNom = el( 'input', { type: 'text', class: 'regular-text', list: 'claira-vtech-noms', placeholder: 'ex. Dolyeu Tchagui', autocomplete: 'off' } );
+		var blocTechnique = el( 'p', {}, [ el( 'label', {}, [ el( 'strong', { text: 'Technique' } ), el( 'br' ), champNom ] ) ] );
+		var choixCarte = el( 'select', { style: 'max-width:100%;' }, [ el( 'option', { value: '', text: '— Choisis la carte —' } ) ].concat( listeCartes().map( function ( g ) {
+			return el( 'optgroup', { label: g[ 0 ] }, g[ 1 ].map( function ( o ) { libelles[ o[ 0 ] ] = o[ 1 ]; return el( 'option', { value: o[ 0 ], text: ( cartesFaites[ o[ 0 ] ] ? '🎬 ' : '' ) + o[ 1 ] } ); } ) );
+		} ) ) );
+		var blocCarte = el( 'p', { style: 'display:none;' }, [ el( 'label', {}, [ el( 'strong', { text: 'Carte' } ), el( 'br' ), choixCarte ] ), el( 'br' ), el( 'span', { class: 'description', text: '🎬 = la carte a déjà une vidéo. Filme l’enchaînement en entier, de la position de départ à la dernière technique.' } ) ] );
 		var avisNom = el( 'p', { class: 'description' } );
+		var zoneSource = el( 'p', {}, [ el( 'strong', { text: 'Source' } ), el( 'br' ),
+			radio( 'claira-vtech-source', 'fichier', 'un fichier (réduit par ton navigateur)', true ), radio( 'claira-vtech-source', 'lien', 'un lien YouTube ou Vimeo', false ) ] );
+		var champLien = el( 'input', { type: 'url', class: 'regular-text', placeholder: 'https://youtu.be/…' } );
+		var boutonLien = el( 'button', { type: 'button', class: 'button button-primary', text: 'Enregistrer le lien' } );
+		var blocLien = el( 'div', { style: 'display:none;' }, [ el( 'p', {}, [ el( 'label', {}, [ el( 'strong', { text: 'Lien' } ), el( 'br' ), champLien ] ) ] ),
+			el( 'p', { class: 'description', text: 'La vidéo doit être publique ou « non répertoriée » sur YouTube.' } ), el( 'p', {}, [ boutonLien ] ) ] );
 		var champFichier = el( 'input', { type: 'file', accept: 'video/*' } );
 		var apercu = el( 'video', { controls: true, muted: true, playsinline: true, preload: 'metadata', style: 'display:none;max-width:100%;max-height:320px;background:#000;' } );
 		var champDebut = el( 'input', { type: 'number', min: '0', step: '0.1', value: '0', style: 'width:6em;' } );
@@ -180,17 +224,34 @@
 		var etat = el( 'p', { 'aria-live': 'polite' } );
 		var resultat = el( 'div' );
 		var boutonReduire = el( 'button', { type: 'button', class: 'button button-primary', disabled: true, text: 'Réduire la vidéo' } );
+		var blocFichier = el( 'div', {}, [ el( 'p', {}, [ el( 'label', {}, [ el( 'strong', { text: 'Vidéo' } ), el( 'br' ), champFichier ] ) ] ), apercu, zoneCoupe, el( 'p', {}, [ boutonReduire ] ) ] );
 		var fichier = null, objetUrl = null, sortieUrl = null;
 
+		function quoi() { var r = racine.querySelector( 'input[name="claira-vtech-quoi"]:checked' ); return r ? r.value : 'technique'; }
+		function source() { var r = racine.querySelector( 'input[name="claira-vtech-source"]:checked' ); return r ? r.value : 'fichier'; }
+		function cible() { return quoi() === 'carte' ? choixCarte.value : champNom.value.trim(); }
 		function majNom() {
+			if ( quoi() === 'carte' ) {
+				avisNom.textContent = ! choixCarte.value ? '' : ( cartesFaites[ choixCarte.value ] ? 'Cette carte a déjà une vidéo : elle sera remplacée.' : 'La vidéo s’affichera sous cette carte pendant le passage.' );
+				return;
+			}
 			var n = champNom.value.trim();
-			avisNom.textContent = ! n ? '' : existantes[ cle( n ) ] || Object.keys( existantes ).some( function ( k ) { return cle( existantes[ k ] ) === cle( n ); } )
+			avisNom.textContent = ! n ? '' : Object.keys( existantes ).some( function ( k ) { return k === cle( n ) || cle( existantes[ k ] ) === cle( n ); } )
 				? 'Une vidéo existe déjà pour cette technique : elle sera remplacée.'
 				: ( vus[ cle( n ) ] ? 'Technique des cartes : la vidéo s’affichera au toucher.' : 'Nom absent des cartes : vérifie l’orthographe (celle des cartes FFTDA).' );
 		}
-		function pret() { boutonReduire.disabled = ! ( fichier && champNom.value.trim() && compatible() ); }
-
+		function pret() { boutonReduire.disabled = ! ( fichier && cible() && compatible() ); boutonLien.disabled = ! ( cible() && champLien.value.trim() ); }
+		function majVue() {
+			blocTechnique.style.display = quoi() === 'technique' ? '' : 'none';
+			blocCarte.style.display = quoi() === 'carte' ? '' : 'none';
+			blocFichier.style.display = source() === 'fichier' ? '' : 'none';
+			blocLien.style.display = source() === 'lien' ? '' : 'none';
+			majNom(); pret();
+		}
+		racine.addEventListener( 'change', function ( e ) { if ( e.target && e.target.type === 'radio' ) { majVue(); } } );
 		champNom.addEventListener( 'input', function () { majNom(); pret(); } );
+		choixCarte.addEventListener( 'change', function () { majNom(); pret(); } );
+		champLien.addEventListener( 'input', pret );
 		champFichier.addEventListener( 'change', function () {
 			fichier = champFichier.files && champFichier.files[ 0 ];
 			resultat.innerHTML = ''; etat.textContent = '';
@@ -211,29 +272,37 @@
 			if ( ! compatible() ) { proposerTelQuel(); }
 		} );
 
-		function envoyer( blob, nomFichier ) {
+		function envoyer( blob, lien ) {
 			var fd = new FormData();
 			fd.append( 'action', 'claira_tkd_vtech_envoi' );
 			fd.append( 'nonce', CFG.nonce );
-			fd.append( 'technique', champNom.value.trim() );
-			fd.append( 'video', blob, nomFichier );
+			fd.append( 'quoi', quoi() );
+			if ( quoi() === 'carte' ) {
+				fd.append( 'carte', choixCarte.value );
+				fd.append( 'technique', libelles[ choixCarte.value ] || choixCarte.value );
+			} else {
+				fd.append( 'technique', champNom.value.trim() );
+			}
+			if ( blob ) { fd.append( 'video', blob, 'video.mp4' ); } else { fd.append( 'lien', lien ); }
 			etat.textContent = 'Envoi en cours…';
-			resultat.querySelectorAll( 'button' ).forEach( function ( b ) { b.disabled = true; } );
+			var boutons = Array.prototype.slice.call( racine.querySelectorAll( 'button' ) );
+			boutons.forEach( function ( b ) { b.disabled = true; } );
 			return fetch( CFG.ajax, { method: 'POST', body: fd, credentials: 'same-origin' } )
 				.then( function ( r ) { return r.json().catch( function () { return { success: false, data: { message: 'Réponse inattendue du serveur (' + r.status + ').' } }; } ); } )
 				.then( function ( j ) {
 					etat.textContent = ( j && j.data && j.data.message ) || ( j && j.success ? 'Vidéo enregistrée.' : 'Envoi refusé.' );
-					if ( j && j.success ) { setTimeout( function () { window.location.reload(); }, 1500 ); } else { resultat.querySelectorAll( 'button' ).forEach( function ( b ) { b.disabled = false; } ); }
+					if ( j && j.success ) { setTimeout( function () { window.location.reload(); }, 1500 ); } else { boutons.forEach( function ( b ) { b.disabled = false; } ); pret(); }
 				} )
-				.catch( function () { etat.textContent = 'Envoi impossible (connexion ?).'; resultat.querySelectorAll( 'button' ).forEach( function ( b ) { b.disabled = false; } ); } );
+				.catch( function () { etat.textContent = 'Envoi impossible (connexion ?).'; boutons.forEach( function ( b ) { b.disabled = false; } ); pret(); } );
 		}
+		boutonLien.addEventListener( 'click', function () { envoyer( null, champLien.value.trim() ); } );
 
 		function proposerTelQuel() {
 			resultat.innerHTML = '';
 			var ok = fichier && /mp4$/i.test( fichier.type || fichier.name ) && fichier.size <= MAX_O;
 			resultat.appendChild( el( 'p', { class: 'notice notice-warning inline', style: 'padding:8px 12px;', text: 'Ton navigateur ne sait pas réduire la vidéo (il faut Chrome, Edge, Safari 16.4 ou Firefox récent). ' +
-				( ok ? 'Ce fichier est un MP4 de ' + mo( fichier.size ) + ' : il peut être envoyé tel quel (le serveur vérifie la durée et la taille de l’image).' : 'Réduis-la d’abord (export 720p du téléphone) : MP4 de ' + mo( MAX_O ) + ' au plus.' ) } ) );
-			if ( ok ) { resultat.appendChild( el( 'button', { type: 'button', class: 'button button-primary', text: 'Envoyer tel quel', onclick: function () { if ( ! champNom.value.trim() ) { etat.textContent = 'Indique le nom de la technique.'; return; } envoyer( fichier, 'video.mp4' ); } } ) ); }
+				( ok ? 'Ce fichier est un MP4 de ' + mo( fichier.size ) + ' : il peut être envoyé tel quel (le serveur vérifie la durée et la taille de l’image).' : 'Réduis-la d’abord (export 720p du téléphone) : MP4 de ' + mo( MAX_O ) + ' au plus. Ou utilise un lien YouTube.' ) } ) );
+			if ( ok ) { resultat.appendChild( el( 'button', { type: 'button', class: 'button button-primary', text: 'Envoyer tel quel', onclick: function () { if ( ! cible() ) { etat.textContent = quoi() === 'carte' ? 'Choisis la carte.' : 'Indique le nom de la technique.'; return; } envoyer( fichier ); } } ) ); }
 		}
 
 		boutonReduire.addEventListener( 'click', async function () {
@@ -252,7 +321,7 @@
 				if ( r.blob.size > MAX_O ) {
 					resultat.appendChild( el( 'p', { class: 'notice notice-error inline', style: 'padding:8px 12px;', text: 'Encore trop lourde (' + mo( MAX_O ) + ' au plus) : garde un passage plus court.' } ) );
 				} else {
-					resultat.appendChild( el( 'p', {}, [ el( 'button', { type: 'button', class: 'button button-primary', text: 'Envoyer cette vidéo', onclick: function () { envoyer( r.blob, 'video.mp4' ); } } ) ] ) );
+					resultat.appendChild( el( 'p', {}, [ el( 'button', { type: 'button', class: 'button button-primary', text: 'Envoyer cette vidéo', onclick: function () { envoyer( r.blob ); } } ) ] ) );
 				}
 			} catch ( e ) {
 				etat.textContent = 'Réduction impossible : ' + ( e && e.message ? e.message : e );
@@ -261,16 +330,9 @@
 			boutonReduire.disabled = false; champFichier.disabled = false;
 		} );
 
-		racine.appendChild( liste );
-		racine.appendChild( el( 'p', {}, [ el( 'label', {}, [ el( 'strong', { text: 'Technique' } ), el( 'br' ), champNom ] ) ] ) );
-		racine.appendChild( avisNom );
-		racine.appendChild( el( 'p', {}, [ el( 'label', {}, [ el( 'strong', { text: 'Vidéo' } ), el( 'br' ), champFichier ] ) ] ) );
-		racine.appendChild( apercu );
-		racine.appendChild( zoneCoupe );
-		racine.appendChild( el( 'p', {}, [ boutonReduire ] ) );
-		racine.appendChild( etat );
-		racine.appendChild( resultat );
-		if ( ! compatible() ) { racine.insertBefore( el( 'p', { class: 'description', text: 'Ce navigateur ne sait pas réduire les vidéos : un MP4 déjà léger (' + mo( MAX_O ) + ' au plus, 30 s, 720p) pourra être envoyé tel quel.' } ), racine.firstChild ); }
+		[ zoneQuoi, liste, blocTechnique, blocCarte, avisNom, zoneSource, blocLien, blocFichier, etat, resultat ].forEach( function ( n ) { racine.appendChild( n ); } );
+		if ( ! compatible() ) { racine.insertBefore( el( 'p', { class: 'description', text: 'Ce navigateur ne sait pas réduire les vidéos : un MP4 déjà léger (' + mo( MAX_O ) + ' au plus, 30 s, 720p) pourra être envoyé tel quel, ou utilise un lien YouTube.' } ), racine.firstChild ); }
+		majVue();
 	}
 
 	window.ClairaVideosTechniques = Object.assign( CFG, { mp4: mp4, reduire: reduire, compatible: compatible } );

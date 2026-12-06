@@ -93,7 +93,7 @@ function claira_tkd_cartes_club_shortcode( $atts ) {
 				<p><?php echo esc_html( $atts['sous_titre'] ); ?></p>
 			<?php endif; ?>
 		</div>
-		<div class="claira-cartes-club-app" data-videos="<?php echo esc_attr( wp_json_encode( array( 'poomsae' => $videos['poomsae'], 'techniques' => $videos['techniques'] ) ) ); ?>" data-grades="<?php echo esc_attr( wp_json_encode( claira_tkd_cartes_club_couleurs() ) ); ?>">
+		<div class="claira-cartes-club-app" data-videos="<?php echo esc_attr( wp_json_encode( array( 'poomsae' => $videos['poomsae'], 'techniques' => $videos['techniques'], 'cartes' => $videos['cartes'] ) ) ); ?>" data-grades="<?php echo esc_attr( wp_json_encode( claira_tkd_cartes_club_couleurs() ) ); ?>">
 			<p class="claira-qcm-chargement"><?php esc_html_e( 'Chargement des cartes…', 'claira-tkd-parcours' ); ?></p>
 		</div>
 		<div class="claira-cartes-dan-app" hidden data-videos="<?php echo esc_attr( wp_json_encode( $videos ) ); ?>"></div>

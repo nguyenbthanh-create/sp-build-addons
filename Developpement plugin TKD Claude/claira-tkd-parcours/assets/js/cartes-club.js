@@ -50,13 +50,14 @@
 	var LEX_CLUB = lexique( L ), LEX_FFTDA = lexique( window.ClairaKibonLexique );
 	/* 1.28.0 : vidéo d'une technique (vidéothèque, thème « Techniques », titre = nom de la technique). Clé : lettres seules en
 	   majuscules, comme claira_tkd_cle_technique() ; les cartes du club et FFTDA ont la même orthographe. */
-	var VIDEOS_TECH = {};
+	var VIDEOS_TECH = {}, VIDEOS_CARTES = {};
 	function cleTechnique( t ) { return String( t ).normalize( 'NFD' ).replace( /[^a-z]/gi, '' ).toUpperCase(); }
-	function videoTechnique( t ) {
-		var v = VIDEOS_TECH[ cleTechnique( t ) ];
-		if ( ! v ) { return null; }
+	function videoTechnique( t ) { var v = VIDEOS_TECH[ cleTechnique( t ) ]; return v ? videoBloc( v, t ) : null; }
+	/** 1.30.0 : clé de la vidéo d'une carte entière (« R-B3 » ; cartes FFTDA : celle du Kibon Dan, « 1s3 »). */
+	function cleCarte( c ) { return c.g === 'P' ? '' : ( c.p === 'F' ? '1' + { B: 's', J: 'i', M: 'm' }[ c.g ] + c.n : c.id ); }
+	function videoBloc( v, t, texte ) {
 		var zone = el( 'div', { class: 'claira-kibon-video' } );
-		zone.appendChild( el( 'button', { type: 'button', class: 'claira-qcm-btn', text: '▶ Voir la vidéo', onclick: function () {
+		zone.appendChild( el( 'button', { type: 'button', class: 'claira-qcm-btn', text: texte || '▶ Voir la vidéo', onclick: function () {
 			zone.innerHTML = '';
 			zone.appendChild( v.fichier
 				? el( 'video', { src: v.fichier, controls: true, playsinline: true, muted: true, autoplay: true, loop: true, preload: 'auto', title: t } )
@@ -265,6 +266,7 @@
 		if ( lien ) { ecrire( { cat: cat, vise: vise, etats: etats } ); }
 		var minuteurs = [], videos = ( options.videos || {} ).poomsae || {}, grades = options.grades || {};
 		VIDEOS_TECH = ( options.videos || {} ).techniques || {};
+		VIDEOS_CARTES = ( options.videos || {} ).cartes || {};
 		function ceinture( k ) { var g = ( grades[ cat ] || {} )[ k ]; return g && g.couleurs && g.couleurs.length ? g : null; }
 		function libelle( k ) {
 			var g = ceinture( k );
@@ -438,60 +440,82 @@
 			enHaut();
 		}
 
-		/* Passage : une carte à la fois, allers-retours à cocher, puis « je sais » ou « à revoir ». */
+		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
+		   qu'il veut. Tableau des épreuves → une carte (allers-retours ; 1 exécution pour un poomsae) → retour au tableau. */
 		function passage( main ) {
-			var k = 0, bilan = [];
-			function montrer() {
+			var res = main.map( function () { return null; } );
+			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
+			function tableau() {
 				vider();
-				var c = main[ k ], faits = 0, n = c.g === 'P' ? 1 : ( D.paliers[ c.p ] && D.paliers[ c.p ].allersRetours ) || D.allersRetours;
 				app.appendChild( retour() );
-				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Carte ' + ( k + 1 ) + ' / ' + main.length } ) );
+				var f = faites();
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: f ? f + ' / ' + main.length + ' épreuves faites : choisis la suivante.' : 'Fais tes épreuves dans l’ordre que tu veux : touche celle par laquelle tu commences.' } ) );
+				var zone = el( 'div', { class: 'claira-kibon-main' } );
+				main.forEach( function ( c, j ) {
+					var etat = res[ j ] === 1 ? '✔ Sue' : ( res[ j ] === 0 ? '↻ À revoir' : 'À faire' );
+					var b = carteRetournable( c, '?', lecture( c ) + ', ' + etat );
+					b.classList.add( 'is-retournee' );
+					if ( res[ j ] !== null ) { b.classList.add( res[ j ] ? 'is-sue' : 'is-a-revoir' ); }
+					b.appendChild( el( 'span', { class: 'claira-kibon-statut', text: etat } ) );
+					b.addEventListener( 'click', function () { montrer( j ); } );
+					zone.appendChild( b );
+				} );
+				app.appendChild( zone );
+				if ( f ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( 'Terminer le passage', fin ) ] ) ); }
+				enHaut();
+			}
+			function montrer( j ) {
+				vider();
+				var c = main[ j ], faits = 0, n = c.g === 'P' ? 1 : ( D.paliers[ c.p ] && D.paliers[ c.p ].allersRetours ) || D.allersRetours;
+				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← Toutes les épreuves', tableau ) ] ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + COULEUR[ c.g ] }, [ recto( c, 'est-seule' ) ] );
 				app.appendChild( grande );
 				rendreTouchable( grande, c );
 				if ( c.g === 'P' ) { app.appendChild( voirVideo( c ) ); }
+				var vc = VIDEOS_CARTES[ cleCarte( c ) ];
+				if ( vc ) { app.appendChild( videoBloc( vc, lecture( c ), '▶ Voir l’enchaînement' ) ); }
 				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': c.g === 'P' ? 'Exécution faite' : 'Allers-retours faits' } );
 				for ( var i = 1; i <= n; i++ ) { points.appendChild( point( i ) ); }
 				function point( m ) {
 					return el( 'button', { type: 'button', text: String( m ), 'aria-label': ( c.g === 'P' ? 'Exécution ' : 'Aller-retour ' ) + m, onclick: function () {
 						faits = faits === m ? m - 1 : m;
 						vibrer( faits === n ? 60 : 15 );
-						Array.prototype.forEach.call( points.children, function ( p, j ) { p.classList.toggle( 'is-fait', j < faits ); p.setAttribute( 'aria-pressed', j < faits ? 'true' : 'false' ); } );
+						Array.prototype.forEach.call( points.children, function ( p, k ) { p.classList.toggle( 'is-fait', k < faits ); p.setAttribute( 'aria-pressed', k < faits ? 'true' : 'false' ); } );
 					} } );
 				}
 				app.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: c.g === 'P' ? 'Fais le poomsae, puis touche le rond.' : 'Allers-retours : touche un rond à chaque fois.' } ) );
 				app.appendChild( points );
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions is-verdict' }, [
-					bouton( '✔ Je la sais', function () { noter( 1 ); }, true ),
-					bouton( '↻ À revoir', function () { noter( 0 ); } )
+					bouton( c.g === 'P' ? '✔ Je le sais' : '✔ Je la sais', function () { noter( j, 1 ); }, true ),
+					bouton( '↻ À revoir', function () { noter( j, 0 ); } )
 				] ) );
 				enHaut();
 			}
-			function noter( v ) {
-				etats[ main[ k ].id ] = v;
-				bilan.push( v );
+			function noter( j, v ) {
+				res[ j ] = v;
+				etats[ main[ j ].id ] = v;
 				sauver();
-				k++;
-				if ( k < main.length ) { montrer(); } else { fin(); }
+				if ( faites() === main.length ) { fin(); } else { tableau(); }
 			}
 			function fin() {
 				vider();
-				var bons = bilan.filter( Boolean ).length;
+				var bons = res.filter( function ( r ) { return r === 1; } ).length;
 				app.appendChild( retour() );
 				app.appendChild( el( 'div', { class: 'claira-qcm-bilan ' + ( bons >= main.length / 2 ? 'is-reussi' : 'is-echec' ) }, [
 					el( 'p', { class: 'claira-kibon-etoiles', 'aria-hidden': 'true', text: '★'.repeat( bons ) + '☆'.repeat( main.length - bons ) } ),
 					el( 'p', { class: 'claira-qcm-score', text: bons + ' / ' + main.length } ),
-					el( 'p', { text: bons === main.length ? 'Bravo, tirage complet !' : 'Cartes sues dans ce tirage.' } )
+					el( 'p', { text: bons === main.length ? 'Bravo, passage complet !' : 'Épreuves sues dans ce tirage.' } )
 				] ) );
-				var rates = main.filter( function ( c, j ) { return ! bilan[ j ]; } );
+				var rates = main.filter( function ( c, j ) { return res[ j ] !== 1; } );
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
-					rates.length ? bouton( '🔁 Refaire les cartes à revoir', function () { passage( rates ); }, true ) : null,
+					rates.length ? bouton( '🔁 Refaire les épreuves à revoir', function () { passage( rates ); }, true ) : null,
 					bouton( '🎴 Nouveau tirage', tirage, ! rates.length ),
 					bouton( '🎲 Tirage automatique', function () { montrerMain( tirer( programme( cat, vise ) ), true ); } )
 				] ) );
 				enHaut();
 			}
-			montrer();
+			tableau();
 		}
 
 		/* Liste des cartes possibles (ou à revoir). */

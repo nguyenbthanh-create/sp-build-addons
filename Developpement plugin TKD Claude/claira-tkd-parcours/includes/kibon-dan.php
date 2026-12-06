@@ -52,7 +52,7 @@ function claira_tkd_kibon_cle_poomsae( $titre ) {
  * les cartes du club et les cartes FFTDA.
  */
 function claira_tkd_kibon_videos() {
-	$out = array( 'kibon' => array(), 'poomsae' => array(), 'techniques' => array() );
+	$out = array( 'kibon' => array(), 'poomsae' => array(), 'techniques' => array(), 'cartes' => array() );
 	foreach ( claira_tkd_kibon_liens() as $id => $url ) {
 		$video = claira_tkd_vt_parse_url( $url );
 		if ( $video ) {
@@ -73,11 +73,19 @@ function claira_tkd_kibon_videos() {
 	// 1.29.0 : vidéos envoyées sur le site (TKD Parcours → Vidéos des techniques), prioritaires sur YouTube.
 	if ( function_exists( 'claira_tkd_vtech_pour_cartes' ) ) {
 		$out['techniques'] = array_merge( $out['techniques'], claira_tkd_vtech_pour_cartes() );
+		// 1.30.0 : vidéo d'une carte entière (enchaînement) ; Kibon FFTDA (« 1s3 ») : passe avant le lien de la page QCM Dan.
+		$out['cartes'] = claira_tkd_vtech_pour_cartes( 'carte' );
+		foreach ( $out['cartes'] as $k => $v ) {
+			if ( preg_match( '/^[1-5][sim][1-8]$/', $k ) ) {
+				$out['kibon'][ $k ] = $v;
+			}
+		}
 	}
 	// Objets JSON même vides.
 	$out['kibon']   = (object) $out['kibon'];
 	$out['poomsae'] = (object) $out['poomsae'];
 	$out['techniques'] = (object) $out['techniques'];
+	$out['cartes'] = (object) $out['cartes'];
 	return $out;
 }
 
