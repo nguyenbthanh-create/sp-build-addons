@@ -155,7 +155,7 @@
 .claira-kibon-statut { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 2; padding: 2px 10px; border-radius: 999px; background: #fff; color: #333; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: nowrap; }
 .claira-kibon-carte.is-sue .claira-kibon-statut { background: #1e7e34; color: #fff; }
 .claira-kibon-carte.is-a-revoir .claira-kibon-statut { background: #b26a00; color: #fff; }
-.claira-kibon-carte.is-sue .claira-kibon-tourne { opacity: .55; }
+.claira-kibon-carte.is-sue .claira-kibon-recto { opacity: .55; } /* pas sur .claira-kibon-tourne : l’opacité y casse le retournement 3D */
 .claira-kibon .g-p { --kb: #D4000F; --kb-encre: #fff; }
 .claira-kibon-video video { display: block; width: 100%; max-height: 70vh; border-radius: 8px; background: #000; } /* 1.29.0 : vidéo du club (MP4) */
 .claira-kibon-poomsae { border: 1px solid #e8e5e2; border-left: 5px solid #D4000F; border-radius: 6px; background: #fff; padding: 12px 16px; margin: 0 0 10px; text-align: center; }
