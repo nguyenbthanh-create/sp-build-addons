@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-06 — Passage dans l'ordre choisi, poomsae dans le tirage Dan, vidéo par carte (v1.30.0, test)
+## 2026-12-06 — Passage dans l'ordre choisi, poomsae dans le tirage Dan, vidéo par carte (v1.30.0, prod le 06/12/2026)
 
 - Passage (cartes du club et Kibon Dan) : tableau des épreuves, le candidat les fait dans l'ordre qu'il veut, comme à un passage fédéral ; chaque épreuve marquée « Sue » / « À revoir ».
 - Tirage Kibon Dan : les poomsae de l'examen (règlement CSDGE, annexe 1) s'ajoutent aux 6 cartes, imposés et tirés au sort (deux tirages au 4e Dan, un proposé par le candidat au 5e Dan).
