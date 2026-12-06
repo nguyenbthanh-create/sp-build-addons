@@ -776,6 +776,7 @@ function claira_tkd_vt_render_admin_page() {
                                     <option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $form['theme'] ? $form['theme'] : 'techniques', $slug ); ?>><?php echo esc_html( $libelle ); ?></option>
                                 <?php endforeach; ?>
                             </select>
+                            <p class="description"><?php esc_html_e( 'Thème « Techniques » avec pour titre le nom exact d’une technique (ex. « Dolyeu Tchagui ») : la vidéo s’affiche aussi quand on touche cette technique sur les cartes de révision (club et Kibon FFTDA).', 'claira-tkd-parcours' ); ?></p>
                         </td>
                     </tr>
                     <tr>

@@ -45,9 +45,14 @@ function claira_tkd_kibon_cle_poomsae( $titre ) {
 	return '';
 }
 
-/** Données transmises au navigateur : array( 'kibon' => …, 'poomsae' => … ). */
+/**
+ * Données transmises au navigateur : array( 'kibon' => …, 'poomsae' => …, 'techniques' => … ).
+ * 1.28.0 : 'techniques' = vidéos du thème « Techniques » de la vidéothèque dont le titre saisi est le nom d'une
+ * technique (« Dolyeu Tchagui », éventuellement suivi de « - … ») ; clé claira_tkd_cle_technique(), la même pour
+ * les cartes du club et les cartes FFTDA.
+ */
 function claira_tkd_kibon_videos() {
-	$out = array( 'kibon' => array(), 'poomsae' => array() );
+	$out = array( 'kibon' => array(), 'poomsae' => array(), 'techniques' => array() );
 	foreach ( claira_tkd_kibon_liens() as $id => $url ) {
 		$video = claira_tkd_vt_parse_url( $url );
 		if ( $video ) {
@@ -60,10 +65,15 @@ function claira_tkd_kibon_videos() {
 		if ( $cle && ! isset( $out['poomsae'][ $cle ] ) ) {
 			$out['poomsae'][ $cle ] = claira_tkd_kibon_lecteur( $v ) + array( 'auteur' => $v['auteur'] );
 		}
+		$tech = ( 'techniques' === $v['theme'] && ! $v['masquee'] && ! empty( $v['titre_saisi'] ) ) ? claira_tkd_cle_technique( $v['titre_saisi'] ) : '';
+		if ( $tech && ! isset( $out['techniques'][ $tech ] ) ) {
+			$out['techniques'][ $tech ] = claira_tkd_kibon_lecteur( $v ) + array( 'auteur' => $v['auteur'] );
+		}
 	}
 	// Objets JSON même vides.
 	$out['kibon']   = (object) $out['kibon'];
 	$out['poomsae'] = (object) $out['poomsae'];
+	$out['techniques'] = (object) $out['techniques'];
 	return $out;
 }
 

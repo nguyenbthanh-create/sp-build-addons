@@ -460,6 +460,9 @@
 					noeuds.forEach( function ( x ) { x.classList.toggle( 'is-ouvert', x === n ); } );
 					zone.innerHTML = '';
 					zone.appendChild( fiche( t ) );
+					// 1.28.0 : vidéo de la technique (vidéothèque, thème « Techniques »), même clé que claira_tkd_cle_technique().
+					var v = ( videos.techniques || {} )[ String( t ).normalize( 'NFD' ).replace( /[^a-z]/gi, '' ).toUpperCase() ];
+					if ( v ) { zone.appendChild( voirVideo( v, t ) ); }
 				}
 				n.setAttribute( 'role', 'button' );
 				n.setAttribute( 'tabindex', '0' );

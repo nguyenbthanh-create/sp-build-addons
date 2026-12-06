@@ -48,6 +48,21 @@
 		} };
 	}
 	var LEX_CLUB = lexique( L ), LEX_FFTDA = lexique( window.ClairaKibonLexique );
+	/* 1.28.0 : vidéo d'une technique (vidéothèque, thème « Techniques », titre = nom de la technique). Clé : lettres seules en
+	   majuscules, comme claira_tkd_cle_technique() ; les cartes du club et FFTDA ont la même orthographe. */
+	var VIDEOS_TECH = {};
+	function cleTechnique( t ) { return String( t ).normalize( 'NFD' ).replace( /[^a-z]/gi, '' ).toUpperCase(); }
+	function videoTechnique( t ) {
+		var v = VIDEOS_TECH[ cleTechnique( t ) ];
+		if ( ! v ) { return null; }
+		var zone = el( 'div', { class: 'claira-kibon-video' } );
+		zone.appendChild( el( 'button', { type: 'button', class: 'claira-qcm-btn', text: '▶ Voir la vidéo', onclick: function () {
+			zone.innerHTML = '';
+			zone.appendChild( el( 'iframe', { src: v.lecteur, title: t, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' } ) );
+			zone.appendChild( el( 'p', { class: 'claira-qcm-source' }, [ el( 'a', { href: v.lien, target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir la vidéo à part' } ), v.auteur ? ' – ' + v.auteur : null ] ) );
+		} } ) );
+		return zone;
+	}
 	/** Passage : toucher une technique (ou la position de départ) de la grande carte ouvre sa traduction dessous (pas les poomsae). */
 	function rendreTouchable( grande, c ) {
 		var lex = c.p === 'F' ? LEX_FFTDA : LEX_CLUB;
@@ -62,6 +77,8 @@
 				noeuds.forEach( function ( x ) { x.classList.toggle( 'is-ouvert', x === n ); } );
 				zone.innerHTML = '';
 				zone.appendChild( lex.fiche( t ) );
+				var vid = videoTechnique( t );
+				if ( vid ) { zone.appendChild( vid ); }
 			}
 			n.setAttribute( 'role', 'button' );
 			n.setAttribute( 'tabindex', '0' );
@@ -245,6 +262,7 @@
 		if ( lien && +lien[ 2 ] >= 1 && +lien[ 2 ] <= D.vises[ cat ] ) { vise = +lien[ 2 ]; }
 		if ( lien ) { ecrire( { cat: cat, vise: vise, etats: etats } ); }
 		var minuteurs = [], videos = ( options.videos || {} ).poomsae || {}, grades = options.grades || {};
+		VIDEOS_TECH = ( options.videos || {} ).techniques || {};
 		function ceinture( k ) { var g = ( grades[ cat ] || {} )[ k ]; return g && g.couleurs && g.couleurs.length ? g : null; }
 		function libelle( k ) {
 			var g = ceinture( k );
