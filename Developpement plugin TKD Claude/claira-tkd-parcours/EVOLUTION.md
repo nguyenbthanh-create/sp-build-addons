@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-07 — Poomsae dans « Toutes les cartes » du Kibon Dan (v1.30.1, prod le 07/12/2026)
+
+- « 📚 Toutes les cartes » du Kibon Dan montre aussi les poomsae de l'examen du Dan choisi : imposés, puis tous ceux qui peuvent sortir au tirage ou être proposés par le candidat, une carte chacun (dos « Imposé », « Au sort » ou « Au choix »), avec « ▶ Vidéo » quand la vidéothèque en a une. Oubli de la 1.30.0, signalé par l'utilisateur.
+
 ## 2026-12-06 — Passage dans l'ordre choisi, poomsae dans le tirage Dan, vidéo par carte (v1.30.0, prod le 06/12/2026)
 
 - Passage (cartes du club et Kibon Dan) : tableau des épreuves, le candidat les fait dans l'ordre qu'il veut, comme à un passage fédéral ; chaque épreuve marquée « Sue » / « À revoir ».
