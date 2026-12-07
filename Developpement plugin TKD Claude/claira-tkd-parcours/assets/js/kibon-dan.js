@@ -718,6 +718,25 @@
 					} );
 					zone.appendChild( grille );
 				} );
+				// 1.30.1 : poomsae de l'examen du Dan, imposés et ceux qui peuvent sortir (règlement CSDGE).
+				if ( seulementRevoir ) { return; }
+				zone.appendChild( el( 'h4', { class: 'claira-kibon-titre g-p', text: 'Poomsae' } ) );
+				zone.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: 'Les imposés du ' + nomDan( dan ) + ', puis tous ceux qui peuvent sortir au tirage au sort ou être proposés par le candidat.' } ) );
+				var gp = el( 'div', { class: 'claira-kibon-main' } );
+				EXAMEN[ dan ].forEach( function ( e, i ) {
+					e.parmi.forEach( function ( k ) {
+						var c = { id: 'L' + dan + '-' + i + '-' + k, dan: dan, g: 'p', poomsae: { role: e.role, parmi: e.parmi, cle: k } };
+						var dosTexte = e.choix ? 'Au choix' : ( e.parmi.length > 1 ? 'Au sort' : 'Imposé' );
+						var b = carteRetournable( c, dosTexte, { label: 'Poomsae, ' + dosTexte.toLowerCase() + ', face cachée' } );
+						function etat() { b.setAttribute( 'aria-label', b.classList.contains( 'is-retournee' ) ? lecture( c ) : 'Poomsae, ' + dosTexte.toLowerCase() + ', face cachée' ); }
+						if ( ! cachees.checked ) { b.classList.add( 'is-retournee' ); }
+						b.addEventListener( 'click', function () { b.classList.toggle( 'is-retournee' ); etat(); } );
+						etat();
+						var v = ( videos.poomsae || {} )[ k ];
+						gp.appendChild( el( 'div', {}, [ b, v ? voirVideo( v, POOMSAE[ k ], '▶ Vidéo' ) : null ] ) );
+					} );
+				} );
+				zone.appendChild( gp );
 			}
 			dessiner();
 			if ( seulementRevoir ) {
