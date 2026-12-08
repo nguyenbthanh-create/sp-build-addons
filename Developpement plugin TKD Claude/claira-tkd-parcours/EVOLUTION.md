@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-08 — QCM Dan : questions de l'examen blanc IzziDan (v1.30.2, test)
+## 2026-12-08 — QCM Dan : questions de l'examen blanc IzziDan (v1.30.2, prod le 08/12/2026)
 
 - Comparaison des 30 questions de l'examen blanc IzziDan (captures de l'utilisateur, n° 2 à 30) avec le QCM : les 14 d'arbitrage et 4 de théorie sont dans les quiz officiels, 4 autres déjà dans « Connaissances complémentaires » (30/11).
 - 5 questions ajoutées en non officiel (hors examen blanc), n° 20 à 24 : représentant légal du club, disciplines associées, objectif des éducateurs, laïcité, droits liés à l'affiliation. Mots-clés ajoutés à la licence (n° 16) et au passeport (n° 19).
