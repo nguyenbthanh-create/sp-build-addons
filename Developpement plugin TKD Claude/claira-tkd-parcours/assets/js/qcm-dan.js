@@ -285,7 +285,26 @@
 		// de fftda.fr (pages /fr/104 et /fr/425, art. 8 et 9 du RI) ; « valable 8 ans » est annoncé par des clubs FFTDA.
 		[ 19, 'Quelle est la durée de validité du passeport sportif FFTDA ?',
 			[ 'Une saison sportive, du 1er septembre au 31 août', '4 ans', '8 ans', 'Toute la vie sportive du pratiquant, sans limite' ], 2,
-			'Clubs FFTDA (p. ex. Kang Ho Taekwondo Ingré, obligations fédérales 2026/2027) ; non écrit sur fftda.fr au 30/11/2026' ]
+			'Clubs FFTDA (p. ex. Kang Ho Taekwondo Ingré, obligations fédérales 2026/2027) ; non écrit sur fftda.fr au 30/11/2026' ],
+		// N° 20 à 24 (08/12/2026) : questions de l'examen blanc IzziDan (30 questions, captures de l'utilisateur) absentes des quiz
+		// officiels et des questions ci-dessus. Réponses : celle que désigne l'énoncé IzziDan, appuyée sur la loi 1901 et les textes FFTDA.
+		[ 20, 'Qui est le responsable et le représentant légal d\'un club (association loi 1901) ?',
+			[ 'Le trésorier ou la trésorière', 'L\'enseignant ou l\'enseignante', 'Le président ou la présidente', 'Le ou la secrétaire' ], 2,
+			'Examen blanc IzziDan (théorie, n° 21) ; statuts types d\'association FFTDA (fftda.fr/fr/51 – Créer un club)' ],
+		[ 21, 'Quelles sont des disciplines associées de la FFTDA ?',
+			[ 'Seul le Hapkido est une discipline associée', 'Le Poomsae', 'Le Hapkido, le Tang Soo Do et le Soo Bahk Do', 'Le Body Taekwondo' ], 2,
+			'Examen blanc IzziDan (théorie, n° 24)' ],
+		[ 22, 'Quel objectif les éducateurs doivent-ils respecter selon les bonnes conduites fédérales ?',
+			[ 'Préserver l\'intégrité des présidents de club', 'Préserver l\'intégrité morale et physique des pratiquants',
+				'Intervenir dans la vie privée des pratiquants', 'Aucun : ce n\'est ni leur rôle ni leur responsabilité' ], 1,
+			'Examen blanc IzziDan (théorie, n° 25) ; Contrat d\'engagement républicain FFTDA (protection de l\'intégrité physique et morale des personnes)' ],
+		[ 23, 'Quels concepts garantissent la laïcité et les valeurs républicaines ?',
+			[ 'L\'égalité dans le club', 'La liberté dans le club', 'L\'égalité, la liberté et la fraternité dans la société française', 'La fraternité dans le club' ], 2,
+			'Examen blanc IzziDan (théorie, n° 27) ; devise de la République (Constitution de 1958, art. 2)' ],
+		[ 24, 'Quels droits l\'affiliation à la FFTDA donne-t-elle à un club ?',
+			[ 'Participer aux compétitions, stages et formations de la FFTDA', 'Bénéficier de garanties en responsabilité pénale',
+				'Obtenir des locaux pour les entraînements', 'Recevoir des subventions de la fédération' ], 0,
+			'Examen blanc IzziDan (théorie, n° 29) ; fftda.fr — Affilier son club' ]
 	];
 	var NOTES_CLUB = {
 		'club_annales#1': NOTE_FFTDA,
@@ -307,6 +326,14 @@
 	COMPLEMENTS[ 'club_annales#17' ].mots = 'organe délibératif délibérant délibération décisionnaire décisionnel souverain pouvoir décision assemblée générale club association';
 	COMPLEMENTS[ 'club_annales#18' ].mots = 'premier degré premier niveau enseigner enseignement enseignant association responsable cours bénévole diplôme instructeur';
 	COMPLEMENTS[ 'club_annales#19' ].mots = 'durée validité valable combien de temps années expiration renouveler passeport sportif';
+	// Questions IzziDan (08/12/2026) : mots de leurs énoncés, pour que la recherche les trouve.
+	COMPLEMENTS[ 'club_annales#20' ] = { mots: 'nommer responsable représentant légal club association président' };
+	COMPLEMENTS[ 'club_annales#21' ] = { mots: 'nommer disciplines associées DA hapkido tang soo do soo bahk do' };
+	COMPLEMENTS[ 'club_annales#22' ] = { mots: 'objectifs éducateurs bonnes conduites fédérales intégrité morale physique pratiquants' };
+	COMPLEMENTS[ 'club_annales#23' ] = { mots: 'concepts garantit laïcité valeurs républicaines liberté égalité fraternité devise' };
+	COMPLEMENTS[ 'club_annales#24' ] = { mots: 'indiquer droits liés affiliation clubs club affilié' };
+	COMPLEMENTS[ 'club_annales#16' ].mots += ' contrat licencié fédération rôles assurer titulaire actions';
+	COMPLEMENTS[ 'club_annales#19' ].mots += ' caractériser 8 saisons retrace parcours';
 
 	// Ajoute le thème et les questions du club aux données FFTDA (une seule fois).
 	function ajouterClub( donnees ) {
