@@ -316,7 +316,9 @@
 	// N° 1 : pas de capture. N° 22 et 25 : proposition D coupée sur la capture (texte à compléter).
 	var THEME_IZZI = {
 		id: 'izzidan_epreuve_b', nom: 'Épreuve B — examen blanc QCU IzziDan', titre: 'Questions de l’examen blanc QCU IzziDan (épreuve B)',
-		source: 'Examen blanc QCU IzziDan (épreuve B de l’examen Dan), captures du 08/12/2026 ; bonnes réponses : quiz officiels FFTDA', pdf: ''
+		source: 'Examen blanc QCU IzziDan (épreuve B de l’examen Dan), captures du 08/12/2026 ; bonnes réponses : quiz officiels FFTDA', pdf: '',
+		// Recherche (08/12/2026, demande de l'utilisateur) : ces questions passent devant les autres qui trouvent autant de mots.
+		prioritaire: true
 	};
 	var SRC_IZZI = 'Examen blanc QCU IzziDan (épreuve B), n° ';
 	var QUESTIONS_IZZI = [
@@ -437,7 +439,7 @@
 		this.themes = donnees.themes;
 		this.questions = donnees.questions.map( function ( a, i ) {
 			var th = donnees.themes[ a[ 0 ] ];
-			return { i: i, t: a[ 0 ], n: a[ 1 ], q: a[ 2 ], r: a[ 3 ], ok: a[ 4 ], src: a[ 5 ], id: th.id + '#' + a[ 1 ], off: th.officiel !== false };
+			return { i: i, t: a[ 0 ], n: a[ 1 ], q: a[ 2 ], r: a[ 3 ], ok: a[ 4 ], src: a[ 5 ], id: th.id + '#' + a[ 1 ], off: th.officiel !== false, prio: th.prioritaire === true };
 		} );
 		// Questions officielles FFTDA seules : celles des examens blancs.
 		this.officielles = this.questions.filter( function ( q ) { return q.off; } );
@@ -548,8 +550,13 @@
 			if ( ! q.qn ) { q.qn = normaliser( q.q ); }
 			return collee.length > 8 && q.qn === collee ? 1 : 0;
 		}
+		// Questions IzziDan (épreuve B) en tête (08/12/2026), parmi celles qui trouvent le plus de mots cherchés :
+		// une question IzziDan qui ne trouve qu'une partie des mots ne passe pas devant une question qui les trouve tous.
+		var meilleur = 0;
+		liste.forEach( function ( q ) { if ( trouves[ q.i ] > meilleur ) { meilleur = trouves[ q.i ]; } } );
+		function devant( q ) { return q.prio && trouves[ q.i ] === meilleur ? 1 : 0; }
 		liste.sort( function ( a, b ) {
-			return ( exacte( b ) - exacte( a ) ) || ( trouves[ b.i ] - trouves[ a.i ] ) || ( scores[ b.i ] - scores[ a.i ] ) || ( a.i - b.i );
+			return ( exacte( b ) - exacte( a ) ) || ( devant( b ) - devant( a ) ) || ( trouves[ b.i ] - trouves[ a.i ] ) || ( scores[ b.i ] - scores[ a.i ] ) || ( a.i - b.i );
 		} );
 		if ( ( phrase || repli ) && liste.length > 15 ) { liste = liste.slice( 0, 15 ); }
 		return { liste: liste, termes: termes, expressions: expressions, surligner: surligner, phrase: phrase, repli: repli };

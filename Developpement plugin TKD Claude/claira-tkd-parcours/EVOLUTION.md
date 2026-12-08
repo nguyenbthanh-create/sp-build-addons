@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-08 — QCM Dan : questions IzziDan en tête de la recherche (v1.31.1)
+
+- Recherche : parmi les questions qui trouvent le plus de mots cherchés, celles de l'examen blanc QCU IzziDan (épreuve B) passent en premier ; une question collée mot pour mot reste en tête. Les 29 énoncés IzziDan collés sortent en premier (la n° 3 était 2e).
+
 ## 2026-12-08 — QCM Dan : examen blanc QCU IzziDan en officiel, mot pour mot (v1.31.0, prod le 08/12/2026)
 
 - Nouveau thème officiel « Épreuve B — examen blanc QCU IzziDan » (ces questions tournent au QCU le jour de l'examen) : les 29 questions des captures (n° 2 à 30), énoncés et propositions recopiés mot pour mot, sans reformulation. Bonne réponse choisie parmi les propositions IzziDan, appuyée sur les quiz FFTDA (source indiquée). Dans la recherche, les examens blancs et le choix des thèmes.
