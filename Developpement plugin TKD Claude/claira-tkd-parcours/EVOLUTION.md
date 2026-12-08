@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-08 — QCM Dan : questions IzziDan en tête de la recherche (v1.31.1)
+## 2026-12-08 — QCM Dan : questions IzziDan en tête de la recherche (v1.31.1, test puis prod le 08/12/2026)
 
 - Recherche : parmi les questions qui trouvent le plus de mots cherchés, celles de l'examen blanc QCU IzziDan (épreuve B) passent en premier ; une question collée mot pour mot reste en tête. Les 29 énoncés IzziDan collés sortent en premier (la n° 3 était 2e).
 
