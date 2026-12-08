@@ -285,26 +285,7 @@
 		// de fftda.fr (pages /fr/104 et /fr/425, art. 8 et 9 du RI) ; « valable 8 ans » est annoncé par des clubs FFTDA.
 		[ 19, 'Quelle est la durée de validité du passeport sportif FFTDA ?',
 			[ 'Une saison sportive, du 1er septembre au 31 août', '4 ans', '8 ans', 'Toute la vie sportive du pratiquant, sans limite' ], 2,
-			'Clubs FFTDA (p. ex. Kang Ho Taekwondo Ingré, obligations fédérales 2026/2027) ; non écrit sur fftda.fr au 30/11/2026' ],
-		// N° 20 à 24 (08/12/2026) : questions de l'examen blanc IzziDan (30 questions, captures de l'utilisateur) absentes des quiz
-		// officiels et des questions ci-dessus. Réponses : celle que désigne l'énoncé IzziDan, appuyée sur la loi 1901 et les textes FFTDA.
-		[ 20, 'Qui est le responsable et le représentant légal d\'un club (association loi 1901) ?',
-			[ 'Le trésorier ou la trésorière', 'L\'enseignant ou l\'enseignante', 'Le président ou la présidente', 'Le ou la secrétaire' ], 2,
-			'Examen blanc IzziDan (théorie, n° 21) ; statuts types d\'association FFTDA (fftda.fr/fr/51 – Créer un club)' ],
-		[ 21, 'Quelles sont des disciplines associées de la FFTDA ?',
-			[ 'Seul le Hapkido est une discipline associée', 'Le Poomsae', 'Le Hapkido, le Tang Soo Do et le Soo Bahk Do', 'Le Body Taekwondo' ], 2,
-			'Examen blanc IzziDan (théorie, n° 24)' ],
-		[ 22, 'Quel objectif les éducateurs doivent-ils respecter selon les bonnes conduites fédérales ?',
-			[ 'Préserver l\'intégrité des présidents de club', 'Préserver l\'intégrité morale et physique des pratiquants',
-				'Intervenir dans la vie privée des pratiquants', 'Aucun : ce n\'est ni leur rôle ni leur responsabilité' ], 1,
-			'Examen blanc IzziDan (théorie, n° 25) ; Contrat d\'engagement républicain FFTDA (protection de l\'intégrité physique et morale des personnes)' ],
-		[ 23, 'Quels concepts garantissent la laïcité et les valeurs républicaines ?',
-			[ 'L\'égalité dans le club', 'La liberté dans le club', 'L\'égalité, la liberté et la fraternité dans la société française', 'La fraternité dans le club' ], 2,
-			'Examen blanc IzziDan (théorie, n° 27) ; devise de la République (Constitution de 1958, art. 2)' ],
-		[ 24, 'Quels droits l\'affiliation à la FFTDA donne-t-elle à un club ?',
-			[ 'Participer aux compétitions, stages et formations de la FFTDA', 'Bénéficier de garanties en responsabilité pénale',
-				'Obtenir des locaux pour les entraînements', 'Recevoir des subventions de la fédération' ], 0,
-			'Examen blanc IzziDan (théorie, n° 29) ; fftda.fr — Affilier son club' ]
+			'Clubs FFTDA (p. ex. Kang Ho Taekwondo Ingré, obligations fédérales 2026/2027) ; non écrit sur fftda.fr au 30/11/2026' ]
 	];
 	var NOTES_CLUB = {
 		'club_annales#1': NOTE_FFTDA,
@@ -326,14 +307,118 @@
 	COMPLEMENTS[ 'club_annales#17' ].mots = 'organe délibératif délibérant délibération décisionnaire décisionnel souverain pouvoir décision assemblée générale club association';
 	COMPLEMENTS[ 'club_annales#18' ].mots = 'premier degré premier niveau enseigner enseignement enseignant association responsable cours bénévole diplôme instructeur';
 	COMPLEMENTS[ 'club_annales#19' ].mots = 'durée validité valable combien de temps années expiration renouveler passeport sportif';
-	// Questions IzziDan (08/12/2026) : mots de leurs énoncés, pour que la recherche les trouve.
-	COMPLEMENTS[ 'club_annales#20' ] = { mots: 'nommer responsable représentant légal club association président' };
-	COMPLEMENTS[ 'club_annales#21' ] = { mots: 'nommer disciplines associées DA hapkido tang soo do soo bahk do' };
-	COMPLEMENTS[ 'club_annales#22' ] = { mots: 'objectifs éducateurs bonnes conduites fédérales intégrité morale physique pratiquants' };
-	COMPLEMENTS[ 'club_annales#23' ] = { mots: 'concepts garantit laïcité valeurs républicaines liberté égalité fraternité devise' };
-	COMPLEMENTS[ 'club_annales#24' ] = { mots: 'indiquer droits liés affiliation clubs club affilié' };
-	COMPLEMENTS[ 'club_annales#16' ].mots += ' contrat licencié fédération rôles assurer titulaire actions';
-	COMPLEMENTS[ 'club_annales#19' ].mots += ' caractériser 8 saisons retrace parcours';
+
+	// Épreuve B (08/12/2026) : examen blanc QCU IzziDan, 30 questions mises à disposition des candidats Dan ; le jour de l'examen,
+	// ce sont ces questions qui tournent au QCU (épreuve B). Officielles : dans la recherche, les examens blancs et le choix des thèmes.
+	// Énoncés et propositions recopiés MOT POUR MOT depuis les captures de l'utilisateur (pas de reformulation : les candidats
+	// dès 14 ans doivent retrouver l'énoncé de l'examen). Seule la bonne réponse est choisie par nous, appuyée sur les quiz FFTDA.
+	// Ajouté APRÈS le thème du club, pour ne pas décaler les numéros de thème déjà enregistrés dans les navigateurs.
+	// N° 1 : pas de capture. N° 22 et 25 : proposition D coupée sur la capture (texte à compléter).
+	var THEME_IZZI = {
+		id: 'izzidan_epreuve_b', nom: 'Épreuve B — examen blanc QCU IzziDan', titre: 'Questions de l’examen blanc QCU IzziDan (épreuve B)',
+		source: 'Examen blanc QCU IzziDan (épreuve B de l’examen Dan), captures du 08/12/2026 ; bonnes réponses : quiz officiels FFTDA', pdf: ''
+	};
+	var SRC_IZZI = 'Examen blanc QCU IzziDan (épreuve B), n° ';
+	var QUESTIONS_IZZI = [
+		// Arbitrage (n° 2 à 15) : toutes présentes dans le quiz officiel « Arbitres et juges ».
+		[ 2, 'Sur quoi repose la crédibilité des arbitres FFTDA ?',
+			[ 'Expérience, âge et grade sportif', 'Compétence, exemplarité, respect, rectitude et politesse (code moral)',
+				'Certification internationale et condition physique', 'Nombre de compétitions arbitrées' ], 1, '2 ; quiz Arbitres et juges FFTDA n° 1' ],
+		[ 3, 'Quel organisme organise l’examen de l’Arbitre International ?',
+			[ 'La CNA de la FFTDA', 'La Fédération Mondiale de TKD (W.T)', 'Le C.I.O.', 'La Fédération Européenne (WTE)' ], 1, '3 ; quiz Arbitres et juges FFTDA n° 19' ],
+		[ 4, 'Grade min. pour l’Arbitre National 2e Degré (AN2) ?',
+			[ '1er Keup', '1er Dan', '2e Dan', '3e Dan' ], 1, '4 ; quiz Arbitres et juges FFTDA n° 14' ],
+		[ 5, 'Les JAL diplômés peuvent être convoqués par la Fédération en :',
+			[ 'Compétitions nationales seniors', 'Compétitions nationales benjamins, minimes et cadets', 'Compétitions internationales', 'Compétitions de ligue uniquement' ], 1,
+			'5 ; quiz Arbitres et juges FFTDA n° 5' ],
+		[ 6, 'Épreuve supplémentaire à l’examen JAN par rapport au JAL / AdL ?',
+			[ 'Soutenance de dossier', 'Test de condition physique', 'Examen oral en anglais', 'Recours vidéo' ], 1, '6 ; quiz Arbitres et juges FFTDA n° 10' ],
+		[ 7, 'Grade min. pour l’Arbitre National 3e Degré (AN3) ?',
+			[ '3e Keup', '1er Keup', '1er Dan', '2e Dan' ], 1, '7 ; quiz Arbitres et juges FFTDA n° 12' ],
+		[ 8, 'Que se passe-t-il automatiquement quand un JAN atteint 18 ans ?',
+			[ 'Il repasse l’examen AdL', 'Il est promu AN3 sous réserve des conditions du titre', 'Il perd son titre de JAN', 'Il obtient automatiquement l’AN2' ], 1,
+			'8 ; quiz Arbitres et juges FFTDA n° 11' ],
+		[ 9, 'Âge minimum pour le titre de Juge de Ligue Poumsé ?',
+			[ '16 ans', '17 ans', '18 ans', '21 ans' ], 2, '9 ; quiz Arbitres et juges FFTDA n° 25' ],
+		[ 10, 'Grade min. pour devenir Arbitre de Ligue (AdL) ?',
+			[ '6e Keup', '4e Keup', '3e Keup', '1er Keup' ], 1, '10 ; quiz Arbitres et juges FFTDA n° 6' ],
+		[ 11, 'Grade min. pour devenir Jeune Arbitre de Ligue (JAL) ?',
+			[ '3e Keup', '4e Keup', '6e Keup', '1er Dan' ], 2, '11 ; quiz Arbitres et juges FFTDA n° 3' ],
+		[ 12, 'Âge minimum pour le titre de Jeune Arbitre de Ligue (JAL) ?',
+			[ '10 ans', '12 ans', '14 ans', '16 ans' ], 1, '12 ; quiz Arbitres et juges FFTDA n° 4' ],
+		[ 13, 'Pour AN1 : l’examen QCM et mise en situation sont réalisés en :',
+			[ 'Anglais', 'Français', 'Coréen', 'Langue du candidat' ], 0, '13 ; quiz Arbitres et juges FFTDA n° 16' ],
+		[ 14, 'Grade min. pour le titre de Jeune Arbitre National (JAN) ?',
+			[ '6e Keup', '4e Keup', '3e Keup', '1er Dan' ], 2, '14 ; quiz Arbitres et juges FFTDA n° 9' ],
+		[ 15, 'Grade min. pour devenir Jeune Juge Poumsé ?',
+			[ '4e Keup', '3e Keup', '1er Keup', '1er Dan' ], 1, '15 ; quiz Arbitres et juges FFTDA n° 21' ],
+		// Théorie (n° 16 à 30).
+		[ 16, 'Quel organisme délivre les grades « ceinture noire » en France ?',
+			[ 'La F.F.T.D.A.', 'La C.S.D.G.E.', 'Le Ministère des Sports', 'Le Kukkiwon' ], 1, '16 ; quiz CSDGE FFTDA n° 1' ],
+		[ 17, 'Indiquer la date de création de la F.F.T.D.A.',
+			[ '8 octobre 1994', '30 juin 1995', '1er septembre 1995', '6 octobre 1995' ], 2, '17 ; quiz Historique fédéral FFTDA n° 10' ],
+		[ 18, 'Identifier les dates de validité de la licence sportive fédérale.',
+			[ 'Du 1er septembre au 31 août', 'Du 1er janvier au 31 décembre', 'Du 1er septembre au 30 juin', 'Du 1er septembre au 31 décembre' ], 0,
+			'18 ; quiz Licence FFTDA n° 1' ],
+		[ 19, 'Caractériser la licence.',
+			[ 'Obligatoire, possible d’en avoir plusieurs selon les clubs', 'Contrat entre le licencié et la fédération du 1er sept. au 31 août',
+				'Permet de changer de club comme on veut', 'Délivrée par la fédération à vie' ], 1, '19 ; quiz Licence FFTDA n° 1' ],
+		[ 20, 'Tout club de TKD / DA s’organise sous la forme d’une association régie par :',
+			[ 'La loi du 9 avril 1908', 'La loi du 1er juillet 1901', 'La loi du 9 décembre 1905', 'La loi du 16 juillet 1984' ], 1,
+			'20 ; quiz Créer un club FFTDA n° 1' ],
+		[ 21, 'Nommer le responsable et représentant légal d’un club.',
+			[ 'Le/la trésorier(ière)', 'L’enseignant(e)', 'Le/la président(e)', 'Le/la secrétaire' ], 2, '21 ; loi du 1er juillet 1901, statuts types FFTDA' ],
+		[ 22, 'Propositions exactes concernant l’enseignant d’une asso. affiliée FFTDA.',
+			[ 'Doit être licencié dans le club où il enseigne', 'Peut ne pas être licencié dans le club où il enseigne avoir une carte pro si rémunération',
+				'Peut être membre du bureau directeur du club', '(proposition D coupée sur la capture)' ], 1,
+			'22 ; quiz Créer un club FFTDA n° 16 et 17, Carte professionnelle FFTDA' ],
+		[ 23, 'Indiquer le(s) rôle(s) de la licence.',
+			[ 'Assurer le titulaire et permettre de participer aux actions de la FFTDA', 'S’affilier',
+				'Assurance individuelle pour les tuteurs légaux', 'Obtenir un passeport sportif' ], 0, '23 ; quiz Licence FFTDA' ],
+		[ 24, 'Nommer des disciplines associées de la FFTDA.',
+			[ 'Seul l’hapkido est une DA', 'Poumsé', 'Hapkido - Tang Soo Do - Soo Bahk Do', 'Body TKD' ], 2, '24 ; quiz Historique fédéral FFTDA n° 20' ],
+		[ 25, 'Quels objectifs doivent respecter les éducateurs (bonnes conduites fédérales) ?',
+			[ 'Préserver l’intégrité des président(e)s', 'Préserver l’intégrité morale et Physique des pratiquants',
+				'Intervenir dans la vie privée des pratiquants', 'Ce n’est ni leur rôle ni leur… (fin coupée sur la capture)' ], 1,
+			'25 ; Contrat d’engagement républicain FFTDA' ],
+		[ 26, 'Quel est le 1er niveau de formation proposé par la FFTDA pour enseigner ?',
+			[ 'Le P.S.C.', 'Les Q.F. (qualifications fédérales)', 'Le D.A.C.', 'Le D.I.F.' ], 2, '26 ; quiz Filière de formation FFTDA n° 4 à 9' ],
+		[ 27, 'Quels concepts garantit la laïcité et les valeurs républicaines ?',
+			[ 'L’égalité dans le club', 'La liberté dans le club', 'L’égalité, la liberté et la fraternité dans la société française', 'La fraternité dans le club' ], 2,
+			'27 ; quiz Laïcité FFTDA, devise de la République' ],
+		[ 28, 'Caractériser l’assemblée générale d’un club.',
+			[ 'L’enseignant décide seul des orientations du club', 'Organe délibératif annuel composé des membres de l’association',
+				'C’est la fête de fin de saison du club', 'Réunion mensuelle obligatoire' ], 1, '28 ; loi du 1er juillet 1901, quiz Créer un club FFTDA' ],
+		[ 29, 'Indiquer les droits liés à l’affiliation des clubs.',
+			[ 'Participer aux compétitions, stages, formations de la FFTDA', 'Bénéficier de garanties en Responsabilité Pénale',
+				'Obtenir des locaux pour les entraînements', 'Recevoir des subventions de la fédération' ], 0, '29 ; fftda.fr — Affilier son club' ],
+		[ 30, 'Caractériser le passeport sportif.',
+			[ 'Document uniquement pour les compétiteurs', 'Document non obligatoire pour la pratique',
+				'Valable 8 saisons sportives, retrace le parcours sportif du licencié', 'Document uniquement pour les mineurs' ], 2,
+			'30 ; quiz Passeport sportif FFTDA (parcours sportif)' ]
+	].map( function ( q ) { q[ 4 ] = SRC_IZZI + q[ 4 ]; return q; } );
+	// Mots cachés : abréviations des énoncés IzziDan (« Grade min. », « asso. », « DA », « TKD ») et mots que les candidats tapent.
+	var MOTS_IZZI = {
+		2: 'arbitre arbitrage code moral', 3: 'arbitre international examen', 4: 'minimum requis arbitre national AN2 deuxième degré',
+		5: 'jeune arbitre de ligue convocation convoqués', 6: 'jeune arbitre national examen épreuve', 7: 'minimum requis arbitre national AN3 troisième degré',
+		8: 'jeune arbitre national majorité majeur', 9: 'juge poomsae âge', 10: 'minimum requis arbitre de ligue', 11: 'minimum requis jeune arbitre de ligue',
+		12: 'jeune arbitre âge', 13: 'arbitre national premier degré AN1 langue anglaise', 14: 'minimum requis jeune arbitre national', 15: 'minimum requis juge poomsae',
+		16: 'grade dan délivre délivrance commission spécialisée dans grades équivalents CSDGE FFTDA', 17: 'création fondation naissance date FFTDA fédération',
+		18: 'durée validité saison licence', 19: 'licence caractéristiques définition contrat', 20: 'association loi 1901 taekwondo disciplines associées',
+		21: 'président représentant légal responsable association', 22: 'enseignant association bureau directeur licencié carte professionnelle rémunération',
+		23: 'licence rôle assurance', 24: 'disciplines associées DA hapkido tang soo do soo bahk do', 25: 'éducateurs objectifs intégrité morale physique pratiquants bonnes conduites',
+		26: 'premier niveau formation enseigner diplôme assistant club DAC', 27: 'laïcité valeurs républicaines liberté égalité fraternité devise',
+		28: 'assemblée générale organe délibératif association', 29: 'affiliation club droits', 30: 'passeport sportif durée validité 8 saisons'
+	};
+	var NOTES_IZZI = {
+		16: 'En France, le seul organisme habilité à délivrer un dan est la Commission Spécialisée des Dan et Grades Équivalents (CSDGE) de la FFTDA (quiz CSDGE n° 1).',
+		17: NOTE_FFTDA,
+		22: 'Un enseignant n’est licencié que dans un seul club, même s’il entraîne dans plusieurs ; il ne peut pas faire partie du bureau directeur ; rémunéré, il doit avoir une carte professionnelle (quiz Créer un club et Carte professionnelle).',
+		26: 'Premier diplôme pour enseigner : le D.A.C. (Diplôme d’Assistant Club, dès 16 ans et 3e keup), pour assister le professeur. Le D.I.F. vient ensuite (enseignant principal bénévole).'
+	};
+	Object.keys( MOTS_IZZI ).forEach( function ( n ) {
+		COMPLEMENTS[ 'izzidan_epreuve_b#' + n ] = { mots: MOTS_IZZI[ n ], note: NOTES_IZZI[ n ] || '' };
+	} );
 
 	// Ajoute le thème et les questions du club aux données FFTDA (une seule fois).
 	function ajouterClub( donnees ) {
@@ -341,6 +426,8 @@
 		var t = donnees.themes.length;
 		donnees.themes.push( THEME_CLUB );
 		QUESTIONS_CLUB.forEach( function ( q ) { donnees.questions.push( [ t ].concat( q ) ); } );
+		donnees.themes.push( THEME_IZZI );
+		QUESTIONS_IZZI.forEach( function ( q ) { donnees.questions.push( [ t + 1 ].concat( q ) ); } );
 		donnees.clubAjoute = true;
 		return donnees;
 	}
@@ -1168,7 +1255,7 @@
 				el( 'option', { value: '15', text: '15 questions (5e et 6e Dan)' } )
 			] );
 			p.appendChild( el( 'div', { class: 'claira-qcm-accueil' }, [
-				el( 'p', { text: 'Comme le jour de l’épreuve sur IzziDan : questions tirées au hasard parmi les ' + moteur.officielles.length + ' questions officielles FFTDA, ' + cfg.duree + ' minutes, une seule bonne réponse par question.' } ),
+				el( 'p', { text: 'Comme le jour de l’épreuve sur IzziDan : questions tirées au hasard parmi les ' + moteur.officielles.length + ' questions officielles (quiz FFTDA et examen blanc QCU IzziDan), ' + cfg.duree + ' minutes, une seule bonne réponse par question.' } ),
 				el( 'p', { class: 'claira-qcm-ligne' }, [ nb,
 					el( 'button', { type: 'button', class: 'claira-qcm-btn claira-qcm-btn-principal', text: 'Lancer l’examen blanc', onclick: function () {
 						var n = parseInt( nb.value, 10 );
