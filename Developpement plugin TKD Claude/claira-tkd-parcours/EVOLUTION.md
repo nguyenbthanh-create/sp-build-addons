@@ -1,5 +1,11 @@
 # Evolution log
 
+## 2026-12-08 — QCM Dan : questions de l'examen blanc IzziDan (v1.30.2, test)
+
+- Comparaison des 30 questions de l'examen blanc IzziDan (captures de l'utilisateur, n° 2 à 30) avec le QCM : les 14 d'arbitrage et 4 de théorie sont dans les quiz officiels, 4 autres déjà dans « Connaissances complémentaires » (30/11).
+- 5 questions ajoutées en non officiel (hors examen blanc), n° 20 à 24 : représentant légal du club, disciplines associées, objectif des éducateurs, laïcité, droits liés à l'affiliation. Mots-clés ajoutés à la licence (n° 16) et au passeport (n° 19).
+- Non ajoutée : la question sur l'enseignant (une réponse proposée contredit le quiz officiel « Affilier son club »), en attente de l'utilisateur.
+
 ## 2026-12-07 — Poomsae dans « Toutes les cartes » du Kibon Dan (v1.30.1, prod le 07/12/2026)
 
 - « 📚 Toutes les cartes » du Kibon Dan montre aussi les poomsae de l'examen du Dan choisi : imposés, puis tous ceux qui peuvent sortir au tirage ou être proposés par le candidat, une carte chacun (dos « Imposé », « Au sort » ou « Au choix »), avec « ▶ Vidéo » quand la vidéothèque en a une. Oubli de la 1.30.0, signalé par l'utilisateur.
