@@ -1,6 +1,6 @@
 # Evolution log
 
-## 2026-12-08 — QCM Dan : examen blanc QCU IzziDan en officiel, mot pour mot (v1.31.0, test le 08/12/2026)
+## 2026-12-08 — QCM Dan : examen blanc QCU IzziDan en officiel, mot pour mot (v1.31.0, prod le 08/12/2026)
 
 - Nouveau thème officiel « Épreuve B — examen blanc QCU IzziDan » (ces questions tournent au QCU le jour de l'examen) : les 29 questions des captures (n° 2 à 30), énoncés et propositions recopiés mot pour mot, sans reformulation. Bonne réponse choisie parmi les propositions IzziDan, appuyée sur les quiz FFTDA (source indiquée). Dans la recherche, les examens blancs et le choix des thèmes.
 - Retrait des 5 questions reformulées de la 1.30.2 (« Connaissances complémentaires » n° 20 à 24) et des mots-clés IzziDan ajoutés aux n° 16 et 19.
