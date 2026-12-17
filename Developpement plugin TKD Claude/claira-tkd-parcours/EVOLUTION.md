@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-17 — Cartes : s’entraîner sur une carte depuis la liste (v1.32.0)
+
+Demande de l’utilisateur : dans « Toutes les cartes » (Kibon Dan) et « Mes cartes possibles » (keups), on ne pouvait que retourner les cartes. Chaque carte retournée a maintenant un bouton « ▶ M’entraîner » qui ouvre le même écran que l’épreuve du tirage (allers-retours, traductions au toucher, vidéo, Je la sais / À revoir). Le résultat compte dans la jauge et dans « À revoir », puis on revient à la liste sur la même carte (case « Cacher les enchaînements » gardée). Kibon : état de la carte (Sue / À revoir) affiché sur la carte ; dans la liste « À revoir », quand il ne reste rien, retour à l’accueil. `passage( main, revenir )` : avec `revenir`, épreuve unique sans tableau ni bilan. Testé sur un banc local (keup 5e, Kibon 1er Dan, mode caché, liste À revoir, tirage normal inchangé).
+
 ## 2026-12-08 — QCM Dan : questions IzziDan en tête de la recherche (v1.31.1, test puis prod le 08/12/2026)
 
 - Recherche : parmi les questions qui trouvent le plus de mots cherchés, celles de l'examen blanc QCU IzziDan (épreuve B) passent en premier ; une question collée mot pour mot reste en tête. Les 29 énoncés IzziDan collés sortent en premier (la n° 3 était 2e).

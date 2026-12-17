@@ -12,3 +12,6 @@
 .claira-cartes-pastille { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #bbb; flex: none; }
 .claira-cartes-choix { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
 .claira-cartes-choix select { margin-left: 0; min-width: 0; }
+
+/* 1.32.0 : « M’entraîner » sous chaque carte de « Mes cartes possibles ». */
+.claira-cartes-tuile > .claira-qcm-btn { align-self: center; margin-top: 6px; }

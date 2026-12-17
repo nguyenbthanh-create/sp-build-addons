@@ -416,8 +416,9 @@
 		}
 
 		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
-		   qu'il veut. Tableau des épreuves → une épreuve (4 allers-retours ; 1 exécution pour un poomsae) → retour au tableau. */
-		function passage( main ) {
+		   qu'il veut. Tableau des épreuves → une épreuve (4 allers-retours ; 1 exécution pour un poomsae) → retour au tableau.
+		   1.32.0 : passage( [ carte ], revenir ) = s'entraîner sur une seule carte depuis « Toutes les cartes », puis revenir() à la liste. */
+		function passage( main, revenir ) {
 			var res = main.map( function () { return null; } ), debut = Date.now();
 			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
 			function tableau() {
@@ -442,8 +443,8 @@
 			function montrer( j ) {
 				vider();
 				var c = main[ j ], faits = 0, n = c.g === 'p' ? 1 : ALLERS_RETOURS, i;
-				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← Toutes les épreuves', tableau ) ] ) );
-				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ revenir ? bouton( '← Retour aux cartes', revenir ) : bouton( '← Toutes les épreuves', tableau ) ] ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: revenir ? 'Entraînement sur cette carte' : 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + c.g }, [ recto( c, 'est-seule' ) ] );
 				app.appendChild( grande );
 				if ( c.g === 'p' ) {
@@ -482,7 +483,7 @@
 			function noter( j, v ) {
 				res[ j ] = v;
 				if ( main[ j ].g !== 'p' ) { etats[ main[ j ].id ] = v; sauver(); }
-				if ( faites() === main.length ) { fin(); } else { tableau(); }
+				if ( revenir ) { revenir(); } else if ( faites() === main.length ) { fin(); } else { tableau(); }
 			}
 			function fin() {
 				vider();
@@ -503,7 +504,7 @@
 				] ) );
 				enHaut();
 			}
-			tableau();
+			if ( revenir ) { montrer( 0 ); } else { tableau(); }
 		}
 
 		/* Passage : toucher une technique ouvre sa traduction sous la carte. */
@@ -694,10 +695,11 @@
 		}
 
 		/* Toutes les cartes (ou seulement « à revoir »), visibles ou à retourner. */
-		function liste( seulementRevoir ) {
+		function liste( seulementRevoir, focus, cacher ) {
 			vider();
 			app.appendChild( retour() );
 			var cachees = el( 'input', { type: 'checkbox', onchange: dessiner } );
+			cachees.checked = !! cacher;
 			app.appendChild( el( 'label', { class: 'claira-qcm-filtre' }, [ cachees, ' Cacher les enchaînements (je les récite, puis je retourne la carte)' ] ) );
 			var zone = el( 'div' );
 			app.appendChild( zone );
@@ -710,11 +712,24 @@
 					var grille = el( 'div', { class: 'claira-kibon-main' } );
 					l.forEach( function ( c ) {
 						var b = carteRetournable( c, String( c.n ), { label: COURT[ g ] + ', carte ' + c.n + ' face cachée' } );
-						function etat() { b.setAttribute( 'aria-label', b.classList.contains( 'is-retournee' ) ? lecture( c ) : COURT[ g ] + ', carte ' + c.n + ' face cachée' ); }
+						// 1.32.0 : carte retournée → « M’entraîner » (allers-retours, traductions, Je la sais / À revoir), retour à la liste au même endroit.
+						var go = bouton( '▶ M’entraîner', function () { passage( [ c ], function () {
+							if ( seulementRevoir && ! cartesDe( dan ).some( function ( x ) { return etats[ x.id ] === 0; } ) ) { accueil(); } else { liste( seulementRevoir, c.id, cachees.checked ); }
+						} ); } );
+						go.classList.add( 'claira-kibon-entrainer' );
+						if ( etats[ c.id ] !== undefined ) {
+							b.classList.add( etats[ c.id ] ? 'is-sue' : 'is-a-revoir' );
+							b.appendChild( el( 'span', { class: 'claira-kibon-statut', text: etats[ c.id ] ? '✔ Sue' : '↻ À revoir' } ) );
+						}
+						function etat() {
+							var vue = b.classList.contains( 'is-retournee' );
+							b.setAttribute( 'aria-label', vue ? lecture( c ) : COURT[ g ] + ', carte ' + c.n + ' face cachée' );
+							go.hidden = ! vue;
+						}
 						if ( ! cachees.checked ) { b.classList.add( 'is-retournee' ); }
 						b.addEventListener( 'click', function () { b.classList.toggle( 'is-retournee' ); etat(); } );
 						etat();
-						grille.appendChild( b );
+						grille.appendChild( el( 'div', { class: 'claira-kibon-case', 'data-carte': c.id }, [ b, go ] ) );
 					} );
 					zone.appendChild( grille );
 				} );
@@ -743,6 +758,10 @@
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( '▶ Travailler ces cartes', function () {
 					passage( melanger( cartesDe( dan ).filter( function ( c ) { return etats[ c.id ] === 0; } ) ) );
 				}, true ) ] ) );
+			}
+			if ( focus ) {
+				var cible = app.querySelector( '[data-carte="' + focus + '"]' );
+				if ( cible ) { cible.scrollIntoView( { block: 'center' } ); return; }
 			}
 			enHaut();
 		}

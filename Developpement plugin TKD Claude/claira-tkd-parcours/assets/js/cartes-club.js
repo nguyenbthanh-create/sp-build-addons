@@ -442,7 +442,7 @@
 
 		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
 		   qu'il veut. Tableau des épreuves → une carte (allers-retours ; 1 exécution pour un poomsae) → retour au tableau. */
-		function passage( main ) {
+		function passage( main, revenir ) {
 			var res = main.map( function () { return null; } );
 			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
 			function tableau() {
@@ -467,8 +467,8 @@
 			function montrer( j ) {
 				vider();
 				var c = main[ j ], faits = 0, n = c.g === 'P' ? 1 : ( D.paliers[ c.p ] && D.paliers[ c.p ].allersRetours ) || D.allersRetours;
-				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ bouton( '← Toutes les épreuves', tableau ) ] ) );
-				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ revenir ? bouton( '← Retour aux cartes', revenir ) : bouton( '← Toutes les épreuves', tableau ) ] ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: revenir ? 'Entraînement sur cette carte' : 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + COULEUR[ c.g ] }, [ recto( c, 'est-seule' ) ] );
 				app.appendChild( grande );
 				rendreTouchable( grande, c );
@@ -496,7 +496,7 @@
 				res[ j ] = v;
 				etats[ main[ j ].id ] = v;
 				sauver();
-				if ( faites() === main.length ) { fin(); } else { tableau(); }
+				if ( revenir ) { revenir(); } else if ( faites() === main.length ) { fin(); } else { tableau(); }
 			}
 			function fin() {
 				vider();
@@ -515,11 +515,11 @@
 				] ) );
 				enHaut();
 			}
-			tableau();
+			if ( revenir ) { montrer( 0 ); } else { tableau(); }
 		}
 
-		/* Liste des cartes possibles (ou à revoir). */
-		function liste2( cartes, seulementRevoir ) {
+		/* Liste des cartes possibles (ou à revoir). 1.32.0 : « M’entraîner » sur chaque carte, retour au même endroit (focus). */
+		function liste2( cartes, seulementRevoir, focus ) {
 			vider();
 			app.appendChild( retour() );
 			app.appendChild( el( 'p', { class: 'claira-kibon-compte', text: ( seulementRevoir ? 'À revoir : ' : 'Cartes possibles pour le ' + nomKeup( vise ) + ' : ' ) + cartes.length } ) );
@@ -529,12 +529,17 @@
 				app.appendChild( el( 'h4', { class: 'claira-kibon-titre g-' + COULEUR[ g ], text: D.groupes[ g ] || 'Poomsae' } ) );
 				app.appendChild( el( 'div', { class: 'claira-kibon-main claira-cartes-liste' }, l.map( function ( c ) {
 					var etat = etats[ c.id ];
-					return el( 'div', { class: 'claira-cartes-tuile g-' + COULEUR[ c.g ] + ( etat === 1 ? ' is-sue' : '' ) }, [ recto( c, 'est-seule' ),
-						etat === undefined ? null : el( 'p', { class: 'claira-cartes-etat', text: etat ? '✔ sue' : '↻ à revoir' } ) ] );
+					return el( 'div', { class: 'claira-cartes-tuile g-' + COULEUR[ c.g ] + ( etat === 1 ? ' is-sue' : '' ), 'data-carte': c.id }, [ recto( c, 'est-seule' ),
+						etat === undefined ? null : el( 'p', { class: 'claira-cartes-etat', text: etat ? '✔ sue' : '↻ à revoir' } ),
+						bouton( '▶ M’entraîner', function () { passage( [ c ], function () { liste2( cartes, seulementRevoir, c.id ); } ); } ) ] );
 				} ) ) );
 			} );
 			if ( seulementRevoir ) {
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( '▶ Travailler ces cartes', function () { passage( melanger( cartes ) ); }, true ) ] ) );
+			}
+			if ( focus ) {
+				var cible = app.querySelector( '[data-carte="' + focus + '"]' );
+				if ( cible ) { cible.scrollIntoView( { block: 'center' } ); return; }
 			}
 			enHaut();
 		}
