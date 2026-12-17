@@ -134,17 +134,18 @@
 			const sous = Object.keys(groups).map((code) => '<optgroup label="' + esc(groups[code].libelle) + '">'
 				+ Object.keys(groups[code].sous).map((k) => '<option value="' + esc(k) + '">' + esc(groups[code].sous[k]) + '</option>').join('') + '</optgroup>').join('');
 			const modes = '<option value="">—</option>' + (data.modesPaiement || []).map((m) => '<option value="' + esc(m) + '">' + esc(MODES[m] || m) + '</option>').join('');
-			return '<h3>Dépense validée par le président</h3>'
+			return '<h3>Saisir une dépense du projet</h3>'
 				+ '<form class="tkdp-budget-depense">'
 				+ '<div class="tkdp-grid">'
 				+ '<label>Date<input type="date" name="date" required value="' + esc(ctx.today) + '"></label>'
-				+ '<label>Montant (€)<input type="text" name="montant" inputmode="decimal" required placeholder="0,00"></label>'
+				+ '<label>Montant pour ce projet (€)<input type="text" name="montant" inputmode="decimal" required placeholder="0,00"></label>'
+				+ '<label>Total du ticket (€), si une partie seulement est pour ce projet<input type="text" name="montant_total" inputmode="decimal" placeholder="facultatif"></label>'
 				+ '<label>Catégorie<select name="sous_categorie" required><option value="">— Choisir —</option>' + sous + '</select></label>'
 				+ '<label>Mode de paiement<select name="mode_paiement">' + modes + '</select></label>'
 				+ '</div>'
 				+ '<p><label>Détail<textarea name="detail" rows="2" placeholder="Fournisseur, objet…"></textarea></label></p>'
 				+ '<p><label>Justificatif (photo ou PDF) <input type="file" name="justificatif" accept="image/*,application/pdf"></label></p>'
-				+ '<p class="tkdp-check"><label><input type="checkbox" name="confirm" required> Je valide cette dépense : elle entre directement dans la trésorerie, rattachée à ce projet.</label></p>'
+				+ '<p class="tkdp-check"><label><input type="checkbox" name="confirm" required> Je valide cette dépense : elle entre directement dans la trésorerie, rattachée à ce projet (pour un ticket partagé, le reste va en fonctionnement courant ; la trésorerie peut le répartir sur d\'autres projets).</label></p>'
 				+ '<p><button type="submit" class="button button-primary">Valider la dépense</button></p></form>';
 		}
 
@@ -230,6 +231,12 @@
 				form.addEventListener('submit', (e) => {
 					e.preventDefault();
 					if (!form.reportValidity()) {
+						return;
+					}
+					const part = Number(String(form.montant.value).replace(/\s|€/g, '').replace(',', '.')) || 0;
+					const total = Number(String(form.montant_total.value).replace(/\s|€/g, '').replace(',', '.')) || 0;
+					if (total > 0 && total + 0.005 < part) {
+						window.alert('Le total du ticket est plus petit que le montant pour ce projet.');
 						return;
 					}
 					const fd = new FormData(form);

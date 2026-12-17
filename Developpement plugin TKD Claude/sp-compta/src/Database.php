@@ -11,7 +11,7 @@ final class Database
      * colonne) pour que maybeUpgrade() rejoue createTables() sur les sites
      * deja actives, sans desactivation/reactivation du plugin.
      */
-    private const DB_VERSION = '1.5.0';
+    private const DB_VERSION = '1.6.0';
     private const DB_VERSION_OPTION = 'sp_compta_db_version';
 
     public function tableExercice(): string
@@ -192,6 +192,7 @@ final class Database
             mode_paiement VARCHAR(20) NOT NULL DEFAULT '',
             justificatif VARCHAR(255) NOT NULL DEFAULT '',
             projet_id BIGINT UNSIGNED NULL,
+            repartition TEXT NULL,
             PRIMARY KEY (id),
             KEY exercice_id (exercice_id),
             KEY fournisseur_id (fournisseur_id),

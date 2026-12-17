@@ -7,6 +7,7 @@ namespace SpCompta\Admin;
 use SpCompta\Accounting\Categories;
 use SpCompta\Accounting\ProjetBilan;
 use SpCompta\Capabilities;
+use SpCompta\Entity\Depense;
 use SpCompta\Entity\Exercice;
 use SpCompta\Repository\ClientRepository;
 use SpCompta\Repository\DepenseRepository;
@@ -184,7 +185,7 @@ final class RapportExerciceScreen implements AdminScreen
         $exerciceId = (int) $exercice->id();
 
         $csv = MouvementsCsvExportateur::toCsv(
-            $this->depenseRepository->forExercice($exerciceId),
+            Depense::eclater($this->depenseRepository->forExercice($exerciceId)),
             $this->recetteRepository->forExercice($exerciceId),
             $this->fournisseurRepository->all(),
             $this->clientRepository->all(),
@@ -213,7 +214,7 @@ final class RapportExerciceScreen implements AdminScreen
         }
 
         $exerciceId = (int) $exercice->id();
-        $depenses = $this->depenseRepository->forExercice($exerciceId);
+        $depenses = Depense::eclater($this->depenseRepository->forExercice($exerciceId));
         $recettes = $this->recetteRepository->forExercice($exerciceId);
         $projets = $this->projetRepository !== null ? $this->projetRepository->forExercice($exerciceId) : [];
 
@@ -228,7 +229,7 @@ final class RapportExerciceScreen implements AdminScreen
 
         if ($exercicePrecedent !== null) {
             $idPrecedent = (int) $exercicePrecedent->id();
-            $depensesPrecedent = $this->depenseRepository->forExercice($idPrecedent);
+            $depensesPrecedent = Depense::eclater($this->depenseRepository->forExercice($idPrecedent));
             $recettesPrecedent = $this->recetteRepository->forExercice($idPrecedent);
             $labelPrecedent = $exercicePrecedent->dateDebut() . ' - ' . $exercicePrecedent->dateFin();
             $totalDepensesPrecedent = SoldeScreen::totalMontant($depensesPrecedent);

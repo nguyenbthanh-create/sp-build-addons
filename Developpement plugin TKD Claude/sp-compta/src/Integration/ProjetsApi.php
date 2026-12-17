@@ -167,7 +167,7 @@ final class ProjetsApi
      * projets, 18/11/2026 : la depense validee par le president entre
      * directement en tresorerie). Passe par DepenseScreen::saveFromRequest(),
      * comme la saisie rapide : justificatif range dans uploads/sp-compta.
-     * Champs : date (dans la saison du projet), montant (> 0, format francais
+     * Champs : date (dans la saison du projet), montant (> 0, part de ce projet), montant_total (facultatif : total du ticket, le reste va en fonctionnement courant), format francais
      * accepte), sous_categorie (cle du referentiel), detail, mode_paiement.
      * Le justificatif eventuel est lu dans $files['justificatif'] (= $_FILES).
      * Qui a le droit de valider (le president) est verifie par l'appelant.
@@ -202,7 +202,24 @@ final class ProjetsApi
         }
         $detail = trim(sanitize_textarea_field((string) ($data['detail'] ?? '')));
         if ($validePar !== '') {
-            $detail = trim($detail . ' — validée par ' . sanitize_text_field($validePar) . ' (TKD Projets)');
+            $detail = trim($detail . ' — saisie par ' . sanitize_text_field($validePar) . ' (TKD Projets)');
+        }
+
+        // Ticket qui couvre plusieurs projets (17/12/2026) : la dépense prend le
+        // total du ticket, ce projet n'en reçoit que sa part ; le reste va en
+        // fonctionnement courant, à répartir ensuite dans la trésorerie.
+        $total = ProjetBilan::montantSaisi($data['montant_total'] ?? '');
+        $repartition = [];
+        if ($total > 0.0 && $total + 0.005 < $montant) {
+            throw new \InvalidArgumentException('Le total du ticket est plus petit que la part de ce projet.');
+        }
+        if ($total > $montant + 0.005) {
+            $repartition = [
+                'repartition_envoyee' => '1',
+                'repartir' => '1',
+                'parts' => [['projet_id' => (string) $projetId, 'montant' => number_format($montant, 2, '.', ''), 'sous_categorie' => '']],
+            ];
+            $montant = $total;
         }
 
         $depense = $this->depenseScreen->saveFromRequest(
@@ -214,7 +231,7 @@ final class ProjetsApi
                 'detail' => $detail,
                 'mode_paiement' => (string) ($data['mode_paiement'] ?? ''),
                 'projet_id' => (string) $projetId,
-            ],
+            ] + $repartition,
             $files
         );
 
@@ -222,6 +239,7 @@ final class ProjetsApi
             'id' => (int) $depense->id(),
             'date' => $depense->date(),
             'montant' => $depense->montant(),
+            'part_projet' => $depense->estRepartie() ? $depense->sommeDesParts() : $depense->montant(),
             'categorie' => $depense->categorie(),
             'justificatif' => $depense->justificatif() !== '',
         ];
@@ -410,7 +428,7 @@ final class ProjetsApi
                 'date' => $d->date(),
                 'categorie' => $d->categorie(),
                 'libelle' => $d->categorie() !== '' ? Categories::libelleSousCategorie(Categories::DEPENSE, $d->categorie(), $d->sousCategorie()) : 'Non catégorisé',
-                'detail' => (string) $d->detail(),
+                'detail' => trim((string) $d->detail() . ($d->estUnePart() ? ' (part d\'un ticket de ' . number_format($d->montantTotal(), 2, ',', ' ') . ' €)' : '')),
                 'montant' => -$d->montant(),
             ];
         }

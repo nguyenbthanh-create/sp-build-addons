@@ -59,3 +59,7 @@ Scenario: conservation du justificatif sans nouveau fichier
 ## En cas de bug
 
 Voir [FournisseurScreen.md](FournisseurScreen.md#en-cas-de-bug). Spécifique : une dépense "disparaît" de la liste après modification → vérifier qu'elle n'a pas changé d'`exercice_id` involontairement (le champ caché doit toujours porter l'exercice d'origine, pas l'actif courant). Catégorie vide après enregistrement alors qu'une option était bien sélectionnée → vérifier que la clé de la sous-catégorie soumise existe encore dans [Categories::DEPENSE](../Accounting/Categories.md) (elle a pu être renommée/supprimée depuis).
+
+## Répartition (17/12/2026)
+
+Case « Répartir ce montant entre plusieurs projets » sous le champ Projet : lignes projet / montant / catégorie, reste calculé en direct, envoi bloqué si les parts dépassent le montant. Le formulaire envoie toujours `repartition_envoyee=1` ; sans ce champ (saisie rapide, TKD Projets sans total), `saveFromRequest()` garde la répartition existante. `lireParts()` (statique, testée) valide : montant > 0, projet de la saison, catégorie du référentiel, somme ≤ montant ; sinon `InvalidArgumentException`, affichée en haut de l'écran. Une seule part qui prend tout le montant sans catégorie propre redevient un simple projet. Liste : colonne Projet « Répartie : Noël 100 €, Gala 30 €, reste 10 € ».

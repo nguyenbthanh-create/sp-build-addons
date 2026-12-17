@@ -17,3 +17,22 @@ Aucune logique ici — vérifier l'appelant ([DepenseRepository.php](../Reposito
 ## Tests
 
 Pas de test dédié. Exercée indirectement par [DepenseRepositoryTest.php](../../tests/Unit/Repository/DepenseRepositoryTest.php).
+
+## Répartition entre plusieurs projets (17/12/2026)
+
+Une dépense (un ticket, une ligne du relevé, un justificatif) peut être **répartie** en parts : chacune a un projet (ou aucun), un montant et, au besoin, sa propre catégorie. Le **reste** (montant − somme des parts) est une part « sans projet » dans la catégorie de la dépense. Stockage : colonne `repartition` (JSON, `projet_id` en tête) ; `projet_id` de la dépense vaut alors NULL.
+
+- `parts()`, `estRepartie()`, `sommeDesParts()`, `reste()`.
+- `Depense::eclater(Depense[])` : remplace chaque dépense répartie par ses parts (objets marqués `estUnePart()`, `montantTotal()` = ticket entier). **À utiliser pour tout calcul** : bilans de projets, catégories du solde, rapport d'AG, export CSV. Les listes (écran Dépenses, mouvements du solde, sauvegarde JSON) gardent la dépense entière.
+
+```gherkin
+Scénario: un ticket de 140 € réparti 100 / 30 donne trois lignes (100, 30, reste 10), total inchangé
+Scénario: une part sans catégorie prend celle de la dépense
+Scénario: une dépense sans parts est rendue telle quelle
+Scénario: chaque projet ne compte que sa part, le reste va en fonctionnement courant
+```
+Tests : `tests/Unit/Entity/DepenseRepartitionTest.php`.
+
+### En cas de bug
+- Un projet compte le ticket entier : l'appelant a oublié `Depense::eclater()`.
+- Une part a disparu à l'enregistrement : `DepenseScreen::lireParts()` ignore les montants vides ou nuls et les catégories inconnues (la part prend alors la catégorie de la dépense).

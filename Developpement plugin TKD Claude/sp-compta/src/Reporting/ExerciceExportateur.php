@@ -68,6 +68,7 @@ final class ExerciceExportateur
                     'fournisseur_nom' => $d->fournisseurId() !== null ? ($nomsFournisseurs[$d->fournisseurId()] ?? '') : '',
                     'categorie' => $d->categorie(),
                     'sous_categorie' => $d->sousCategorie(),
+                    'repartition' => $d->parts(),
                     'detail' => $d->detail(),
                     'mode_paiement' => $d->modePaiement(),
                     'justificatif' => $d->justificatif(),

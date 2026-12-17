@@ -47,7 +47,7 @@ final class MouvementsCsvExportateur
                 'tiers' => $depense->fournisseurId() !== null ? ($nomsFournisseurs[$depense->fournisseurId()] ?? '') : '',
                 'mode_paiement' => $depense->modePaiement(),
                 'montant' => -$depense->montant(),
-                'detail' => (string) $depense->detail(),
+                'detail' => trim((string) $depense->detail() . ($depense->estUnePart() ? ' (part d\'une dépense de ' . number_format($depense->montantTotal(), 2, ',', ' ') . ' €)' : '')),
                 'projet' => $depense->projetId() !== null ? ($nomsProjets[$depense->projetId()] ?? '') : '',
             ];
         }

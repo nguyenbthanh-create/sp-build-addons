@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Onglet Budget d'un projet (bureau seulement) et dépense validée par le président.
+ * Onglet Budget d'un projet (bureau seulement) et dépense saisie par un membre du bureau.
  * Les montants et les calculs viennent tous de SP Compta (ProjetsApi).
  */
 final class BudgetController {
@@ -52,7 +52,7 @@ final class BudgetController {
 		);
 	}
 
-	/** Dépense validée par le président : elle entre directement dans SP Compta, rattachée au projet. */
+	/** Dépense saisie par un membre du bureau : elle entre directement dans SP Compta, rattachée au projet (en partie si montant_total est donné). */
 	public static function addDepense( WP_REST_Request $r ) {
 		return self::guard(
 			static function () use ( $r ) {
@@ -62,7 +62,7 @@ final class BudgetController {
 					throw new \InvalidArgumentException( 'Reliez d\'abord le projet à la trésorerie.' );
 				}
 				$data = array();
-				foreach ( array( 'date', 'montant', 'sous_categorie', 'detail', 'mode_paiement' ) as $key ) {
+				foreach ( array( 'date', 'montant', 'montant_total', 'sous_categorie', 'detail', 'mode_paiement' ) as $key ) {
 					$data[ $key ] = (string) $r->get_param( $key );
 				}
 				$depense = Compta::api()->enregistrerDepense( $id, $data, $r->get_file_params(), wp_get_current_user()->display_name );

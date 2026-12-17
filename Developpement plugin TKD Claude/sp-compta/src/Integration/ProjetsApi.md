@@ -75,3 +75,7 @@ Scénario: un projet clôturé ne reçoit plus de dépense
 - **« Saison inconnue »** à la création : aucune saison ne contient la date, et aucune n'est active.
 - **Le rapport AG ne montre pas le budget détaillé** : c'est voulu. Il lit les totaux, tenus à jour par `enregistrerLignesBudget()`.
 - **Table `…sp_compta_budget_ligne` absente** : `DB_VERSION` 1.5.0 n'a pas été appliquée. `depuisPlugin()` le fait ; sinon, recharger wp-admin.
+
+## Ticket partagé (17/12/2026)
+
+`enregistrerDepense()` accepte `montant_total` (facultatif) : si le total du ticket dépasse `montant`, la dépense prend le total et devient répartie (part de ce projet = `montant`, reste en fonctionnement courant, à répartir ensuite dans l'écran Dépenses). `forProjet()` du dépôt ne rend que la part du projet : `bilan()` et `mouvements()` comptent la part ; le détail d'une part indique « (part d'un ticket de X €) ». Mention « saisie par … (TKD Projets) » dans le détail.

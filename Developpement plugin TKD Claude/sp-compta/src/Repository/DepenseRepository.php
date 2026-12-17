@@ -65,13 +65,18 @@ final class DepenseRepository
     {
         $rows = $this->wpdb()->get_results(
             $this->wpdb()->prepare(
-                "SELECT * FROM {$this->table} WHERE projet_id = %d ORDER BY date DESC",
-                $projetId
+                "SELECT * FROM {$this->table} WHERE projet_id = %d OR repartition LIKE %s ORDER BY date DESC",
+                $projetId,
+                '%' . $this->wpdb()->esc_like('"projet_id":' . $projetId . ',') . '%'
             ),
             ARRAY_A
         );
 
-        return array_map([$this, 'hydrate'], $rows);
+        // Une dépense répartie ne compte ici que pour sa part de CE projet.
+        return array_values(array_filter(
+            Depense::eclater(array_map([$this, 'hydrate'], $rows)),
+            static fn (Depense $d): bool => $d->projetId() === $projetId
+        ));
     }
 
     /**
@@ -96,7 +101,7 @@ final class DepenseRepository
 
         return (int) $this->wpdb()->query(
             $this->wpdb()->prepare(
-                "UPDATE {$this->table} SET projet_id = {$valeur} WHERE id IN ({$placeholders}) AND exercice_id = %d",
+                "UPDATE {$this->table} SET projet_id = {$valeur} WHERE id IN ({$placeholders}) AND exercice_id = %d AND repartition IS NULL",
                 ...$args
             )
         );
@@ -108,9 +113,34 @@ final class DepenseRepository
      */
     public function detacherDuProjet(int $projetId): int
     {
-        return (int) $this->wpdb()->query(
+        $n = (int) $this->wpdb()->query(
             $this->wpdb()->prepare("UPDATE {$this->table} SET projet_id = NULL WHERE projet_id = %d", $projetId)
         );
+
+        // Parts de dépenses réparties : elles passent en « sans projet », le montant reste.
+        $rows = $this->wpdb()->get_results(
+            $this->wpdb()->prepare(
+                "SELECT * FROM {$this->table} WHERE repartition LIKE %s",
+                '%' . $this->wpdb()->esc_like('"projet_id":' . $projetId . ',') . '%'
+            ),
+            ARRAY_A
+        );
+        foreach ($rows as $row) {
+            $parts = array_map(
+                static function (array $p) use ($projetId): array {
+                    if ($p['projet_id'] === $projetId) {
+                        $p['projet_id'] = null;
+                    }
+
+                    return $p;
+                },
+                $this->hydrate($row)->parts()
+            );
+            $this->wpdb()->update($this->table, ['repartition' => self::partsEnJson($parts)], ['id' => (int) $row['id']], ['%s'], ['%d']);
+            $n++;
+        }
+
+        return $n;
     }
 
     private function insert(Depense $depense): Depense
@@ -148,7 +178,8 @@ final class DepenseRepository
             'detail' => $depense->detail(),
             'mode_paiement' => $depense->modePaiement(),
             'justificatif' => $depense->justificatif(),
-            'projet_id' => $depense->projetId(),
+            'projet_id' => $depense->estRepartie() ? null : $depense->projetId(),
+            'repartition' => self::partsEnJson($depense->parts()),
         ];
     }
 
@@ -157,7 +188,7 @@ final class DepenseRepository
      */
     private function formats(): array
     {
-        return ['%d', '%s', '%f', '%d', '%s', '%s', '%s', '%s', '%s', '%d'];
+        return ['%d', '%s', '%f', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s'];
     }
 
     /**
@@ -176,8 +207,46 @@ final class DepenseRepository
             $row['mode_paiement'],
             $row['justificatif'],
             (string) ($row['sous_categorie'] ?? ''),
-            isset($row['projet_id']) && $row['projet_id'] !== null ? (int) $row['projet_id'] : null
+            isset($row['projet_id']) && $row['projet_id'] !== null ? (int) $row['projet_id'] : null,
+            self::partsDeJson($row['repartition'] ?? null)
         );
+    }
+
+    /**
+     * Parts enregistrées en JSON, une clé projet_id en tête (forProjet() et
+     * detacherDuProjet() cherchent la chaîne "projet_id":N,). Null si aucune part.
+     *
+     * @param array<int, array<string, mixed>> $parts
+     */
+    public static function partsEnJson(array $parts): ?string
+    {
+        if ($parts === []) {
+            return null;
+        }
+        $propres = array_map(
+            static fn (array $p): array => [
+                'projet_id' => $p['projet_id'] ?? null,
+                'categorie' => (string) ($p['categorie'] ?? ''),
+                'sous_categorie' => (string) ($p['sous_categorie'] ?? ''),
+                'montant' => round((float) ($p['montant'] ?? 0), 2),
+            ],
+            array_values($parts)
+        );
+
+        return (string) json_encode($propres, JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public static function partsDeJson(mixed $json): array
+    {
+        if (!is_string($json) || $json === '') {
+            return [];
+        }
+        $parts = json_decode($json, true);
+
+        return is_array($parts) ? $parts : [];
     }
 
     private function wpdb(): \wpdb

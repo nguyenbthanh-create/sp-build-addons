@@ -275,7 +275,7 @@ final class Routes {
 
 	/**
 	 * Budget : bureau seulement (vérifié par SP Compta), et accès au projet.
-	 * $depense : en plus, seul le président valide une dépense.
+	 * $depense : en plus, la saisie de dépense (bureau ayant accès à la trésorerie).
 	 */
 	private static function onBudget( bool $depense ): callable {
 		return static function ( WP_REST_Request $r ) use ( $depense ): bool {

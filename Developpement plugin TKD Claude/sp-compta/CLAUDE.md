@@ -94,3 +94,5 @@ Les totaux `budget_depenses` / `budget_recettes` restent la source du rapport AG
 ## Repositories disponibles
 
 `Fournisseur`, `Client`, `Depense`, `Recette`, `Sponsor`, `Exercice`, `Parametres`, `Devis`, `Facture`, `Projet`, `BudgetLigne` — tous dans `src/Repository/`, tous avec leur `.md` jumeau et leurs tests dans `tests/Unit/`. `Devis`/`Facture` prennent en plus un `DocumentNumeroGenerator` en constructeur (voir leur `.md` pour le câblage).
+
+**Incrément 17 (17/12/2026)** — **répartition d'une dépense entre plusieurs projets** : colonne `repartition` (JSON) sur `depense` (`DB_VERSION` → `1.6.0`), parts dans [Entity/Depense](src/Entity/Depense.md), `Depense::eclater()` utilisé par l'écran Projets, le solde (catégories), le rapport AG et l'export CSV ; saisie dans [DepenseScreen](src/Admin/DepenseScreen.md) ; ticket partagé depuis TKD Projets via [ProjetsApi](src/Integration/ProjetsApi.md). Version 0.5.0. Recettes non concernées (choix de l'utilisateur).

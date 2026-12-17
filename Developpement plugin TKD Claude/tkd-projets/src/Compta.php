@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Décisions de l'utilisateur :
  *  - budget visible du bureau seulement (droit « sp_compta_manager », vérifié par ProjetsApi) ;
- *  - seul le président (Projets → Réglages) valide une dépense de projet, qui entre directement en trésorerie.
+ *  - les membres du bureau ayant accès à la trésorerie saisissent une dépense de projet (avant le 17/12/2026 : le président seul), qui entre directement en trésorerie.
  */
 final class Compta {
 
@@ -38,10 +38,12 @@ final class Compta {
 		return (int) get_option( self::OPTION_PRESIDENT, 0 );
 	}
 
-	/** Le président peut valider une dépense de projet s'il est aussi du bureau. */
+	/**
+	 * Saisie d'une dépense de projet : les membres du bureau ayant accès à la
+	 * trésorerie (décision du 17/12/2026 ; avant, le président seul).
+	 */
 	public static function canValidateDepense(): bool {
-		$president = self::presidentId();
-		return $president > 0 && get_current_user_id() === $president && self::canViewBudget();
+		return self::canViewBudget();
 	}
 
 	/**

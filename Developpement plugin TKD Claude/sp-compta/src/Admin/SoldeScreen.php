@@ -78,7 +78,7 @@ final class SoldeScreen implements AdminScreen
         echo '<tr><th>Solde actuel</th><td><strong>' . esc_html(number_format($solde, 2)) . '</strong></td></tr>';
         echo '</tbody></table>';
 
-        $this->renderRepartition('Depenses par categorie', self::repartitionHierarchique($depenses, Categories::DEPENSE));
+        $this->renderRepartition('Depenses par categorie', self::repartitionHierarchique(Depense::eclater($depenses), Categories::DEPENSE));
         $this->renderRepartition('Recettes par categorie', self::repartitionHierarchique($recettes, Categories::RECETTE));
 
         $searchTerm = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';

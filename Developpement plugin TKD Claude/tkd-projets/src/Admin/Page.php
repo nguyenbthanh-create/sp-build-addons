@@ -123,7 +123,7 @@ final class Page {
 		echo '</tbody></table>';
 
 		echo '<h2>Président</h2>';
-		echo '<p>Seul le président propose et valide une dépense de projet (onglet Budget) ; elle entre alors directement dans la trésorerie, rattachée au projet.</p>';
+		echo '<p>Les membres du bureau ayant accès à la trésorerie saisissent les dépenses de projet (onglet Budget) ; elles entrent directement dans la trésorerie, rattachées au projet. Un ticket peut n\'être que partiellement pour le projet.</p>';
 		$current = Compta::presidentId();
 		echo '<p><label for="tkdp-president">Président : </label><select id="tkdp-president" name="president"><option value="0">— Personne —</option>';
 		foreach ( Access::proposedUsers() as $user ) {

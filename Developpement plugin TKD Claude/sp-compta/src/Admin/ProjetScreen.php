@@ -7,6 +7,7 @@ namespace SpCompta\Admin;
 use SpCompta\Accounting\Categories;
 use SpCompta\Accounting\ProjetBilan;
 use SpCompta\Capabilities;
+use SpCompta\Entity\Depense;
 use SpCompta\Entity\Exercice;
 use SpCompta\Entity\Projet;
 use SpCompta\Repository\BudgetLigneRepository;
@@ -172,7 +173,8 @@ final class ProjetScreen implements AdminScreen
     {
         $exerciceId = (int) $exercice->id();
         $projets = $this->repository->forExercice($exerciceId);
-        $depenses = $this->depenseRepository->forExercice($exerciceId);
+        // Dépenses réparties entre projets : chaque part compte pour son projet.
+        $depenses = Depense::eclater($this->depenseRepository->forExercice($exerciceId));
         $recettes = $this->recetteRepository->forExercice($exerciceId);
         $bilans = ProjetBilan::pourTous($projets, $depenses, $recettes);
         $repartition = ProjetBilan::repartition($depenses, $recettes);
@@ -308,7 +310,7 @@ final class ProjetScreen implements AdminScreen
     private function renderFiche(Projet $projet, Exercice $exercice): void
     {
         $exerciceId = (int) $exercice->id();
-        $depensesSaison = $this->depenseRepository->forExercice($exerciceId);
+        $depensesSaison = Depense::eclater($this->depenseRepository->forExercice($exerciceId));
         $recettesSaison = $this->recetteRepository->forExercice($exerciceId);
         $b = ProjetBilan::pour($projet, $depensesSaison, $recettesSaison);
         $retour = add_query_arg(['page' => self::SLUG, 'exercice_id' => $exerciceId], admin_url('admin.php'));
@@ -361,7 +363,7 @@ final class ProjetScreen implements AdminScreen
         $au = isset($_GET['au']) ? sanitize_text_field(wp_unslash($_GET['au'])) : (string) $projet->dateFin();
         $libres = array_values(array_filter(
             $this->lignes(
-                array_filter($depensesSaison, static fn ($d): bool => $d->projetId() === null),
+                array_filter($depensesSaison, static fn ($d): bool => $d->projetId() === null && !$d->estUnePart()),
                 array_filter($recettesSaison, static fn ($r): bool => $r->projetId() === null)
             ),
             static fn (array $l): bool => ($du === '' || $l['date'] >= $du) && ($au === '' || $l['date'] <= $au)
@@ -406,6 +408,7 @@ final class ProjetScreen implements AdminScreen
                 'libelle' => $d->categorie() !== '' ? Categories::libelleSousCategorie(Categories::DEPENSE, $d->categorie(), $d->sousCategorie()) : 'Non categorise',
                 'detail' => (string) $d->detail(),
                 'montant' => -$d->montant(),
+                'part_de' => $d->estUnePart() ? $d->montantTotal() : null,
             ];
         }
 
@@ -436,11 +439,17 @@ final class ProjetScreen implements AdminScreen
 
         foreach ($lignes as $l) {
             $nom = $prefixe . '_' . $l['type'] . 's[]';
-            echo '<tr><td><input type="checkbox" name="' . esc_attr($nom) . '" value="' . esc_attr((string) $l['id']) . '"></td>';
+            if (!empty($l['part_de'])) {
+                // Part d'une dépense répartie : elle se modifie sur la dépense elle-même.
+                $lien = add_query_arg(['page' => 'sp-compta-depenses', 'edit' => $l['id']], admin_url('admin.php'));
+                echo '<td><a href="' . esc_url($lien) . '" title="Dépense répartie : modifier la répartition">Répartie</a></td>';
+            } else {
+                echo '<td><input type="checkbox" name="' . esc_attr($nom) . '" value="' . esc_attr((string) $l['id']) . '"></td>';
+            }
             echo '<td>' . esc_html(self::dateFr($l['date'])) . '</td>';
             echo '<td>' . ($l['type'] === 'depense' ? 'Dépense' : 'Recette') . '</td>';
             echo '<td>' . esc_html($l['libelle']) . '</td>';
-            echo '<td>' . esc_html($l['detail']) . '</td>';
+            echo '<td>' . esc_html($l['detail']) . (!empty($l['part_de']) ? ' <em>(part d\'une dépense de ' . esc_html(self::euros((float) $l['part_de'], false)) . ')</em>' : '') . '</td>';
             echo '<td class="num ' . self::classeSigne($l['montant']) . '">' . esc_html(self::euros($l['montant'], true)) . '</td></tr>';
         }
 
