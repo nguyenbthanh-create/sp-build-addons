@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-18 — Cartes Ado-Adulte : poomsae inférieur tiré au sort (v1.34.0)
+
+Demande de l’utilisateur (schéma FFTDA) : en keup Ado-Adulte, le tirage donnait seulement le poomsae imposé du grade. On ajoute « Poomsae inférieur (tiré au sort) » parmi les Taegeuk déjà acquis plus petits que l’imposé (rien si aucun : 10e à 8e keup). Enfants et Poom visés inchangés. Aide « Ce qu’on tire » complétée. Banc local : 7e keup → imposé 2 + inférieur 1 ; 1er keup → imposé 8 + inférieur parmi 1 à 7.
+
 ## 2026-12-18 — Cartes : bouton « Repartir à zéro » (v1.33.0)
 
 Demande de l’utilisateur : la jauge « x cartes sues sur y » (gardée sur l’appareil, par grade visé ou par Dan) ne pouvait pas être remise à zéro. Bouton « ↺ Repartir à zéro » à côté de la jauge (keups et Ceintures noires), affiché dès qu’il y a une carte sue ou à revoir ; confirmation qui donne le grade et les nombres ; efface seulement les cartes de ce grade (ou de ce Dan). Une carte commune à plusieurs grades keup est remise à zéro partout. Testé sur le banc local (annuler ne change rien) et sur le site de test le 18/12/2026 (5e keup 4 → 0, localStorage remis). **Prod le 18/12/2026** (feu vert ; base d097db8, 5 fichiers relus identiques) : page des cartes en 1.33.0, sans erreur.
