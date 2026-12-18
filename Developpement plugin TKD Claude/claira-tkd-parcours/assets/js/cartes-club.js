@@ -144,7 +144,7 @@
 
 	/** Cartes du jeu : { id: 'M-B3', p, g, n, e, a, depart, etapes: [ [ texte, 1 position / 2 consigne / 0 ] ] }. */
 	var CARTES = D.cartes.map( function ( c ) {
-		return { id: c.p + '-' + c.g + c.n, p: c.p, g: c.g, n: c.n, e: c.e, a: c.a, depart: ( D.depart || {} )[ c.g ] || '', etapes: c.et };
+		return { id: c.p + '-' + c.g + c.n, p: c.p, g: c.g, n: c.n, e: c.e, a: c.a, depart: ( D.depart || {} )[ c.g ] || '', etapes: c.et, etapesA: c.etA };
 	} );
 	/* Palier F (1.22.0) : les 24 cartes de Kibon FFTDA du 1er Dan, telles quelles (data/kibon-dan.js), dès le 3e keup acquis (Enfant aussi depuis la 1.26.1). */
 	var KIBON = window.ClairaKibonDonnees, VERS = { s: 'B', i: 'J', m: 'M' };
@@ -162,6 +162,13 @@
 		var p = palierDe( cat, acquis );
 		return CARTES.filter( function ( c ) {
 			return c.p === p && ( g === 'BJ' ? c.g !== 'M' : c.g === g ) && c[ cat ] > 0 && c[ cat ] >= acquis;
+		} ).map( function ( c ) {
+			// 1.37.0 : version Ado-Adulte de la carte (etA), sinon la carte telle quelle.
+			if ( cat !== 'a' || ! c.etapesA ) { return c; }
+			var x = {};
+			Object.keys( c ).forEach( function ( k ) { x[ k ] = c[ k ]; } );
+			x.etapes = c.etapesA;
+			return x;
 		} );
 	}
 

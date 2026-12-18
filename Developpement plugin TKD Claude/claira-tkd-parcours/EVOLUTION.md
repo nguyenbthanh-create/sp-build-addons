@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-18 — Cartes bras débutant Ado-Adulte : deux techniques de plus (v1.37.0)
+
+Demande de l’utilisateur : la carte bras ou jambes du débutant Ado-Adulte était pauvre à côté de la nouvelle carte mixte. Cartes bras D-B1 à D-B6, version Ado-Adulte (`etA`) : 2 techniques de bras de plus, position changée avant chacune (3 bras en tout). Cartes jambes inchangées (choix de l’utilisateur : bras seulement). Les Enfants gardent les cartes d’origine. Les techniques ajoutées sont acquises au grade où la carte est tirable (D-B3, D-B5 : 8e keup visé). Banc local : Ado 8e → 6 cartes bras à 3 techniques ; Enfant 14e inchangé ; liste « Mes cartes possibles » à jour.
+
 ## 2026-12-18 — Cartes Ado-Adulte débutant : une carte mixte en plus (v1.36.0)
 
 Demande de l’utilisateur : en Ado-Adulte, du 10e au 8e keup visé (palier Débutant), le tirage était 1 carte bras ou jambes + le poomsae imposé. On ajoute 1 carte mixte (palier D, `tirageA`), tirée parmi 4 nouvelles cartes D-M1 à D-M4 (4 techniques de bras, 3 de jambes ; position changée avant chaque bras ; fin sur un bras) : D-M1/D-M2 dès le 10e keup acquis, D-M3/D-M4 dès le 9e (avec Momtong Maki, Eulgoul Maki, Nelyeu, Yop Tchagui). Enfants inchangés. À faire relire par l’entraîneur principal. Banc local : 10e/9e → mixte parmi D-M1, D-M2 ; 8e → parmi les 4 ; grande carte lisible (11 lignes). Site de test le 18/12/2026 : tirages Ado 9e, 8e, 7e et Enfant 14e conformes. **Prod le 18/12/2026** (feu vert, cartes pas encore relues par l’entraîneur ; base c26b80e, 3 fichiers relus identiques) : page en 1.36.0 sans erreur, mêmes tirages.
