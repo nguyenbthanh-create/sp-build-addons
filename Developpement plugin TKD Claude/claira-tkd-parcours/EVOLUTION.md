@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-18 — Cartes : bouton « Repartir à zéro » (v1.33.0)
+
+Demande de l’utilisateur : la jauge « x cartes sues sur y » (gardée sur l’appareil, par grade visé ou par Dan) ne pouvait pas être remise à zéro. Bouton « ↺ Repartir à zéro » à côté de la jauge (keups et Ceintures noires), affiché dès qu’il y a une carte sue ou à revoir ; confirmation qui donne le grade et les nombres ; efface seulement les cartes de ce grade (ou de ce Dan). Une carte commune à plusieurs grades keup est remise à zéro partout. Testé sur le banc local (annuler ne change rien).
+
 ## 2026-12-17 — Cartes : s’entraîner sur une carte depuis la liste (v1.32.0, test puis prod le 17/12/2026)
 
 Demande de l’utilisateur : dans « Toutes les cartes » (Kibon Dan) et « Mes cartes possibles » (keups), on ne pouvait que retourner les cartes. Chaque carte retournée a maintenant un bouton « ▶ M’entraîner » qui ouvre le même écran que l’épreuve du tirage (allers-retours, traductions au toucher, vidéo, Je la sais / À revoir). Le résultat compte dans la jauge et dans « À revoir », puis on revient à la liste sur la même carte (case « Cacher les enchaînements » gardée). Kibon : état de la carte (Sue / À revoir) affiché sur la carte ; dans la liste « À revoir », quand il ne reste rien, retour à l’accueil. `passage( main, revenir )` : avec `revenir`, épreuve unique sans tableau ni bilan. Testé sur un banc local (keup 5e, Kibon 1er Dan, mode caché, liste À revoir, tirage normal inchangé).

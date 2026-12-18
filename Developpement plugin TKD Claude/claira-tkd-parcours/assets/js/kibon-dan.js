@@ -297,7 +297,14 @@
 			} else {
 				app.appendChild( el( 'p', { class: 'claira-kibon-progres' }, [
 					el( 'span', { class: 'claira-kibon-jauge' }, [ el( 'span', { style: 'width:' + Math.round( 100 * sues / toutes.length ) + '%' } ) ] ),
-					el( 'span', { text: sues + ' carte' + ( sues > 1 ? 's' : '' ) + ' sue' + ( sues > 1 ? 's' : '' ) + ' sur ' + toutes.length } )
+					el( 'span', { text: sues + ' carte' + ( sues > 1 ? 's' : '' ) + ' sue' + ( sues > 1 ? 's' : '' ) + ' sur ' + toutes.length } ),
+					( sues || revoir.length ) ? el( 'button', { type: 'button', class: 'claira-kibon-zero', text: '↺ Repartir à zéro', onclick: function () {
+						// 1.33.0 (demande de l'utilisateur) : efface les « Je la sais / À revoir » de ce Dan seulement, sur cet appareil.
+						if ( ! window.confirm( 'Repartir à zéro ? Les résultats du ' + nomDan( dan ) + ' (' + sues + ' sue' + ( sues > 1 ? 's' : '' ) + ', ' + revoir.length + ' à revoir) seront effacés de cet appareil.' ) ) { return; }
+						toutes.forEach( function ( c ) { delete etats[ c.id ]; } );
+						sauver();
+						accueil();
+					} } ) : null
 				] ) );
 			}
 			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: 'Source : cartes de Kibon et tableau de synthèse de la CSDGE FFTDA (fftda.fr, réglementation). À partir de 60 ans, des aménagements sont prévus (coups de pied au niveau moyen, sautés remplacés au sol).' } ) );

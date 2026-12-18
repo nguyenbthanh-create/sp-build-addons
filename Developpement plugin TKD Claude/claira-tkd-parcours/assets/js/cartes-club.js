@@ -350,7 +350,14 @@
 			] ) );
 			app.appendChild( el( 'p', { class: 'claira-kibon-progres' }, [
 				el( 'span', { class: 'claira-kibon-jauge' }, [ el( 'span', { style: 'width:' + Math.round( 100 * sues / Math.max( 1, toutes.length ) ) + '%' } ) ] ),
-				el( 'span', { text: sues + ' carte' + ( sues > 1 ? 's' : '' ) + ' sue' + ( sues > 1 ? 's' : '' ) + ' sur ' + toutes.length } )
+				el( 'span', { text: sues + ' carte' + ( sues > 1 ? 's' : '' ) + ' sue' + ( sues > 1 ? 's' : '' ) + ' sur ' + toutes.length } ),
+				( sues || revoir.length ) ? el( 'button', { type: 'button', class: 'claira-kibon-zero', text: '↺ Repartir à zéro', onclick: function () {
+					// 1.33.0 (demande de l'utilisateur) : efface les « Je la sais / À revoir » de ce grade visé seulement, sur cet appareil.
+					if ( ! window.confirm( 'Repartir à zéro ? Les résultats du ' + nomKeup( vise ) + ' (' + sues + ' sue' + ( sues > 1 ? 's' : '' ) + ', ' + revoir.length + ' à revoir) seront effacés de cet appareil.' ) ) { return; }
+					toutes.forEach( function ( c ) { delete etats[ c.id ]; } );
+					sauver();
+					accueil();
+				} } ) : null
 			] ) );
 			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: p === 'K'
 				? 'Cartes de Kibon du 1er Dan de la FFTDA (fftda.fr, Réglementation) et poomsae de l’examen Dan correspondant, comme l’onglet « Ceintures noires ». Traductions écrites par le club. Entraînement libre : ce n’est pas le tirage officiel du passage.'
