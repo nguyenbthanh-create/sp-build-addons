@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-18 — Tirage : plus d’étape « C’est à moi » (v1.35.0)
+
+Demande de l’utilisateur (gagner deux clics) : keups et Kibon Dan, tirage automatique comme « Je tire mes cartes » : dès que les cartes sont retournées, le tableau des épreuves (« À faire ») s’affiche ; on touche une carte pour son détail. Sous les cartes, tant qu’aucune épreuve n’est faite : « 🎲 Nouveau tirage » (+ « Projeter ce tirage » pour l’admin et « Copier le lien du tirage » côté Dan) ou « 🔀 Remélanger » ; ensuite « Terminer le passage ». Pendant l’animation les cartes restent inertes. Le tirage ouvert par un lien partagé (#kibon=) garde son écran. Aide du Kibon : « 2. Une fois tirées : touche une carte « À faire » ». Banc local : keup et Dan, automatique et manuel.
+
 ## 2026-12-18 — Cartes Ado-Adulte : poomsae inférieur tiré au sort (v1.34.0)
 
 Demande de l’utilisateur (schéma FFTDA) : en keup Ado-Adulte, le tirage donnait seulement le poomsae imposé du grade. On ajoute « Poomsae inférieur (tiré au sort) » parmi les Taegeuk déjà acquis plus petits que l’imposé (rien si aucun : 10e à 8e keup). Enfants et Poom visés inchangés. Aide « Ce qu’on tire » complétée. Banc local : 7e keup → imposé 2 + inférieur 1 ; 1er keup → imposé 8 + inférieur parmi 1 à 7. Site de test le 18/12/2026 : 8e (imposé seul), 7e, 5e, 1er keup Ado conformes, Enfant 5e inchangé. **Prod le 18/12/2026** (feu vert ; base e31b0ba, 2 fichiers relus identiques) : page en 1.34.0 sans erreur, Ado 5e keup → imposé 4 + inférieur 1 à 3.

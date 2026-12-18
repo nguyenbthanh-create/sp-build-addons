@@ -248,7 +248,7 @@
 					'Tirage automatique : le hasard choisit les 6 cartes.',
 					'Couleurs : jaune = membres supérieurs, vert = membres inférieurs, bleu = mixte.'
 				] ),
-				bloc( '2. « C’est à moi » : les cartes une par une', [
+				bloc( '2. Une fois tirées : touche une carte « À faire »', [
 					'Bandeau blanc : la position de départ.',
 					'Lignes : à faire de haut en bas. En bleu les positions, en blanc les techniques, en pointillé une consigne.',
 					'Un mot oublié : touche la ligne pour voir sa traduction.'
@@ -337,7 +337,9 @@
 				compte.textContent = reste ? 'Touche 2 cartes dans chaque groupe : encore ' + reste + ' à tirer.' : 'Tes 6 cartes sont tirées, et voici tes poomsae !';
 				suite.hidden = reste > 0;
 				zonePoomsae.hidden = reste > 0;
-				if ( ! reste ) { apres( 700, function () { suite.scrollIntoView( { behavior: calme() ? 'auto' : 'smooth', block: 'center' } ); } ); }
+				suite.hidden = true;
+				// 1.35.0 (demande de l'utilisateur) : plus d'étape « C'est à moi », le tableau des épreuves (« À faire ») suit le tirage.
+				if ( ! reste ) { apres( 1400, function () { passage( main.s.concat( main.i, main.m, pm ), null, function () { return [ bouton( '🔀 Remélanger', tirage ) ]; } ); } ); }
 			}
 			ORDRE.forEach( function ( g ) {
 				var zone = el( 'div', { class: 'claira-kibon-eventail is-melange g-' + g } );
@@ -400,7 +402,10 @@
 					clearInterval( tic );
 					if ( c.g !== 'p' ) { num.textContent = String( c.n ); }
 					apres( 180, ouvrir );
-					if ( k === tout.length - 1 ) { apres( 900, function () { compte.textContent = 'Tes cartes et tes poomsae sont tirés !'; suite.hidden = false; } ); }
+					// 1.35.0 (demande de l'utilisateur) : plus d'étape « C'est à moi », le tableau des épreuves (« À faire ») suit le tirage.
+					if ( k === tout.length - 1 ) { apres( 900, function () { passage( tout, null, function () {
+						return [ bouton( '🎲 Nouveau tirage', tirageAuto ), options.admin ? bouton( '📽 Projeter ce tirage', function () { projeter( main ); } ) : null, boutonLien( main ) ];
+					} ); } ); }
 				} );
 			} );
 			suite.appendChild( bouton( '▶ C’est à moi', function () { passage( tout ); }, true ) );
@@ -425,7 +430,7 @@
 		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
 		   qu'il veut. Tableau des épreuves → une épreuve (4 allers-retours ; 1 exécution pour un poomsae) → retour au tableau.
 		   1.32.0 : passage( [ carte ], revenir ) = s'entraîner sur une seule carte depuis « Toutes les cartes », puis revenir() à la liste. */
-		function passage( main, revenir ) {
+		function passage( main, revenir, extras ) {
 			var res = main.map( function () { return null; } ), debut = Date.now();
 			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
 			function tableau() {
@@ -445,6 +450,7 @@
 				} );
 				app.appendChild( zone );
 				if ( f ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( 'Terminer le passage', fin ) ] ) ); }
+				else if ( extras ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, extras() ) ); }
 				enHaut();
 			}
 			function montrer( j ) {

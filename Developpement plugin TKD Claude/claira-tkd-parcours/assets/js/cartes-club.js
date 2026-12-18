@@ -390,7 +390,9 @@
 				var reste = total - main.length;
 				compte.textContent = reste ? 'Touche tes cartes : encore ' + reste + ' à tirer.' : 'Tes cartes sont tirées !';
 				suite.hidden = reste > 0;
-				if ( ! reste ) { apres( 700, function () { suite.scrollIntoView( { behavior: calme() ? 'auto' : 'smooth', block: 'center' } ); } ); }
+				suite.hidden = true;
+				// 1.35.0 (demande de l'utilisateur) : plus d'étape « C'est à moi », le tableau des épreuves (« À faire ») suit le tirage.
+				if ( ! reste ) { apres( 1100, function () { passage( main, null, function () { return [ bouton( '🔀 Remélanger', tirage ) ]; } ); } ); }
 			}
 			prog.forEach( function ( x ) {
 				var g = x[ 0 ], besoin = Math.min( x[ 1 ], x[ 2 ].length ), pris = 0;
@@ -444,7 +446,10 @@
 				if ( ! roulette ) { b.addEventListener( 'click', ouvrir ); return; }
 				b.classList.add( 'is-roulette' );
 				apres( 900 + 450 * k, ouvrir );
-				if ( k === main.length - 1 ) { apres( 1800 + 450 * k, function () { compte.textContent = 'Tes cartes sont tirées !'; suite.hidden = false; } ); }
+				// 1.35.0 (demande de l'utilisateur) : plus d'étape « C'est à moi », le tableau des épreuves (« À faire ») suit le tirage.
+				if ( k === main.length - 1 ) { apres( 1800 + 450 * k, function () { passage( main, null, function () {
+					return [ bouton( '🎲 Nouveau tirage', function () { montrerMain( tirer( programme( cat, vise ) ), true ); } ) ];
+				} ); } ); }
 			} );
 			suite.appendChild( bouton( '▶ C’est à moi', function () { passage( main ); }, true ) );
 			suite.appendChild( bouton( '🎲 Nouveau tirage', function () { montrerMain( tirer( programme( cat, vise ) ), true ); } ) );
@@ -454,7 +459,7 @@
 
 		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
 		   qu'il veut. Tableau des épreuves → une carte (allers-retours ; 1 exécution pour un poomsae) → retour au tableau. */
-		function passage( main, revenir ) {
+		function passage( main, revenir, extras ) {
 			var res = main.map( function () { return null; } );
 			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
 			function tableau() {
@@ -474,6 +479,7 @@
 				} );
 				app.appendChild( zone );
 				if ( f ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( 'Terminer le passage', fin ) ] ) ); }
+				else if ( extras ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, extras() ) ); }
 				enHaut();
 			}
 			function montrer( j ) {
