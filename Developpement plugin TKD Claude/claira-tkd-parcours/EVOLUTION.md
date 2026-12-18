@@ -2,7 +2,7 @@
 
 ## 2026-12-18 — Cartes Ado-Adulte : poomsae inférieur tiré au sort (v1.34.0)
 
-Demande de l’utilisateur (schéma FFTDA) : en keup Ado-Adulte, le tirage donnait seulement le poomsae imposé du grade. On ajoute « Poomsae inférieur (tiré au sort) » parmi les Taegeuk déjà acquis plus petits que l’imposé (rien si aucun : 10e à 8e keup). Enfants et Poom visés inchangés. Aide « Ce qu’on tire » complétée. Banc local : 7e keup → imposé 2 + inférieur 1 ; 1er keup → imposé 8 + inférieur parmi 1 à 7.
+Demande de l’utilisateur (schéma FFTDA) : en keup Ado-Adulte, le tirage donnait seulement le poomsae imposé du grade. On ajoute « Poomsae inférieur (tiré au sort) » parmi les Taegeuk déjà acquis plus petits que l’imposé (rien si aucun : 10e à 8e keup). Enfants et Poom visés inchangés. Aide « Ce qu’on tire » complétée. Banc local : 7e keup → imposé 2 + inférieur 1 ; 1er keup → imposé 8 + inférieur parmi 1 à 7. Site de test le 18/12/2026 : 8e (imposé seul), 7e, 5e, 1er keup Ado conformes, Enfant 5e inchangé. **Prod le 18/12/2026** (feu vert ; base e31b0ba, 2 fichiers relus identiques) : page en 1.34.0 sans erreur, Ado 5e keup → imposé 4 + inférieur 1 à 3.
 
 ## 2026-12-18 — Cartes : bouton « Repartir à zéro » (v1.33.0)
 
