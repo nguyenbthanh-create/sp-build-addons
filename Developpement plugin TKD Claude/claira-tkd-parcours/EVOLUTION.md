@@ -2,7 +2,7 @@
 
 ## 2026-12-18 — Cartes bras débutant Ado-Adulte : deux techniques de plus (v1.37.0)
 
-Demande de l’utilisateur : la carte bras ou jambes du débutant Ado-Adulte était pauvre à côté de la nouvelle carte mixte. Cartes bras D-B1 à D-B6, version Ado-Adulte (`etA`) : 2 techniques de bras de plus, position changée avant chacune (3 bras en tout). Cartes jambes inchangées (choix de l’utilisateur : bras seulement). Les Enfants gardent les cartes d’origine. Les techniques ajoutées sont acquises au grade où la carte est tirable (D-B3, D-B5 : 8e keup visé). Banc local : Ado 8e → 6 cartes bras à 3 techniques ; Enfant 14e inchangé ; liste « Mes cartes possibles » à jour.
+Demande de l’utilisateur : la carte bras ou jambes du débutant Ado-Adulte était pauvre à côté de la nouvelle carte mixte. Cartes bras D-B1 à D-B6, version Ado-Adulte (`etA`) : 2 techniques de bras de plus, position changée avant chacune (3 bras en tout). Cartes jambes inchangées (choix de l’utilisateur : bras seulement). Les Enfants gardent les cartes d’origine. Les techniques ajoutées sont acquises au grade où la carte est tirable (D-B3, D-B5 : 8e keup visé). Banc local : Ado 8e → 6 cartes bras à 3 techniques ; Enfant 14e inchangé ; liste « Mes cartes possibles » à jour. Site de test le 18/12/2026 : Ado 9e → D-B1, B2, B4, B6 à 3 bras ; 8e → les 6 ; Enfant 14e inchangé. **Prod le 18/12/2026** (feu vert ; base 533ace7, 3 fichiers relus identiques) : page en 1.37.0 sans erreur, mêmes résultats.
 
 ## 2026-12-18 — Cartes Ado-Adulte débutant : une carte mixte en plus (v1.36.0)
 
