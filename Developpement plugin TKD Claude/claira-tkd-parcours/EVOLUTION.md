@@ -2,7 +2,7 @@
 
 ## 2026-12-18 — Cartes : bouton « Repartir à zéro » (v1.33.0)
 
-Demande de l’utilisateur : la jauge « x cartes sues sur y » (gardée sur l’appareil, par grade visé ou par Dan) ne pouvait pas être remise à zéro. Bouton « ↺ Repartir à zéro » à côté de la jauge (keups et Ceintures noires), affiché dès qu’il y a une carte sue ou à revoir ; confirmation qui donne le grade et les nombres ; efface seulement les cartes de ce grade (ou de ce Dan). Une carte commune à plusieurs grades keup est remise à zéro partout. Testé sur le banc local (annuler ne change rien).
+Demande de l’utilisateur : la jauge « x cartes sues sur y » (gardée sur l’appareil, par grade visé ou par Dan) ne pouvait pas être remise à zéro. Bouton « ↺ Repartir à zéro » à côté de la jauge (keups et Ceintures noires), affiché dès qu’il y a une carte sue ou à revoir ; confirmation qui donne le grade et les nombres ; efface seulement les cartes de ce grade (ou de ce Dan). Une carte commune à plusieurs grades keup est remise à zéro partout. Testé sur le banc local (annuler ne change rien) et sur le site de test le 18/12/2026 (5e keup 4 → 0, localStorage remis). **Prod le 18/12/2026** (feu vert ; base d097db8, 5 fichiers relus identiques) : page des cartes en 1.33.0, sans erreur.
 
 ## 2026-12-17 — Cartes : s’entraîner sur une carte depuis la liste (v1.32.0, test puis prod le 17/12/2026)
 
