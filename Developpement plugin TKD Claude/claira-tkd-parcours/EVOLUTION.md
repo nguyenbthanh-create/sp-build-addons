@@ -1,5 +1,9 @@
 # Evolution log
 
+## 2026-12-18 — Cartes Ado-Adulte débutant : une carte mixte en plus (v1.36.0)
+
+Demande de l’utilisateur : en Ado-Adulte, du 10e au 8e keup visé (palier Débutant), le tirage était 1 carte bras ou jambes + le poomsae imposé. On ajoute 1 carte mixte (palier D, `tirageA`), tirée parmi 4 nouvelles cartes D-M1 à D-M4 (4 techniques de bras, 3 de jambes ; position changée avant chaque bras ; fin sur un bras) : D-M1/D-M2 dès le 10e keup acquis, D-M3/D-M4 dès le 9e (avec Momtong Maki, Eulgoul Maki, Nelyeu, Yop Tchagui). Enfants inchangés. À faire relire par l’entraîneur principal. Banc local : 10e/9e → mixte parmi D-M1, D-M2 ; 8e → parmi les 4 ; grande carte lisible (11 lignes).
+
 ## 2026-12-18 — Tirage : plus d’étape « C’est à moi » (v1.35.0)
 
 Demande de l’utilisateur (gagner deux clics) : keups et Kibon Dan, tirage automatique comme « Je tire mes cartes » : dès que les cartes sont retournées, le tableau des épreuves (« À faire ») s’affiche ; on touche une carte pour son détail. Sous les cartes, tant qu’aucune épreuve n’est faite : « 🎲 Nouveau tirage » (+ « Projeter ce tirage » pour l’admin et « Copier le lien du tirage » côté Dan) ou « 🔀 Remélanger » ; ensuite « Terminer le passage ». Pendant l’animation les cartes restent inertes. Le tirage ouvert par un lien partagé (#kibon=) garde son écran. Aide du Kibon : « 2. Une fois tirées : touche une carte « À faire » ». Banc local : keup et Dan, automatique et manuel. Site de test le 18/12/2026 : keup 8 cartes « À faire » + Nouveau tirage, détail ouvert ; Dan 9 cartes + Nouveau tirage + Copier le lien (localStorage remis). **Prod le 18/12/2026** (feu vert donné d’avance « en prod directement après le test » ; base 921ced3, 3 fichiers relus identiques) : page en 1.35.0 sans erreur, tirage automatique keup → cartes « À faire » directement (localStorage remis).
