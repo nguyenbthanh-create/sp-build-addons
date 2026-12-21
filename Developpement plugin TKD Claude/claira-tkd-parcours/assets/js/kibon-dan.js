@@ -516,7 +516,10 @@
 						var vp = ( videos.poomsae || {} )[ p.cle ];
 						app.appendChild( vp ? voirVideo( vp, POOMSAE[ p.cle ] ) : el( 'p', { class: 'claira-qcm-info', text: 'Pas encore de vidéo de ce poomsae dans la vidéothèque.' } ) );
 					}
-				} else if ( ! uneFois( c ) ) {
+				} else if ( uneFois( c ) ) {
+					// 1.39.0 : vidéo de la carte du module C (TKD Parcours → Vidéos des techniques, « vidéo d'une carte »).
+					if ( ( videos.cartes || {} )[ c.id ] ) { app.appendChild( voirVideo( videos.cartes[ c.id ], lecture( c ) ) ); }
+				} else {
 					if ( L ) { rendreTouchable( grande, c ); }
 					if ( ( videos.kibon || {} )[ c.id ] ) { app.appendChild( voirVideo( videos.kibon[ c.id ], 'Kibon ' + nomDan( c.dan ) + ', ' + D.groupes[ c.g ] + ', carte ' + c.n, '▶ Voir l’enchaînement' ) ); }
 				}
@@ -601,7 +604,7 @@
 			} );
 			app.appendChild( choix );
 			function finC() { return [ bouton( '← Hanbon et Hosinsul', moduleC ) ]; }
-			function etat( c ) { return etats[ c.id ] === 1 ? ' ✔' : ( etats[ c.id ] === 0 ? ' ↻' : '' ); }
+			function etat( c ) { return ( ( videos.cartes || {} )[ c.id ] ? ' 🎬' : '' ) + ( etats[ c.id ] === 1 ? ' ✔' : ( etats[ c.id ] === 0 ? ' ↻' : '' ) ); }
 			function ligne( c ) {
 				return el( 'li', {}, [ el( 'button', { type: 'button', class: 'claira-kibon-lien', text: ( c.g === 'k' ? 'Contre ' + c.n + ' : ' + c.titre : c.n + '. ' + c.attaque ) + etat( c ), onclick: function () { passage( [ c ], moduleC ); } } ) ] );
 			}

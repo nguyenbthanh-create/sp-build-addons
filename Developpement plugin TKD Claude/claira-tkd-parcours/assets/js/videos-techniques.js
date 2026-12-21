@@ -184,6 +184,17 @@
 				if ( opts.length ) { l.push( [ 'Kibon FFTDA – ' + nomDan( d ) + ( d === 1 ? ' (aussi dans les cartes du club, dès le 3e keup)' : '' ), opts ] ); }
 			} );
 		}
+		// 1.39.0 : module C (data/kibon-dan.js) ; une attaque du Hosinsul garde sa vidéo quand le jury la demande à un Dan supérieur.
+		var O = window.ClairaOppositionDonnees;
+		if ( O ) {
+			l.push( [ 'Hanbon kyorugi (tous les Dan)', O.hanbon.contres.map( function ( x, k ) {
+				return [ 'K' + ( k + 1 ), 'Hanbon kyorugi – contre ' + ( k + 1 ) + ' : ' + x[ 0 ] + ' (sur ' + O.hanbon.attaque + ')' ];
+			} ) ] );
+			[ 1, 2, 3, 4, 5 ].forEach( function ( d ) {
+				var h = O.hosinsul[ d ];
+				if ( h ) { l.push( [ 'Hosinsul – ' + nomDan( d ), h.attaques.map( function ( a, k ) { return [ 'H' + d + '-' + ( k + 1 ), 'Hosinsul ' + nomDan( d ) + ' – ' + ( k + 1 ) + '. ' + a ]; } ) ] ); }
+			} );
+		}
 		return l;
 	}
 

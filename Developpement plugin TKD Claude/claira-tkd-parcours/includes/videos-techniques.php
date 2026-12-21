@@ -30,10 +30,13 @@ function claira_tkd_vtech_option( $quoi ) {
 	return 'carte' === $quoi ? CLAIRA_TKD_VCARTES_OPTION : CLAIRA_TKD_VTECH_OPTION;
 }
 
-/** Clé d'une carte : « D-B1 », « M-J4 », « R-M10 » (club) ou « 1s3 » … « 5m8 » (Kibon FFTDA) ; '' si invalide. */
+/**
+ * Clé d'une carte : « D-B1 », « M-J4 », « R-M10 » (club), « 1s3 » … « 5m8 » (Kibon FFTDA) ; '' si invalide.
+ * 1.39.0 : module C, « K1 » … « K6 » (contres du Hanbon kyorugi) et « H1-1 » … « H5-5 » (attaques du Hosinsul, Dan-numéro).
+ */
 function claira_tkd_vtech_cle_carte( $cle ) {
 	$cle = trim( (string) $cle );
-	return preg_match( '/^(?:[DMR]-[BJM]\d{1,2}|[1-5][sim][1-8])$/', $cle ) ? $cle : '';
+	return preg_match( '/^(?:[DMR]-[BJM]\d{1,2}|[1-5][sim][1-8]|K[1-6]|H[1-5]-[1-5])$/', $cle ) ? $cle : '';
 }
 
 /** Vidéos enregistrées encore valables (fichier présent ou lien reconnu). */
