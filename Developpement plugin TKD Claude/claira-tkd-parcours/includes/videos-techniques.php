@@ -264,7 +264,7 @@ function claira_tkd_vtech_render_admin_page() {
 		<?php if ( isset( $_GET['vtech_msg'] ) && 'supprimee' === $_GET['vtech_msg'] ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Vidéo supprimée.', 'claira-tkd-parcours' ); ?></p></div>
 		<?php endif; ?>
-		<p style="max-width:760px;"><?php esc_html_e( 'Une vidéo pour une technique (affichée quand on touche la technique sur les cartes) ou pour une carte entière, c’est-à-dire l’enchaînement (affichée sous la carte pendant le passage). Cartes du club et cartes de Kibon FFTDA du 1er au 5e Dan.', 'claira-tkd-parcours' ); ?></p>
+		<p style="max-width:760px;"><?php esc_html_e( 'Une vidéo pour une technique (affichée quand on touche la technique sur les cartes) ou pour une carte entière, c’est-à-dire l’enchaînement (affichée sous la carte pendant le passage). Cartes du club, cartes de Kibon FFTDA du 1er au 5e Dan, et cartes du module C (Hanbon kyorugi, Hosinsul).', 'claira-tkd-parcours' ); ?></p>
 		<p style="max-width:760px;"><?php esc_html_e( 'Au choix : un fichier, que ton navigateur réduit avant l’envoi (720p, sans le son, 30 secondes au plus ; la vidéo d’origine reste sur ton appareil), ou un lien YouTube / Vimeo.', 'claira-tkd-parcours' ); ?></p>
 		<p style="max-width:760px;"><em><?php esc_html_e( 'Enfants filmés : il faut l’autorisation des parents.', 'claira-tkd-parcours' ); ?></em></p>
 
