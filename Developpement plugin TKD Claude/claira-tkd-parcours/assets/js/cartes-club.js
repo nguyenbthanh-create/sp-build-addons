@@ -1,7 +1,7 @@
 /**
  * Claira TKD Parcours : cartes de révision des keups (jeu du club, 1.19.0 ; lien de l'application 1.19.1).
  * Le candidat choisit sa catégorie et son grade visé, puis tire ses cartes parmi les grades déjà acquis :
- * Débutant 1 carte (bras ou jambes) ; Milieu 1 bras, 1 jambes, 1 mixte, 1 poomsae ; Rouges 2 + 2 + 2 et 1 poomsae.
+ * Débutant, Milieu, Rouges (1.40.0) : 2 bras, 2 jambes, 1 mixte (sans Joutchoum Seugui) et le poomsae imposé (Ado-Adulte : + 1 poomsae tiré).
  * Ado-Adulte dès le 3e keup acquis (1.22.0) : cartes de Kibon FFTDA du 1er Dan, 2 + 2 + 2, et 1 poomsae du club.
  * Chaque carte part de Tchoumbi Seugui (Kyorugui Tchoumbi Seugui pour les jambes), comme les cartes FFTDA.
  * Shortcode [claira_cartes_club]. Données : data/cartes-club.js. Tout reste dans le navigateur : rien n'est envoyé au site.
@@ -157,11 +157,17 @@
 		} );
 	}
 
+	/** 1.40.0 (demande de l'utilisateur) : les enchaînements mixtes du club ne passent jamais par Joutchoum Seugui
+	    (cartes FFTDA jamais modifiées ; cartes bras en Joutchoum toujours tirables). */
+	function sansCavalier( c, g ) {
+		return g === 'M' && c.p !== 'F' && ( c.etapes || [] ).some( function ( e ) { return /^Joutchoum Seugui$/i.test( e[ 0 ] ); } );
+	}
+
 	/** Cartes tirables : palier du candidat, toutes les techniques acquises. */
 	function tirables( cat, acquis, g ) {
 		var p = palierDe( cat, acquis );
 		return CARTES.filter( function ( c ) {
-			return c.p === p && ( g === 'BJ' ? c.g !== 'M' : c.g === g ) && c[ cat ] > 0 && c[ cat ] >= acquis;
+			return c.p === p && ( g === 'BJ' ? c.g !== 'M' : c.g === g ) && c[ cat ] > 0 && c[ cat ] >= acquis && ! sansCavalier( c, g );
 		} ).map( function ( c ) {
 			// 1.37.0 : version Ado-Adulte de la carte (etA), sinon la carte telle quelle.
 			if ( cat !== 'a' || ! c.etapesA ) { return c; }
@@ -191,8 +197,11 @@
 		if ( vise <= 0 ) { return programmePoom( -vise ); }
 		var acquis = base( cat, vise ) + 1, p = palierDe( cat, acquis ), l = [];
 		if ( ! p ) { return l; }
-		var tir = ( cat === 'a' && D.paliers[ p ].tirageA ) || D.paliers[ p ].tirage; // tirageA : Ado-Adulte (1.36.0)
-		Object.keys( tir ).forEach( function ( g ) { l.push( [ g, tir[ g ], tirables( cat, acquis, g ) ] ); } );
+		var tir = ( cat === 'a' && D.paliers[ p ].tirageA ) || D.paliers[ p ].tirage; // tirageA : Ado-Adulte (1.36.0, plus utilisé depuis la 1.40.0)
+		Object.keys( tir ).forEach( function ( g ) {
+			var t = tirables( cat, acquis, g );
+			if ( t.length ) { l.push( [ g, tir[ g ], t ] ); } // aucun éventail vide (ex. : pas encore de carte mixte au tout premier grade)
+		} );
 		// 1.27.0 (demande de l'utilisateur) : le poomsae du grade visé est imposé (le plus avancé de ceux qu'on doit savoir en
 		// portant le grade actuel ; Ado-Adulte : 10 − grade actuel), plus de tirage parmi les anciens.
 		if ( D.paliers[ p ].poomsae ) {
@@ -324,7 +333,7 @@
 				[ 'Tirage automatique', 'le hasard choisit pour toi.' ],
 				[ 'Chaque carte', 'se fait en ' + D.allersRetours + ' allers-retours (4 pour les cartes FFTDA, comme à l’examen Dan). Les positions sont en bleu.' ],
 				L ? [ 'Un mot oublié', 'quand la carte est affichée en grand, touche la ligne pour voir sa traduction.' ] : null,
-				[ 'Ce qu’on tire', 'Débutant : 1 carte, bras ou jambes, et le poomsae du grade visé (imposé) ; Ado, Adulte : en plus 1 carte mixte (4 bras, 3 jambes). Milieu : 1 bras, 1 jambes, 1 mixte et le poomsae du grade visé (imposé). Rouges : 2 bras, 2 jambes, 2 mixtes et le poomsae imposé. À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et le poomsae imposé. Ado, Adulte : en plus du poomsae imposé, un poomsae inférieur déjà appris est tiré au sort. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan.' ],
+				[ 'Ce qu’on tire', 'Jusqu’au 4e keup acquis : 5 cartes, 2 bras, 2 jambes et 1 mixte (un enchaînement position-bras-pied-position-bras, jamais en Joutchoum Seugui), puis le poomsae du grade visé (imposé). À partir du 3e keup acquis : les cartes de Kibon FFTDA du 1er Dan (2 bras, 2 jambes, 2 mixtes) et le poomsae imposé. Ado, Adulte : en plus du poomsae imposé, un poomsae inférieur déjà appris est tiré au sort. Enfant, Il, Y ou Sam Poom visé : les mêmes cartes FFTDA, et les poomsae de l’examen du 1er, 2e ou 3e Dan. Au passage, les cartes sont notées ensemble (« Kibon ») et les poomsae à part.' ],
 				[ 'Chaque carte commence', 'en Tchoumbi Seugui (position de préparation), ou en Kyorugui Tchoumbi Seugui (garde de combat) pour les jambes, comme les cartes de la FFTDA.' ],
 				[ 'Tes résultats', 'restent sur cet appareil : le club ne les voit pas.' ]
 			];
@@ -347,9 +356,16 @@
 			if ( base( cat, vise ) !== vise ) { app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Premier passage : les cartes reprennent le tirage du ' + nomKeup( base( cat, vise ) ) + '.' } ) ); }
 
 			var prog = programme( cat, vise ), p = vise <= 0 ? 'K' : palierDe( cat, base( cat, vise ) + 1 ), nb = {};
-			prog.forEach( function ( x ) { nb[ x[ 0 ] ] = ( nb[ x[ 0 ] ] || 0 ) + x[ 1 ]; } );
+			// 1.40.0 (demande de l'utilisateur) : le nombre de cartes ne compte que bras, jambes et mixtes ; les poomsae à part.
+			var nbCartes = 0, nbPoom = 0;
+			prog.forEach( function ( x ) {
+				var n = Math.min( x[ 1 ], x[ 2 ].length );
+				if ( x[ 0 ] === 'P' ) { nbPoom += n; return; }
+				nb[ x[ 0 ] ] = ( nb[ x[ 0 ] ] || 0 ) + n; nbCartes += n;
+			} );
 			app.appendChild( el( 'p', {}, [ el( 'b', { text: 'Palier ' + D.paliers[ p ].nom + ' : ' } ),
-				Object.keys( nb ).map( function ( g ) { return nb[ g ] + ' ' + COURT[ g ].toLowerCase() + ( nb[ g ] > 1 && g === 'M' ? 's' : '' ); } ).join( ', ' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
+				nbCartes + ' carte' + ( nbCartes > 1 ? 's' : '' ) + ' (' + Object.keys( nb ).map( function ( g ) { return nb[ g ] + ' ' + COURT[ g ].toLowerCase() + ( nb[ g ] > 1 && g === 'M' ? 's' : '' ); } ).join( ', ' ) + ')'
+				+ ( nbPoom ? ' et ' + nbPoom + ' poomsae' : '' ) + '. Le programme du ' + nomKeup( vise ) + ' est demandé en entier en plus.' ] ) );
 			app.appendChild( aide() );
 			var toutes = [];
 			prog.forEach( function ( x ) { toutes = toutes.concat( x[ 2 ] ); } );
