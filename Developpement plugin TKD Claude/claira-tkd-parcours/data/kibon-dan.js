@@ -177,3 +177,40 @@ window.ClairaKibonDonnees = {
     }
   }
 };
+
+/*
+ * Module C de l'examen Dan FFTDA (1.38.0, 21/12/2026) : Hanbon kyorugi et Hosinsul.
+ * Sources : « Conditions de délivrance des Dan et grades équivalents » de la CSDGE (règlement amendé le
+ * 21/11/2024) et tableau de synthèse « Examens de Dan » (mise à jour 19/09/2025), fftda.fr > La CSDGE >
+ * La réglementation. Relevé du 21/12/2026.
+ * La FFTDA ne publie pas de cartes pour ce module : seules les attaques sont codifiées, les ripostes sont
+ * libres. Rien n'est inventé ici : textes du règlement, orthographe harmonisée (« Bandal tachgui » → tchagui).
+ * Points : ceux du tableau de synthèse (Hanbon 20, Kyorugi 30, Hosinsul 20) ; le règlement donne encore
+ * 30 / 20 au 1er Dan pour Hanbon / Kyorugi.
+ */
+window.ClairaOppositionDonnees = {
+  maj: '2026-12-21',
+  hanbon: {
+    attaque: 'EULGOUL JILEUGUI',
+    attaqueFr: 'coup de poing au visage',
+    contres: [
+      [ 'Membre supérieur', 'Au moins une technique de membre supérieur (mains, poings, coudes…)' ],
+      [ 'Membre supérieur', 'Au moins une technique de membre supérieur (mains, poings, coudes…)' ],
+      [ 'Coup de pied au sol', 'Au moins une technique de coup de pied au sol' ],
+      [ 'Coup de pied au sol', 'Au moins une technique de coup de pied au sol' ],
+      [ 'Coup de pied sauté', 'Une technique de coup de pied sauté' ],
+      [ 'Coup de pied sauté', 'Une technique de coup de pied sauté' ]
+    ],
+    criteres: 'Originalité, difficulté et réalisme, précision des techniques et concentration, maîtrise, équilibre et efficacité, vitesse de réaction et d’exécution.',
+    seniors: 'À partir de 60 ans, les coups de pied sautés peuvent être remplacés par des coups de pied au sol.'
+  },
+  hosinsul: {
+    1: { attaques: [ 'Saisie du poignet direct', 'Saisie du poignet croisé', 'Saisie des deux poignets', 'Saisie d’un poignet à deux mains', 'Saisie des deux poignets par derrière' ], rappel: 0 },
+    2: { attaques: [ 'Saisie du revers du col à une main, de face (bras semi-fléchi)', 'Double saisie du col de face' ], rappel: 3 },
+    3: { attaques: [ 'Bandal tchagui niveau ventre', 'Ap tchagui ventre, suivi d’un coup de poing au visage', 'Saisie du col ou de la manche, coup de poing (crochet) au visage' ], rappel: 2 },
+    4: { attaques: [ 'Étranglement à deux mains de face', 'Ceinturage de face, deux bras libres', 'Ceinturage arrière, bras pris' ], rappel: 2 },
+    5: { attaques: [ 'Étranglement', 'Ceinturage de face, bras non pris', 'Saisie de la ceinture' ], consigne: 'Dégagement en utilisant les points vitaux', rappel: 2 }
+  },
+  hosinsulCriteres: 'Maîtrise des techniques contrôlées, stabilité et équilibre, réalisme et efficacité, concentration et détermination.',
+  binomes: 'Les binômes sont constitués par le jury, si possible de même sexe et de même corpulence.'
+};

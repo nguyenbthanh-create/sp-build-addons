@@ -182,3 +182,12 @@
 /* 1.33.0 : « Repartir à zéro » à côté de la jauge. */
 .claira-kibon-progres .claira-kibon-zero { margin-left: 10px; padding: 2px 10px; border: 1px solid #ccc; border-radius: 999px; background: #fff; color: #555; font-size: .85em; cursor: pointer; }
 .claira-kibon-progres .claira-kibon-zero:hover { border-color: #D4000F; color: #D4000F; }
+
+/* Module C (1.38.0) : Hanbon kyorugi (violet) et Hosinsul (orange). */
+.claira-kibon .g-k, .claira-kibon-projection .g-k { --kb: #8e5cc8; --kb-encre: #fff; }
+.claira-kibon .g-h, .claira-kibon-projection .g-h { --kb: #ef7d22; --kb-encre: #1f1206; }
+.claira-kibon-liste-c { margin: 6px 0 10px 1.4em; padding: 0; }
+.claira-kibon-liste-c li { margin: 4px 0; }
+.claira-kibon .claira-kibon-lien { background: none; border: 0; padding: 2px 0; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: #bbb; cursor: pointer; text-transform: none; letter-spacing: normal; box-shadow: none; }
+.claira-kibon-plus { margin: 0 0 10px; }
+.claira-kibon-plus summary { cursor: pointer; color: #555; }

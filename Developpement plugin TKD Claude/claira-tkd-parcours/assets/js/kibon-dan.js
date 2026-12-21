@@ -10,7 +10,10 @@
 	var D = window.ClairaKibonDonnees;
 	var L = window.ClairaKibonLexique || null; // lexique (1.16.0) : facultatif
 	var ORDRE = [ 's', 'i', 'm' ];
-	var COURT = { s: 'Membres supérieurs', i: 'Membres inférieurs', m: 'Mixte', p: 'Poomsae' };
+	var COURT = { s: 'Membres supérieurs', i: 'Membres inférieurs', m: 'Mixte', p: 'Poomsae', k: 'Hanbon kyorugi', h: 'Hosinsul' };
+	// Module C (1.38.0) : data/kibon-dan.js, window.ClairaOppositionDonnees. Une exécution par carte, faite dans l'ordre.
+	var OPP = window.ClairaOppositionDonnees || null;
+	function uneFois( c ) { return c.g === 'p' || c.g === 'k' || c.g === 'h'; }
 	var PAR_GROUPE = 2, ALLERS_RETOURS = 4;
 	var CLE = 'claira-kibon';
 
@@ -58,7 +61,45 @@
 		return l;
 	}
 
+	/* ---- Module C : Hanbon kyorugi (id K1 à K6, commun à tous les Dan) et Hosinsul (id H2-1 = 2e Dan, attaque 1) ---- */
+	function cartesHanbon() {
+		return OPP.hanbon.contres.map( function ( x, k ) { return { id: 'K' + ( k + 1 ), g: 'k', n: k + 1, titre: x[ 0 ], detail: x[ 1 ] }; } );
+	}
+	function cartesHosinsul( dan ) {
+		var h = OPP.hosinsul[ dan ];
+		return h.attaques.map( function ( a, k ) { return { id: 'H' + dan + '-' + ( k + 1 ), g: 'h', dan: dan, n: k + 1, attaque: a, consigne: h.consigne || '' }; } );
+	}
+	/** Les 5 enchaînements de l'examen : attaques du Dan, puis les techniques des Dan précédents « demandées par le jury » (tirées ici au hasard). */
+	function passageHosinsul( dan ) {
+		var avant = [], d;
+		for ( d = 1; d < dan; d++ ) { avant = avant.concat( cartesHosinsul( d ) ); }
+		return cartesHosinsul( dan ).concat( melanger( avant ).slice( 0, OPP.hosinsul[ dan ].rappel ).map( function ( c ) {
+			return Object.assign( {}, c, { jury: true } );
+		} ) );
+	}
 	function contenu( c ) {
+		if ( c.g === 'k' ) {
+			return [
+				el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: 'Hanbon kyorugi' } ), el( 'span', { text: 'Contre ' + c.n + ' / 6' } ) ] ),
+				el( 'span', { class: 'claira-kibon-depart', text: 'Attaque : ' + OPP.hanbon.attaque } ),
+				el( 'span', { class: 'claira-kibon-etapes' }, [
+					el( 'span', { class: 'est-consigne', text: '(' + OPP.hanbon.attaqueFr + ')' } ),
+					el( 'span', { text: 'Contre : ' + c.titre } ),
+					el( 'span', { class: 'est-consigne', text: '(' + c.detail + ')' } )
+				] )
+			];
+		}
+		if ( c.g === 'h' ) {
+			return [
+				el( 'span', { class: 'claira-kibon-bandeau' }, [ el( 'b', { text: 'Hosinsul – ' + nomDan( c.dan ) } ), el( 'span', { text: c.jury ? 'Demandée par le jury' : 'Attaque codifiée' } ) ] ),
+				el( 'span', { class: 'claira-kibon-depart', text: c.n + '. ' + c.attaque } ),
+				el( 'span', { class: 'claira-kibon-etapes' }, [
+					c.consigne ? el( 'span', { class: 'est-consigne', text: '(' + c.consigne + ')' } ) : null,
+					c.jury ? el( 'span', { class: 'est-consigne', text: '(Programme du ' + nomDan( c.dan ) + ')' } ) : null,
+					el( 'span', { text: 'Riposte libre' } )
+				] )
+			];
+		}
 		// 1.30.0 : épreuve de poomsae du tirage (imposé, tiré au sort ou proposé par le candidat).
 		if ( c.g === 'p' ) {
 			var p = c.poomsae;
@@ -81,6 +122,8 @@
 	function dos( c, texte ) { return el( 'span', { class: 'claira-kibon-face claira-kibon-dos' }, [ el( 'b', { text: texte } ), el( 'small', { text: COURT[ c.g ] } ) ] ); }
 	function lecture( c ) {
 		if ( c.g === 'p' ) { return 'Poomsae ' + c.poomsae.role.toLowerCase() + ' : ' + ( c.poomsae.cle ? POOMSAE[ c.poomsae.cle ] : 'au choix' ); }
+		if ( c.g === 'k' ) { return 'Hanbon kyorugi, contre ' + c.n + ' : ' + c.titre; }
+		if ( c.g === 'h' ) { return 'Hosinsul ' + nomDan( c.dan ) + ', attaque ' + c.n + ' : ' + c.attaque; }
 		return D.groupes[ c.g ] + ', carte ' + c.n + ' : ' + c.etapes.join( ', ' );
 	}
 
@@ -287,7 +330,8 @@
 				revoir.length ? bouton( '🔁 À revoir (' + revoir.length + ')', function () { liste( true ); } ) : null,
 				L ? bouton( '📖 Lexique', lexique ) : null,
 				L ? bouton( '❓ Quiz', quiz ) : null,
-				bouton( '🥋 Poomsae', poomsae )
+				bouton( '🥋 Poomsae', poomsae ),
+				OPP ? bouton( '🤝 Hanbon et Hosinsul', moduleC ) : null
 			] ) );
 			if ( options.admin ) {
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
@@ -430,7 +474,7 @@
 		/* Passage (1.30.0, demande de l'utilisateur) : comme à un passage fédéral, le candidat fait ses épreuves dans l'ordre
 		   qu'il veut. Tableau des épreuves → une épreuve (4 allers-retours ; 1 exécution pour un poomsae) → retour au tableau.
 		   1.32.0 : passage( [ carte ], revenir ) = s'entraîner sur une seule carte depuis « Toutes les cartes », puis revenir() à la liste. */
-		function passage( main, revenir, extras ) {
+		function passage( main, revenir, extras, finBoutons ) {
 			var res = main.map( function () { return null; } ), debut = Date.now();
 			function faites() { return res.filter( function ( r ) { return r !== null; } ).length; }
 			function tableau() {
@@ -455,7 +499,7 @@
 			}
 			function montrer( j ) {
 				vider();
-				var c = main[ j ], faits = 0, n = c.g === 'p' ? 1 : ALLERS_RETOURS, i;
+				var c = main[ j ], faits = 0, n = uneFois( c ) ? 1 : ALLERS_RETOURS, i;
 				app.appendChild( el( 'p', { class: 'claira-kibon-retour' }, [ revenir ? bouton( '← Retour aux cartes', revenir ) : bouton( '← Toutes les épreuves', tableau ) ] ) );
 				app.appendChild( el( 'p', { class: 'claira-kibon-compte', 'aria-live': 'polite', text: revenir ? 'Entraînement sur cette carte' : 'Épreuve ' + ( j + 1 ) + ' / ' + main.length } ) );
 				var grande = el( 'div', { class: 'claira-kibon-grande is-arrivee g-' + c.g }, [ recto( c, 'est-seule' ) ] );
@@ -472,23 +516,23 @@
 						var vp = ( videos.poomsae || {} )[ p.cle ];
 						app.appendChild( vp ? voirVideo( vp, POOMSAE[ p.cle ] ) : el( 'p', { class: 'claira-qcm-info', text: 'Pas encore de vidéo de ce poomsae dans la vidéothèque.' } ) );
 					}
-				} else {
+				} else if ( ! uneFois( c ) ) {
 					if ( L ) { rendreTouchable( grande, c ); }
 					if ( ( videos.kibon || {} )[ c.id ] ) { app.appendChild( voirVideo( videos.kibon[ c.id ], 'Kibon ' + nomDan( c.dan ) + ', ' + D.groupes[ c.g ] + ', carte ' + c.n, '▶ Voir l’enchaînement' ) ); }
 				}
-				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': c.g === 'p' ? 'Exécution faite' : 'Allers-retours faits' } );
+				var points = el( 'div', { class: 'claira-kibon-points', role: 'group', 'aria-label': uneFois( c ) ? 'Exécution faite' : 'Allers-retours faits' } );
 				for ( i = 1; i <= n; i++ ) { points.appendChild( point( i ) ); }
 				function point( m ) {
-					return el( 'button', { type: 'button', text: String( m ), 'aria-label': ( c.g === 'p' ? 'Exécution ' : 'Aller-retour ' ) + m, onclick: function () {
+					return el( 'button', { type: 'button', text: String( m ), 'aria-label': ( uneFois( c ) ? 'Exécution ' : 'Aller-retour ' ) + m, onclick: function () {
 						faits = faits === m ? m - 1 : m;
 						vibrer( faits === n ? 60 : 15 );
 						Array.prototype.forEach.call( points.children, function ( x, k ) { x.classList.toggle( 'is-fait', k < faits ); x.setAttribute( 'aria-pressed', k < faits ? 'true' : 'false' ); } );
 					} } );
 				}
-				app.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: c.g === 'p' ? 'Fais le poomsae, puis touche le rond.' : 'Allers-retours : touche un rond à chaque fois.' } ) );
+				app.appendChild( el( 'p', { class: 'claira-kibon-consigne', text: c.g === 'p' ? 'Fais le poomsae, puis touche le rond.' : ( uneFois( c ) ? 'Avec ton partenaire, fais l’enchaînement, puis touche le rond.' : 'Allers-retours : touche un rond à chaque fois.' ) } ) );
 				app.appendChild( points );
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions is-verdict' }, [
-					bouton( c.g === 'p' ? '✔ Je le sais' : '✔ Je la sais', function () { noter( j, 1 ); }, true ),
+					bouton( c.g === 'p' ? '✔ Je le sais' : ( uneFois( c ) ? '✔ Maîtrisé' : '✔ Je la sais' ), function () { noter( j, 1 ); }, true ),
 					bouton( '↻ À revoir', function () { noter( j, 0 ); } )
 				] ) );
 				enHaut();
@@ -510,6 +554,7 @@
 				] ) );
 				if ( tout && ! calme() ) { fete(); }
 				var rates = main.filter( function ( c, j ) { return res[ j ] !== 1; } );
+				if ( finBoutons ) { app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ rates.length ? bouton( '🔁 Refaire les épreuves à revoir', function () { passage( rates, null, null, finBoutons ); }, true ) : null ].concat( finBoutons() ) ) ); enHaut(); return; }
 				app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [
 					rates.length ? bouton( '🔁 Refaire les épreuves à revoir', function () { passage( rates ); }, true ) : null,
 					bouton( '🎴 Nouveau tirage', function () { tirage(); }, ! rates.length ),
@@ -545,6 +590,47 @@
 		}
 
 		/* Poomsae du Dan : imposés, proposé, tiré au sort ; vidéos de la vidéothèque du club. */
+		/* Module C (1.38.0) : Hanbon kyorugi et Hosinsul. Les ripostes sont libres : la carte donne l'attaque, le candidat
+		   travaille sa réponse avec un partenaire et se note (« Maîtrisé » / « À revoir », gardé sur l'appareil). */
+		function moduleC() {
+			vider();
+			app.appendChild( retour() );
+			var choix = el( 'div', { class: 'claira-kibon-dans', role: 'group', 'aria-label': 'Choix du Dan' } );
+			[ 1, 2, 3, 4, 5 ].forEach( function ( d ) {
+				choix.appendChild( el( 'button', { type: 'button', class: d === dan ? 'is-actif' : '', 'aria-pressed': d === dan ? 'true' : 'false', text: nomDan( d ), onclick: function () { dan = d; sauver(); moduleC(); } } ) );
+			} );
+			app.appendChild( choix );
+			function finC() { return [ bouton( '← Hanbon et Hosinsul', moduleC ) ]; }
+			function etat( c ) { return etats[ c.id ] === 1 ? ' ✔' : ( etats[ c.id ] === 0 ? ' ↻' : '' ); }
+			function ligne( c ) {
+				return el( 'li', {}, [ el( 'button', { type: 'button', class: 'claira-kibon-lien', text: ( c.g === 'k' ? 'Contre ' + c.n + ' : ' + c.titre : c.n + '. ' + c.attaque ) + etat( c ), onclick: function () { passage( [ c ], moduleC ); } } ) ] );
+			}
+			var h = OPP.hosinsul[ dan ], hb = OPP.hanbon;
+
+			app.appendChild( el( 'h4', { class: 'claira-kibon-titre g-k', text: 'Hanbon kyorugi – 20 points' } ) );
+			app.appendChild( el( 'p', { text: 'Avec un partenaire désigné, 6 contres dans l’ordre et à la suite sur l’attaque ' + hb.attaque + ' (' + hb.attaqueFr + ') : 2 avec au moins une technique de membre supérieur, 2 avec au moins un coup de pied au sol, 2 avec un coup de pied sauté. Les mêmes pour tous les Dan.' } ) );
+			app.appendChild( el( 'ol', { class: 'claira-kibon-liste-c' }, cartesHanbon().map( ligne ) ) );
+			app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Le jury note : ' + hb.criteres + ' ' + hb.seniors } ) );
+			app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( '🤝 Faire les 6 contres', function () { passage( cartesHanbon(), null, null, finC ); }, true ) ] ) );
+
+			app.appendChild( el( 'h4', { class: 'claira-kibon-titre g-h', text: 'Hosinsul ' + nomDan( dan ) + ' – 20 points' } ) );
+			app.appendChild( el( 'p', { text: 'Gestes de self-défense libres, seules les attaques sont codifiées. 5 enchaînements dans l’ordre et à la suite' + ( h.consigne ? ' — ' + h.consigne.toLowerCase() + ' :' : ' :' ) } ) );
+			app.appendChild( el( 'ol', { class: 'claira-kibon-liste-c' }, cartesHosinsul( dan ).map( ligne ) ) );
+			if ( h.rappel ) {
+				var avant = [], d;
+				for ( d = 1; d < dan; d++ ) { avant = avant.concat( cartesHosinsul( d ) ); }
+				app.appendChild( el( 'p', { text: '+ ' + h.rappel + ' techniques du programme ' + ( dan === 2 ? 'du 1er Dan' : 'des Dan précédents' ) + ', demandées par le jury (' + avant.length + ' possibles) :' } ) );
+				var plus = el( 'details', { class: 'claira-kibon-plus' }, [ el( 'summary', { text: 'Voir les ' + avant.length + ' attaques des Dan précédents' } ), el( 'ol', { class: 'claira-kibon-liste-c' }, avant.map( function ( c ) {
+					var li = ligne( c ); li.firstChild.textContent = nomDan( c.dan ) + ' – ' + li.firstChild.textContent; return li;
+				} ) ) ] );
+				app.appendChild( plus );
+			}
+			app.appendChild( el( 'p', { class: 'claira-qcm-info', text: 'Le jury note : ' + OPP.hosinsulCriteres + ' ' + OPP.binomes } ) );
+			app.appendChild( el( 'div', { class: 'claira-kibon-actions' }, [ bouton( h.rappel ? '🛡 Passage Hosinsul (le hasard joue le jury)' : '🛡 Faire les 5 enchaînements', function () { passage( passageHosinsul( dan ), null, null, finC ); }, true ) ] ) );
+			app.appendChild( el( 'p', { class: 'claira-qcm-source', text: 'Source : règlement des Dan de la CSDGE FFTDA (amendé le 21/11/2024) et tableau de synthèse des examens de Dan (19/09/2025), fftda.fr, réglementation. La FFTDA ne publie pas de ripostes types : elles sont libres et se travaillent avec l’entraîneur.' } ) );
+			enHaut();
+		}
+
 		function poomsae() {
 			var tirage2 = tirerPoomsae( dan ), tousVus = false;
 			function dessiner( anime ) {
