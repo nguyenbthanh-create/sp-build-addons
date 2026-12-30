@@ -42,6 +42,16 @@ final class CommandesTest extends TestCase {
 		$this->assertEqualsCanonicalizing( [ 'casque', 'coquille', 'mitaines', 'protege-dents' ], array_keys( $e ) );
 	}
 
+	public function test_guides(): void {
+		$g = SP_Cal_Commandes::guides( $this->art() );
+		$this->assertSame( [ 'pointure 10 pitaines-electroniques,pitaines-classiques', 'taille 5 protege-tibias,protege-avant-bras,coquille', 'main 6 mitaines', 'tete 5 casque', ' 2 protege-dents' ],
+			array_map( static function ( $x ) { return $x['mesure'] . ' ' . count( $x['tailles'] ) . ' ' . implode( ',', $x['cles'] ); }, $g ) );
+		// Ordre inversé : le tableau le plus long est gardé. Tableau différent : à part.
+		$a = $this->art();
+		$g = SP_Cal_Commandes::guides( [ 'c' => $a['pitaines-classiques'], 'e' => $a['pitaines-electroniques'], 'x' => [ 'mesure' => 'pointure', 'tailles' => [ [ 'S', 30.0, 40.0 ] ] ] ] );
+		$this->assertSame( [ 10, 1 ], array_map( static function ( $x ) { return count( $x['tailles'] ); }, $g ) );
+	}
+
 	public function test_bon(): void {
 		$a = $this->art();
 		$x = static function ( $cle, $t, $m = '' ) { return [ $cle => [ 'etat' => 'absent', 'taille' => $t, 'modele' => $m ] ]; };
